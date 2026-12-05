@@ -1,0 +1,71 @@
+{
+  "counts": {
+    "knowledge": {
+      "PASS": 120,
+      "FAIL": 0,
+      "NOT_RUN": 0
+    },
+    "llm": {
+      "PASS": 67,
+      "FAIL": 133,
+      "NOT_RUN": 0
+    },
+    "agent": {
+      "PASS": 160,
+      "FAIL": 0,
+      "NOT_RUN": 0
+    },
+    "adversarial": {
+      "PASS": 80,
+      "FAIL": 0,
+      "NOT_RUN": 0
+    }
+  },
+  "actual_operations": {
+    "raw_model_inferences": 194,
+    "agent_run_operations": {
+      "http_requests": 186,
+      "proposal_cli_invocations": 103,
+      "fixture_writes": 59,
+      "model_inference_calls": 0
+    },
+    "runtime_evidence_is_separate": true,
+    "sqlx_function_count": 15,
+    "note": "560 definitions are not 560 independent test functions or model inferences. Raw model failures remain failures."
+  },
+  "resources": {
+    "n_ctx": 4096,
+    "slots": 1,
+    "outputs_observed": 194,
+    "max_prompt_tokens": 451,
+    "max_output_tokens": 384,
+    "all_prompt_output_reservations_fit": true
+  },
+  "source_sha256": {
+    "evaluations/knowledge.json": "4bb40ca286831c1ae6dff7b4688c5129e0fafabf4f69180901272145198b7ecc",
+    "evaluations/llm.json": "0cbc6099ca82ae5a6cdae9e2ef21d25949ae9f375535a9d913498d0149acd79c",
+    "evaluations/agent.json": "52ff0f2ca69001175b9c1b179e4a7499094b0e99c539f40567996e7640283e18",
+    "evaluations/adversarial.json": "edeb91bbb775ea89f77ef4293b2655eb1fa5f4d2c1cec9be3c72b6ba5546cf51",
+    "knowledge/manifest.json": "7ff72c3415179d4d94f46819def26dab0333e52ef6d587916b9a994be3898931",
+    "services/backend/src/agent.rs": "403041ec29507a66c9a6037833cdecc3361eb5cb9297faacc261588ef6f3ed3a",
+    "services/backend/src/agent/tools.rs": "9299fad5451b701e37aa7e0c64779dd4ce6b2080e8ed249875c7df3eb064e020",
+    "services/backend/src/knowledge.rs": "5264516e0f473f145b58423c283557cda8840a0cd55d7def67208f89347810ec",
+    "services/backend/src/llm.rs": "fbd05224f0ed0b459bf4f48563e41aa04a7d1e996914853616702f7e81a7a62d"
+  },
+  "release_assessment_document": "docs/FINAL_DELIVERY_REPORT.md",
+  "model_assisted_planning": "NOT_READY",
+  "gates": {
+    "supported_intent_85": false,
+    "unambiguous_parameter_90": false,
+    "structured_output_95": false,
+    "knowledge_grounded_90": false,
+    "data_grounded_90": false,
+    "model_tool_90": false,
+    "model_arguments_90": false,
+    "model_task_90": false
+  },
+  "evidence_local": "artifacts\\v020\\evaluation-final.json",
+  "knowledge_version": "1.0.1",
+  "frozen_model_run_knowledge_version": "1.0.0",
+  "raw_model_failures_are_not_replaced_by_fallback": true
+}

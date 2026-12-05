@@ -26,6 +26,7 @@ pub struct ListQuery {
     pub start: Option<chrono::NaiveDate>,
     pub end: Option<chrono::NaiveDate>,
     pub granularity: Option<String>,
+    pub sku: Option<String>,
 }
 impl ListQuery {
     pub fn pagination(&self) -> Result<(i64, i64)> {

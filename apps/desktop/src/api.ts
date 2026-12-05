@@ -1,16 +1,22 @@
 export type Row = Record<string, unknown>;
 export type Actor = { id: string; username: string; display_name: string; role: 'ADMIN' | 'MANAGER' | 'STAFF'; warehouse_ids: string[] };
 export type PageResult = { items: Row[]; total: number; page: number; page_size: number };
-export type Analytics = { as_of: string; metrics: Row; inventory: Row[]; daily: Row[]; timeline: Row[]; product_report: Row[]; granularity: 'day' | 'month' | 'year'; category_values: Row[]; top_outbound: Row[]; warehouse_comparison: Row[]; recent_transactions: Row[]; period: { start: string; end: string } };
-export const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8080';
+export type AgentSource = { tool: string; authority: string; source: string; as_of: string; scope: Row; data: Row; partial: boolean };
+export type AgentResponse = { status: string; answer: string; data: AgentSource[]; planner: string; model_status: string; model_assisted_planning: string; trace: Row };
+export type HistoricalAnalytics = { metrics: Row; daily: Row[]; comparisons: Row[]; warehouse_flows: Row[]; category_flows: Row[]; slow_moving: Row[]; dead_stock: Row[]; purchase_price_trend: Row[]; purchase_trend_requires_sku: boolean; classification_policy: Row; coverage: Row };
+export type Analytics = { as_of: string; metrics: Row; inventory: Row[]; daily: Row[]; timeline: Row[]; product_report: Row[]; granularity: import('./lib/dates').Granularity; category_values: Row[]; top_outbound: Row[]; warehouse_comparison: Row[]; recent_transactions: Row[]; period: { start: string; end: string }; historical?: HistoricalAnalytics };
+export const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:18082';
 let session = '';
 export function setSession(token: string) { session = token; }
-export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+export async function api<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 40000);
+  const cancel = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  signal?.addEventListener('abort', cancel, { once: true });
   try {
     const response = await fetch(`${API}/api/v1${path}`, { method, headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: `Bearer ${session}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), signal: controller.signal });
     const data = await response.json().catch(() => null);
     if (!response.ok) { if (response.status === 401 && session) window.dispatchEvent(new Event('session-expired')); throw new Error(data?.error?.message || `Yêu cầu thất bại (${response.status})`); }
     return data as T;
-  } catch (e) { if (e instanceof DOMException && e.name === 'AbortError') throw new Error('Yêu cầu quá thời gian chờ'); throw e; } finally { clearTimeout(timer); }
+  } catch (e) { if (e instanceof DOMException && e.name === 'AbortError') throw new Error('Yêu cầu quá thời gian chờ'); throw e; } finally { clearTimeout(timer); signal?.removeEventListener('abort', cancel); }
 }

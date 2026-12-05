@@ -148,7 +148,7 @@ def main():
     direct_in = sum(max(0, row['quantity_delta']) for row in ledger)
     direct_out = sum(max(0, -row['quantity_delta']) for row in ledger)
     snapshots = {}
-    for group in ['day', 'month', 'year']:
+    for group in ['day', 'week', 'month', 'quarter', 'year']:
         actual = report(group)
         snapshots[group] = actual
         metrics = actual['metrics']
@@ -162,7 +162,7 @@ def main():
     after = report()
     check('unpredictable late new posting changes report exactly', after['metrics']['inbound'] - before['metrics']['inbound'] == unpredictable and after['metrics']['closing_stock'] - before['metrics']['closing_stock'] == unpredictable)
     check('Vietnam end-of-day boundary included', after['timeline'][-1]['inbound'] == unpredictable)
-    for bad in ['week', "day'); DROP TABLE products; --"]:
+    for bad in ['fortnight', "day'); DROP TABLE products; --"]:
         request('/reports?' + query + '&granularity=' + urllib.parse.quote(bad), expected=400)
     request('/reports?' + query, expected=200)
     TOKEN_ADMIN = TOKEN

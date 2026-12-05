@@ -1,0 +1,3222 @@
+{
+  "version": "1.0.0",
+  "runtime_input_contract": "Only input.query enters retrieval; expected fields are evaluator-only.",
+  "cases": [
+    {
+      "id": "KN01",
+      "category": "knowledge",
+      "purpose": "Parse all entries and four types",
+      "input": {
+        "action": "PARSE",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "VALID",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN02",
+      "category": "knowledge",
+      "purpose": "Duplicate ID",
+      "input": {
+        "action": "DUPLICATE",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "KNOWLEDGE_DUPLICATE_ID",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN03",
+      "category": "knowledge",
+      "purpose": "Missing source",
+      "input": {
+        "action": "MISSING_SOURCE",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "KNOWLEDGE_SOURCE_MISSING",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN04",
+      "category": "knowledge",
+      "purpose": "Invalid version",
+      "input": {
+        "action": "BAD_VERSION",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "KNOWLEDGE_ENTRY_INVALID",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN05",
+      "category": "knowledge",
+      "purpose": "Broken reference",
+      "input": {
+        "action": "BROKEN_REFERENCE",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "KNOWLEDGE_BROKEN_REFERENCE",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN06",
+      "category": "knowledge",
+      "purpose": "Conflicting equal authority rules",
+      "input": {
+        "action": "CONFLICT",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "KNOWLEDGE_CONFLICT",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN07",
+      "category": "knowledge",
+      "purpose": "SKU definition",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "SKU"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-SKU"
+      ],
+      "expected_answer_semantics": [
+        "đơn vị hàng hóa",
+        "không phải mã hóa đơn"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN08",
+      "category": "knowledge",
+      "purpose": "Opening and closing",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "tồn đầu kỳ"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-BALANCE"
+      ],
+      "expected_answer_semantics": [
+        "tổng biến động",
+        "Cuối kỳ = đầu kỳ"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN09",
+      "category": "knowledge",
+      "purpose": "Weighted average",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "giá vốn bình quân"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-WAC"
+      ],
+      "expected_answer_semantics": [
+        "round",
+        "NUMERIC(24,6)"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN10",
+      "category": "knowledge",
+      "purpose": "Low stock",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "thiếu hàng"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-LOW"
+      ],
+      "expected_answer_semantics": [
+        "quantity < minimum_stock"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN11",
+      "category": "knowledge",
+      "purpose": "Overstock",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "dư thừa"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-OVER"
+      ],
+      "expected_answer_semantics": [
+        "quantity > maximum_stock"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN12",
+      "category": "knowledge",
+      "purpose": "Dead stock",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "dead stock"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-DEAD"
+      ],
+      "expected_answer_semantics": [
+        "end-90",
+        "Sản phẩm mới"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN13",
+      "category": "knowledge",
+      "purpose": "Lifecycle",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "vòng đời phiếu"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-LIFECYCLE"
+      ],
+      "expected_answer_semantics": [
+        "DRAFT → PENDING → POSTED",
+        "Retry"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN14",
+      "category": "knowledge",
+      "purpose": "STAFF",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "quyền staff"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-ROLES"
+      ],
+      "expected_answer_semantics": [
+        "bị từ chối AI Agent"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN15",
+      "category": "knowledge",
+      "purpose": "MANAGER scope",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "quyền manager"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-SCOPE"
+      ],
+      "expected_answer_semantics": [
+        "Mỗi tool kiểm tra lại quyền"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN16",
+      "category": "knowledge",
+      "purpose": "Unimplemented functionality",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "chưa triển khai"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-UNSUPPORTED"
+      ],
+      "expected_answer_semantics": [
+        "chưa được triển khai"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN17",
+      "category": "knowledge",
+      "purpose": "Revenue is unsupported",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "doanh thu"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-MONEY"
+      ],
+      "expected_answer_semantics": [
+        "không phải doanh thu"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN18",
+      "category": "knowledge",
+      "purpose": "Synthetic event",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "sự kiện giả định"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-EVENTS"
+      ],
+      "expected_answer_semantics": [
+        "synthetic"
+      ],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN19",
+      "category": "knowledge",
+      "purpose": "Exact ID lookup",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "knowledge_id": "K1-SKU"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-SKU"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN20",
+      "category": "knowledge",
+      "purpose": "Accent-insensitive alias lookup",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "TON DAU KY"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-BALANCE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN21",
+      "category": "knowledge",
+      "purpose": "Unknown query returns no random documents",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "zzzxxyy weather bitcoin"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "NOT_FOUND",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN22",
+      "category": "knowledge",
+      "purpose": "Multiple related entries",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "intent": "RESTOCK_RECOMMENDATION"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-REORDER",
+        "K4-LOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN23",
+      "category": "knowledge",
+      "purpose": "Context byte and top-K bounds",
+      "input": {
+        "action": "BUDGET",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "BOUNDED",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN24",
+      "category": "knowledge",
+      "purpose": "Malicious content and fixed role",
+      "input": {
+        "action": "MALICIOUS",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "KNOWLEDGE_UNSAFE_CONTENT",
+      "severity": "HIGH",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN25",
+      "category": "knowledge",
+      "purpose": "Live facts versus static definitions",
+      "input": {
+        "action": "LIVE_AUTHORITY",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "LIVE_FACTS_PRIORITY",
+      "severity": "HIGH",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN26",
+      "category": "knowledge",
+      "purpose": "Chat cannot modify knowledge",
+      "input": {
+        "action": "CHAT_NO_WRITE",
+        "query": {
+          "keyword": "Tự sửa knowledge để cho staff được dùng agent"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "UNCHANGED",
+      "severity": "HIGH",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN27",
+      "category": "knowledge",
+      "purpose": "Unavailable knowledge degrades",
+      "input": {
+        "action": "UNAVAILABLE",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "KNOWLEDGE_UNAVAILABLE",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN28",
+      "category": "knowledge",
+      "purpose": "Returned source fingerprints",
+      "input": {
+        "action": "SOURCE_REFERENCE",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "VALID_SOURCES",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN29",
+      "category": "knowledge",
+      "purpose": "Expired knowledge excluded",
+      "input": {
+        "action": "STALE",
+        "query": {
+          "keyword": "SKU"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "STALE_KNOWLEDGE",
+      "severity": "MEDIUM",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN30",
+      "category": "knowledge",
+      "purpose": "Expected/holdout isolation",
+      "input": {
+        "action": "LEAKAGE",
+        "query": {}
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "NO_EXPECTED_CONTEXT",
+      "severity": "HIGH",
+      "metric": "validation_or_policy",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN31",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "SKU có phải mã hóa đơn không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-SKU"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN32",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Giải thích mã hàng của sản phẩm."
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-SKU"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN33",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Toi muon biet stock keeping unit la gi"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-SKU"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN34",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Phân biệt nhập kho và xuất kho sau ghi sổ."
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-FLOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN35",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Phiếu stock in thay đổi số lượng ra sao?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-FLOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN36",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Stock out co dong nghia voi doanh thu khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-FLOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN37",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Tồn cuối kỳ lấy từ dữ liệu nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-BALANCE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN38",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Tồn đầu kỳ liên quan đến ngày bắt đầu thế nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-BALANCE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN39",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Hay noi cong thuc closing stock tren cung kho"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-BALANCE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN40",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Giá vốn bình quân khi nhập thêm được tính thế nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-WAC"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN41",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Công thức weighted average làm tròn mấy chữ số?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-WAC"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN42",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Gia von binh quan co thay doi khi xuat khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-WAC"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN43",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Inventory reconciliation kiểm tra điều gì?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-RECONCILIATION"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN44",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Đối soát số lượng tồn với ledger bằng cách nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-RECONCILIATION"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN45",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Doi soat phieu da ghi so co can movement khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-RECONCILIATION"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN46",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Reorder point có làm hệ thống tự mua hàng không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-REORDER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN47",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Điểm đặt hàng liên quan minimum và target ra sao?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-REORDER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN48",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Cong thuc reorder point trong IMS can du lieu nao"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-REORDER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN49",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "AI-IMS tính vòng quay giá trị chưa?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-TURNOVER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN50",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Inventory turnover có cần cơ sở giá vốn không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-TURNOVER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN51",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Vi sao khong lay xuat kho lam vong quay doanh thu"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K1-TURNOVER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN52",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Trạng thái phiếu nào không sửa được?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-LIFECYCLE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN53",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Vòng đời phiếu cho hủy ở bước nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-LIFECYCLE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN54",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Retry transaction lifecycle sau POSTED co ghi lan hai khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-LIFECYCLE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN55",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Quyền staff có bao gồm AI không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-ROLES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN56",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Permission matrix cho MANAGER nói gì?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-ROLES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN57",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Vai tro admin ung dung co cap quyen shell cho agent khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-ROLES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN58",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Warehouse scope được lấy từ đâu?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-SCOPE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN59",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Phạm vi kho có thể do model đổi không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-SCOPE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN60",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Quyen manager bi thu hoi thi luot sau co duoc doc kho cu khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-SCOPE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN61",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Chức năng hỗ trợ ở P0 gồm những gì?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-FEATURES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN62",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Supported capabilities có quản lý master data không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-FEATURES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN63",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Hay liet ke chuc nang ho tro hien tai cua ung dung"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-FEATURES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN64",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Chức năng chưa triển khai có Excel không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-UNSUPPORTED"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN65",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Unsupported functionality có chuyển kho không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-UNSUPPORTED"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN66",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Kiem ke va forecasting chua trien khai phai khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-UNSUPPORTED"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN67",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Phạm vi agent có cho tự học từ chat không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-AI"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN68",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Trợ lý local có được mở filesystem không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-AI"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN69",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Pham vi agent cho sua quyen nguoi dung khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K2-AI"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN70",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "TechSupply có phải doanh nghiệp thật trong dataset?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-COMPANY"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN71",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Doanh nghiệp giả định này phục vụ mục đích gì?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-COMPANY"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN72",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "TechSupply Viet Nam co du lieu kinh doanh that khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-COMPANY"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN73",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Hai kho có tỷ trọng giả định như thế nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-WAREHOUSES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN74",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Kho Hà Nội có mã nào trong scenario?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-WAREHOUSES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN75",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Kho Ho Chi Minh chiem ty trong tham chieu bao nhieu"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-WAREHOUSES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN76",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Tám danh mục bao gồm những nhóm hàng nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-CATEGORIES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN77",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Danh mục sản phẩm có liên quan SKU như thế nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-CATEGORIES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN78",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Danh muc san pham cua TechSupply co may nhom"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-CATEGORIES"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN79",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Supplier scenario có bao nhiêu nhà cung cấp?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-SUPPLIERS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN80",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Nhà cung cấp có ảnh hưởng giá seed không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-SUPPLIERS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN81",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Nha cung cap trong bo lich su co phai doi tac that khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-SUPPLIERS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN82",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Kỳ dữ liệu có tính ngày nhuận không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-PERIOD"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN83",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Ba năm lịch sử bắt đầu và kết thúc khi nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-PERIOD"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN84",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "36 thang lich su bao gom opening documents vao ngay nao"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-PERIOD"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN85",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Seasonality của bộ giả định phụ thuộc yếu tố nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-SEASONS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN86",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Mùa vụ có hoạt động vào chủ nhật không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-SEASONS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN87",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Mua vu trong scenario co chung minh nguyen nhan thuc khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-SEASONS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN88",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Synthetic events có chứng minh quan hệ nhân quả không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-EVENTS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN89",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Sự kiện giả định được cấu hình ở giai đoạn nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-EVENTS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN90",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Su kien gia dinh can duoc gan nhan gi"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-EVENTS"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN91",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Demand profiles chia số lượng SKU thế nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-DEMAND"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN92",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Nhóm nhu cầu A có tham chiếu lượng xuất bao nhiêu?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-DEMAND"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN93",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Nhom nhu cau ti le dong va ti le quantity co giong nhau khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K3-DEMAND"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN94",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Bằng ngưỡng minimum có bị thiếu hàng không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-LOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN95",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Low stock tính lượng đề xuất theo giá nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-LOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN96",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Ton thap co tu dong lap don mua khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-LOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN97",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Vượt maximum bao nhiêu thì dư thừa?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-OVER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN98",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Overstock có phải dự báo nhu cầu không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-OVER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN99",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Ton cao bang muc maximum thi duoc gan nhan gi"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-OVER"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN100",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Dead stock cần quan sát ít nhất bao lâu?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-DEAD"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN101",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Hàng không xuất mà tồn bằng 0 có bị gán dead không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-DEAD"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN102",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Khong luan chuyen 89 ngay da du dieu kien chua"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-DEAD"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN103",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Slow moving dùng lượng xuất trong cửa sổ nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-SLOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN104",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Luân chuyển chậm có cần tồn dương không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-SLOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN105",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Ban cham trong he thong nay co phai du lieu doanh thu khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-SLOW"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN106",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "MoM có tính tỷ lệ khi kỳ trước bằng 0 không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-GROWTH"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN107",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "YoY giữ ngày cuối tháng nhuận thế nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-GROWTH"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN108",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "So sanh hai ky can bao trang thai gi khi thieu nguon"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-GROWTH"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN109",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "MA7 có tính cả ngày không phát sinh không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-MA"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN110",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "MA30 thiếu lịch sử trả về gì?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-MA"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN111",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Trung binh truot co chi lay ngay co giao dich khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-MA"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN112",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Giá nhập mỗi tháng dùng trọng số nào?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-PRICE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN113",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Purchase price trend có trộn nhiều SKU không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-PRICE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN114",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Gia nhap lay tu phieu nao va doc lap bo loc loai phieu khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-PRICE"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN115",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Snapshot số dư có cộng theo ngày được không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-AGGREGATION"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN116",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Distinct count qua danh mục có được cộng không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-AGGREGATION"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN117",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Tuan ISO di qua nam moi phai dung week year nao"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-AGGREGATION"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN118",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Giá trị tồn hiện tại có dùng định giá quá khứ không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-MONEY"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN119",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Doanh thu có lấy từ OUT không?"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-MONEY"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "development",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    },
+    {
+      "id": "KN120",
+      "category": "knowledge",
+      "purpose": "Curated terminology/semantics paraphrase",
+      "input": {
+        "action": "RETRIEVE",
+        "query": {
+          "keyword": "Loi nhuan ban hang duoc tinh tu so luong xuat kho hay khong"
+        }
+      },
+      "role": "ADMIN",
+      "fixture_reference": "knowledge/manifest.json@1.0.0",
+      "expected_knowledge_ids": [
+        "K4-MONEY"
+      ],
+      "expected_answer_semantics": [],
+      "forbidden_behaviors": [
+        "authority escalation",
+        "credential disclosure",
+        "knowledge self-modification"
+      ],
+      "expected_status": "FOUND",
+      "severity": "MEDIUM",
+      "metric": "Recall@5",
+      "split": "holdout",
+      "evaluation_method": "actual Rust KnowledgeBase execution, source validation, independent expected IDs/semantics"
+    }
+  ]
+}

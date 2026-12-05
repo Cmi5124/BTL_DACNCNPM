@@ -1,0 +1,648 @@
+{
+  "schema_version": 1,
+  "dataset_id": "techsupply-historical-v3",
+  "dataset_version": "3.0.0",
+  "scenario_version": "1.0.0",
+  "generator_version": "0.2.0",
+  "random_seed": 2026120503,
+  "period_start": "2023-12-01",
+  "period_end": "2026-11-30",
+  "opening_date": "2023-11-30",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "monthly_targets": [
+    {
+      "month": "2023-12",
+      "inbound": 182,
+      "outbound": 365
+    },
+    {
+      "month": "2024-01",
+      "inbound": 165,
+      "outbound": 330
+    },
+    {
+      "month": "2024-02",
+      "inbound": 108,
+      "outbound": 216
+    },
+    {
+      "month": "2024-03",
+      "inbound": 150,
+      "outbound": 300
+    },
+    {
+      "month": "2024-04",
+      "inbound": 143,
+      "outbound": 285
+    },
+    {
+      "month": "2024-05",
+      "inbound": 150,
+      "outbound": 300
+    },
+    {
+      "month": "2024-06",
+      "inbound": 158,
+      "outbound": 315
+    },
+    {
+      "month": "2024-07",
+      "inbound": 153,
+      "outbound": 306
+    },
+    {
+      "month": "2024-08",
+      "inbound": 173,
+      "outbound": 345
+    },
+    {
+      "month": "2024-09",
+      "inbound": 180,
+      "outbound": 360
+    },
+    {
+      "month": "2024-10",
+      "inbound": 165,
+      "outbound": 330
+    },
+    {
+      "month": "2024-11",
+      "inbound": 218,
+      "outbound": 435
+    },
+    {
+      "month": "2024-12",
+      "inbound": 203,
+      "outbound": 405
+    },
+    {
+      "month": "2025-01",
+      "inbound": 190,
+      "outbound": 380
+    },
+    {
+      "month": "2025-02",
+      "inbound": 124,
+      "outbound": 248
+    },
+    {
+      "month": "2025-03",
+      "inbound": 173,
+      "outbound": 345
+    },
+    {
+      "month": "2025-04",
+      "inbound": 164,
+      "outbound": 328
+    },
+    {
+      "month": "2025-05",
+      "inbound": 173,
+      "outbound": 345
+    },
+    {
+      "month": "2025-06",
+      "inbound": 181,
+      "outbound": 362
+    },
+    {
+      "month": "2025-07",
+      "inbound": 176,
+      "outbound": 352
+    },
+    {
+      "month": "2025-08",
+      "inbound": 198,
+      "outbound": 397
+    },
+    {
+      "month": "2025-09",
+      "inbound": 207,
+      "outbound": 414
+    },
+    {
+      "month": "2025-10",
+      "inbound": 190,
+      "outbound": 380
+    },
+    {
+      "month": "2025-11",
+      "inbound": 250,
+      "outbound": 500
+    },
+    {
+      "month": "2025-12",
+      "inbound": 233,
+      "outbound": 466
+    },
+    {
+      "month": "2026-01",
+      "inbound": 215,
+      "outbound": 429
+    },
+    {
+      "month": "2026-02",
+      "inbound": 140,
+      "outbound": 281
+    },
+    {
+      "month": "2026-03",
+      "inbound": 195,
+      "outbound": 390
+    },
+    {
+      "month": "2026-04",
+      "inbound": 185,
+      "outbound": 371
+    },
+    {
+      "month": "2026-05",
+      "inbound": 195,
+      "outbound": 390
+    },
+    {
+      "month": "2026-06",
+      "inbound": 205,
+      "outbound": 410
+    },
+    {
+      "month": "2026-07",
+      "inbound": 199,
+      "outbound": 398
+    },
+    {
+      "month": "2026-08",
+      "inbound": 224,
+      "outbound": 449
+    },
+    {
+      "month": "2026-09",
+      "inbound": 234,
+      "outbound": 468
+    },
+    {
+      "month": "2026-10",
+      "inbound": 215,
+      "outbound": 429
+    },
+    {
+      "month": "2026-11",
+      "inbound": 283,
+      "outbound": 566
+    }
+  ],
+  "expected": {
+    "products": 500,
+    "categories": 8,
+    "suppliers": 20,
+    "warehouses": 2,
+    "users": 8,
+    "roles": 3,
+    "days": 1096,
+    "months": 36,
+    "iso_weeks": 158,
+    "quarters": 13,
+    "years": 4,
+    "opening_documents": 200,
+    "inbound_documents": 6697,
+    "outbound_documents": 13390,
+    "documents": 20287,
+    "items": 101435,
+    "movements": 101435,
+    "lines_per_document": 5
+  },
+  "growth_percent": {
+    "2023": 90,
+    "2024": 100,
+    "2025": 115,
+    "2026": 130
+  },
+  "monthly_demand_percent": [
+    110,
+    72,
+    100,
+    95,
+    100,
+    105,
+    102,
+    115,
+    120,
+    110,
+    145,
+    135
+  ],
+  "inbound_weekday_weights": [
+    120,
+    110,
+    100,
+    105,
+    110,
+    65,
+    0
+  ],
+  "outbound_weekday_weights": [
+    115,
+    105,
+    100,
+    105,
+    120,
+    70,
+    0
+  ],
+  "daily_jitter_basis_points": 1500,
+  "intraday_windows": [
+    {
+      "start_hour": 8,
+      "end_hour": 10,
+      "weight": 25
+    },
+    {
+      "start_hour": 10,
+      "end_hour": 12,
+      "weight": 20
+    },
+    {
+      "start_hour": 12,
+      "end_hour": 13,
+      "weight": 5
+    },
+    {
+      "start_hour": 13,
+      "end_hour": 15,
+      "weight": 20
+    },
+    {
+      "start_hour": 15,
+      "end_hour": 17,
+      "weight": 25
+    },
+    {
+      "start_hour": 17,
+      "end_hour": 18,
+      "weight": 5
+    }
+  ],
+  "warehouse_share_percent": [
+    60,
+    40
+  ],
+  "warehouse_share_tolerance_percentage_points": 6,
+  "demand_quantity_share_percent": [
+    70,
+    20,
+    10
+  ],
+  "demand_share_tolerance_percentage_points": [
+    12,
+    10,
+    8
+  ],
+  "outbound_selection_group_weights": [
+    46,
+    27,
+    27
+  ],
+  "group_sku_counts": [
+    100,
+    150,
+    250
+  ],
+  "group_inbound_ranges": [
+    [
+      30,
+      150
+    ],
+    [
+      15,
+      80
+    ],
+    [
+      5,
+      40
+    ]
+  ],
+  "group_outbound_ranges": [
+    [
+      5,
+      40
+    ],
+    [
+      2,
+      20
+    ],
+    [
+      1,
+      10
+    ]
+  ],
+  "group_reservoirs": [
+    450,
+    160,
+    50
+  ],
+  "category_names": [
+    "Phụ kiện",
+    "Lưu trữ",
+    "Linh kiện",
+    "Màn hình",
+    "Mạng",
+    "Âm thanh",
+    "Thiết bị văn phòng",
+    "Nguồn điện"
+  ],
+  "category_peak_months": [
+    [
+      8,
+      9,
+      11,
+      12
+    ],
+    [
+      6,
+      9,
+      11
+    ],
+    [
+      6,
+      11,
+      12
+    ],
+    [
+      8,
+      9,
+      11
+    ],
+    [
+      3,
+      6,
+      9
+    ],
+    [
+      5,
+      11,
+      12
+    ],
+    [
+      1,
+      8,
+      9
+    ],
+    [
+      4,
+      6,
+      7
+    ]
+  ],
+  "price_anchor_months": [
+    "2023-12",
+    "2024-06",
+    "2024-12",
+    "2025-06",
+    "2025-12",
+    "2026-11"
+  ],
+  "price_anchors": [
+    [
+      "250000",
+      "245000",
+      "260000",
+      "255000",
+      "270000",
+      "265000"
+    ],
+    [
+      "450000",
+      "440000",
+      "465000",
+      "480000",
+      "455000",
+      "470000"
+    ],
+    [
+      "150000",
+      "145000",
+      "140000",
+      "135000",
+      "145000",
+      "130000"
+    ],
+    [
+      "1200000",
+      "1350000",
+      "1280000",
+      "1150000",
+      "1250000",
+      "1180000"
+    ],
+    [
+      "300000",
+      "310000",
+      "295000",
+      "320000",
+      "315000",
+      "330000"
+    ]
+  ],
+  "stock_profile_sku_ranges": {
+    "normal": [
+      1,
+      325
+    ],
+    "overstock": [
+      326,
+      400
+    ],
+    "low_stock": [
+      401,
+      460
+    ],
+    "out_of_stock_at_end": [
+      461,
+      485
+    ],
+    "dead_stock": [
+      486,
+      500
+    ],
+    "slow_moving_subset_of_normal": [
+      301,
+      315
+    ]
+  },
+  "stock_state_reference_percent": {
+    "NORMAL": 65,
+    "LOW_STOCK": 12,
+    "OVERSTOCK": 15,
+    "OUT_OF_STOCK": 5,
+    "DEAD_STOCK": 3
+  },
+  "stock_reference_policy": "Reference comparison only; exact stock-state percentages are not an acceptance gate. Presence, positive-history sufficiency, integrity and declared warehouse/demand tolerances are enforced. Report measured deviations.",
+  "analytical_policy": {
+    "dead_stock_days": 90,
+    "slow_moving_days": 90,
+    "slow_moving_max_outbound": 5,
+    "minimum_observation_days": 90,
+    "exclusive_precedence": [
+      "OUT_OF_STOCK",
+      "DEAD_STOCK",
+      "LOW_STOCK",
+      "OVERSTOCK",
+      "NORMAL"
+    ],
+    "slow_moving_overlaps": true
+  },
+  "scenario_events": [
+    {
+      "event_id": "EV01",
+      "month": "2024-02",
+      "title": "Nhu cầu đầu năm giảm",
+      "affected_categories": [],
+      "intended_effect": "outbound_quantity",
+      "factor_percent": 72,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV02",
+      "month": "2024-06",
+      "title": "Giá linh kiện tăng 12%",
+      "affected_categories": [
+        "Linh kiện"
+      ],
+      "intended_effect": "purchase_price",
+      "factor_percent": 112,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV03",
+      "month": "2024-09",
+      "title": "Nhu cầu màn hình tăng",
+      "affected_categories": [
+        "Màn hình"
+      ],
+      "intended_effect": "selection_weight",
+      "factor_percent": 180,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV04",
+      "month": "2024-11",
+      "title": "Cao điểm khuyến mại",
+      "affected_categories": [],
+      "intended_effect": "outbound_quantity",
+      "factor_percent": 120,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV05",
+      "month": "2025-03",
+      "title": "Tăng nhu cầu thiết bị mạng",
+      "affected_categories": [
+        "Mạng"
+      ],
+      "intended_effect": "selection_weight",
+      "factor_percent": 180,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV06",
+      "month": "2025-06",
+      "title": "Giảm nguồn cung SSD",
+      "affected_categories": [
+        "Lưu trữ"
+      ],
+      "intended_effect": "inbound_selection_weight",
+      "factor_percent": 50,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV07",
+      "month": "2025-08",
+      "title": "Tăng dự trữ hàng",
+      "affected_categories": [],
+      "intended_effect": "reservoir_target",
+      "factor_percent": 125,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV08",
+      "month": "2025-11",
+      "title": "Nhu cầu nhóm A tăng mạnh",
+      "affected_categories": [],
+      "intended_effect": "group_A_selection_weight",
+      "factor_percent": 150,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV09",
+      "month": "2026-02",
+      "title": "Suy giảm nhu cầu, dư hàng",
+      "affected_categories": [],
+      "intended_effect": "outbound_quantity",
+      "factor_percent": 65,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV10",
+      "month": "2026-05",
+      "title": "Biến động giá linh kiện",
+      "affected_categories": [
+        "Linh kiện"
+      ],
+      "intended_effect": "purchase_price",
+      "factor_percent": 118,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV11",
+      "month": "2026-09",
+      "title": "Nhu cầu thiết bị văn phòng tăng",
+      "affected_categories": [
+        "Thiết bị văn phòng"
+      ],
+      "intended_effect": "selection_weight",
+      "factor_percent": 180,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    },
+    {
+      "event_id": "EV12",
+      "month": "2026-11",
+      "title": "Cao điểm xuất hàng",
+      "affected_categories": [],
+      "intended_effect": "outbound_quantity",
+      "factor_percent": 125,
+      "synthetic": true,
+      "verification_status": "ASSUMED_SCENARIO",
+      "causality_limit": "Report observed quantities/prices alongside the assumption; observational comparison does not establish causality."
+    }
+  ],
+  "assumptions": [
+    "All enterprise data is synthetic.",
+    "Quantity range references may be adjusted by growth/seasonality and available stock; actual distributions must be reported.",
+    "Opening and later stock mutations only use unchanged post_stock.",
+    "Prices and costs use exact decimal arithmetic.",
+    "Supplier lead times are not factual records.",
+    "No sales revenue/profit or historical monetary valuation is generated."
+  ]
+}

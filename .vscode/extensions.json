@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "rust-lang.rust-analyzer",
+    "ms-azuretools.vscode-containers",
+    "tamasfe.even-better-toml"
+  ]
+}

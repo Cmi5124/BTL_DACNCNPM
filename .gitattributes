@@ -1,0 +1,3 @@
+# Keep SQLx migration checksums and Linux container entrypoint bytes stable.
+*.sql text eol=lf
+*.sh text eol=lf

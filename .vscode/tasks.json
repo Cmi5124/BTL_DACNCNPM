@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "AI-IMS: core checks", "type": "process", "command": "pwsh", "args": ["-NoProfile", "-File", "${workspaceFolder}/infrastructure/scripts/test.ps1"], "problemMatcher": [], "group": "test" },
+    { "label": "AI-IMS: start historical", "type": "process", "command": "pwsh", "args": ["-NoProfile", "-File", "${workspaceFolder}/infrastructure/scripts/start-historical.ps1"], "problemMatcher": [] },
+    { "label": "AI-IMS: enable read-only inspection", "type": "process", "command": "pwsh", "args": ["-NoProfile", "-File", "${workspaceFolder}/infrastructure/scripts/start-inspection.ps1"], "problemMatcher": [] },
+    { "label": "AI-IMS: disable inspection port", "type": "process", "command": "pwsh", "args": ["-NoProfile", "-File", "${workspaceFolder}/infrastructure/scripts/stop-inspection.ps1"], "problemMatcher": [] }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "sqltools.connections": [
+    {
+      "name": "AI-IMS historical (read only)",
+      "group": "AI-IMS",
+      "driver": "PostgreSQL",
+      "server": "127.0.0.1",
+      "port": 15435,
+      "database": "ai_ims_demo_v3",
+      "username": "ai_ims_inspector",
+      "askForPassword": true,
+      "connectionTimeout": 5,
+      "previewLimit": 50,
+      "pgOptions": {
+        "ssl": false
+      }
+    }
+  ],
+  "sqltools.results.limit": 50,
+  "sqltools.autoConnectTo": [],
+  "sqltools.useNodeRuntime": false,
+  "rust-analyzer.linkedProjects": [
+    "services/backend/Cargo.toml",
+    "apps/desktop/src-tauri/Cargo.toml"
+  ],
+  "sqltools.autoOpenSessionFiles": false
+}

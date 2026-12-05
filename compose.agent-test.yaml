@@ -1,0 +1,15 @@
+# Explicit isolated evaluation project; never use this override with ai-ims.
+services:
+  migrate:
+    image: ai-ims-backend:0.2.0
+  backend:
+    image: ai-ims-backend:0.2.0
+    environment:
+      AI_URL: http://127.0.0.1:1
+networks:
+  private:
+    ipam:
+      config: [{subnet: 10.254.82.0/24}]
+  desktop:
+    ipam:
+      config: [{subnet: 10.254.83.0/24}]

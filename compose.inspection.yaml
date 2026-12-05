@@ -1,0 +1,7 @@
+# Opt-in only: combine with compose.yaml + compose.historical.yaml in ai-ims-history.
+services:
+  postgres:
+    ports: ["127.0.0.1:${INSPECTION_PORT:-15435}:5432"]
+    networks: [private, inspection]
+networks:
+  inspection:

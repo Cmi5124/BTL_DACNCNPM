@@ -11,10 +11,7 @@ use axum::{
 use chrono::NaiveDate;
 use serde_json::{Value, json};
 
-pub async fn data(state: &AppState, actor: &Actor, q: &ListQuery) -> Result<Value> {
-    if let Some(w) = q.warehouse_id {
-        actor.scope(&state.pool, w).await?
-    }
+pub fn validate_query(q: &ListQuery) -> Result<(NaiveDate, NaiveDate)> {
     let start = q
         .start
         .unwrap_or(NaiveDate::from_ymd_opt(2026, 11, 1).expect("valid default date"));
@@ -27,8 +24,11 @@ pub async fn data(state: &AppState, actor: &Actor, q: &ListQuery) -> Result<Valu
         ));
     }
     let granularity = q.granularity.as_deref().unwrap_or("day");
-    if !["day", "month", "year"].contains(&granularity) {
-        return Err(ApiError::bad("Chỉ hỗ trợ nhóm theo ngày, tháng hoặc năm"));
+    if !["day", "week", "month", "quarter", "year"].contains(&granularity) {
+        return Err(ApiError::bad("Chỉ hỗ trợ ngày, tuần ISO, tháng, quý hoặc năm"));
+    }
+    if q.sku.as_ref().is_some_and(|s| s.trim().is_empty() || s.chars().count()>64 || s.contains('\0')) {
+        return Err(ApiError::bad("SKU phải có 1–64 ký tự"));
     }
     if q.kind
         .as_ref()
@@ -39,6 +39,13 @@ pub async fn data(state: &AppState, actor: &Actor, q: &ListQuery) -> Result<Valu
     {
         return Err(ApiError::bad("Bộ lọc không hợp lệ"));
     }
+    Ok((start,end))
+}
+
+pub async fn data(state: &AppState, actor: &Actor, q: &ListQuery) -> Result<Value> {
+    if let Some(w) = q.warehouse_id { actor.scope(&state.pool,w).await?; }
+    let (start,end)=validate_query(q)?;
+    let granularity=q.granularity.as_deref().unwrap_or("day");
     Ok(sqlx::query_scalar(include_str!("analytics.sql"))
         .bind(actor.role == "ADMIN")
         .bind(actor.id)
@@ -49,6 +56,7 @@ pub async fn data(state: &AppState, actor: &Actor, q: &ListQuery) -> Result<Valu
         .bind(&q.kind)
         .bind(&q.status)
         .bind(granularity)
+        .bind(&q.sku)
         .fetch_one(&state.pool)
         .await?)
 }

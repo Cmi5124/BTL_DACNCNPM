@@ -1,0 +1,97 @@
+{
+  "actual_counts": {
+    "products": 500,
+    "categories": 8,
+    "suppliers": 20,
+    "warehouses": 2,
+    "users": 8,
+    "roles": 3,
+    "documents": 20287,
+    "items": 101435,
+    "movements": 101435,
+    "opening": 200,
+    "inbound": 6697,
+    "outbound": 13390,
+    "not_posted": 0,
+    "duplicate_codes": 0,
+    "missing_movements": 0,
+    "missing_post_audit": 0,
+    "invalid_quantities": 0,
+    "unvalidated_foreign_keys": 0,
+    "bad_line_counts": 0,
+    "database_bytes": 114390719
+  },
+  "source_hashes": {
+    "services/backend/src/seed.rs": "58b0e241e87d43d31d180103bf2b6692080f15d27c4b7d008b031c8b7dd8ee32",
+    "services/backend/src/seed/historical.rs": "28d6ff3442ee4581a208d6055f1880398148a745c37fb2f506333d4ca33c4a62",
+    "services/backend/migrations/0001_core.sql": "91fad821c8bb1e77e1b8c99bab7b392c9f75a27d9c02ffc542f9578095cfaea8",
+    "datasets/historical-v3.json": "463ba5cc9dad52b127001055b7ec491e29ecf8e670d624b0172c2625c82e2634"
+  },
+  "deterministic_content_hash": "265e9d8ed626042d59fe79f0731edf1871104ec4132b18e0f1e8711fddd48cb4",
+  "case_status_counts": {
+    "PASS": 40
+  },
+  "variation": {
+    "daily_flow_min": 0,
+    "daily_flow_max": 8971,
+    "daily_flow_mean": 2241.185218978102,
+    "daily_flow_median": 2190.0,
+    "daily_flow_stdev": 1443.4933983426781,
+    "daily_flow_cv": 0.6440759050699335,
+    "distinct_daily_flows": 830,
+    "zero_day_rate": 0.14324817518248176,
+    "warehouse_document_share_percent": {
+      "WH002": 40.06073579927316,
+      "WH001": 59.93926420072684
+    },
+    "demand_outbound_quantity_share_percent": {
+      "A": 71.29005673335324,
+      "B": 20.262366875684283,
+      "C": 8.447576390962476
+    },
+    "category_seasonality": {
+      "Phụ kiện": {
+        "peak_to_nonpeak_line_share_ratio": 1.2163500852673885,
+        "distinct_monthly_outbound_quantities": 36
+      },
+      "Lưu trữ": {
+        "peak_to_nonpeak_line_share_ratio": 1.1482674642541737,
+        "distinct_monthly_outbound_quantities": 36
+      },
+      "Linh kiện": {
+        "peak_to_nonpeak_line_share_ratio": 1.2466175454591162,
+        "distinct_monthly_outbound_quantities": 36
+      },
+      "Màn hình": {
+        "peak_to_nonpeak_line_share_ratio": 1.230410326892321,
+        "distinct_monthly_outbound_quantities": 36
+      },
+      "Mạng": {
+        "peak_to_nonpeak_line_share_ratio": 1.3911950003203428,
+        "distinct_monthly_outbound_quantities": 34
+      },
+      "Âm thanh": {
+        "peak_to_nonpeak_line_share_ratio": 1.305221865819536,
+        "distinct_monthly_outbound_quantities": 36
+      },
+      "Thiết bị văn phòng": {
+        "peak_to_nonpeak_line_share_ratio": 1.4293156618916962,
+        "distinct_monthly_outbound_quantities": 36
+      },
+      "Nguồn điện": {
+        "peak_to_nonpeak_line_share_ratio": 1.4721302312047093,
+        "distinct_monthly_outbound_quantities": 36
+      }
+    },
+    "stock_states_exclusive": {
+      "NORMAL": 602,
+      "LOW_STOCK": 151,
+      "OUT_OF_STOCK": 63,
+      "OVERSTOCK": 147,
+      "DEAD_STOCK": 37
+    },
+    "slow_moving_positions": 60,
+    "multiple_purchase_prices_skus": 500
+  },
+  "scope": "Historical seed checkpoint; later app/evaluation work remains NOT_VERIFIED. No automatic publication."
+}

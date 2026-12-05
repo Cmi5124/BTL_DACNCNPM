@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AI-IMS",
-    "version": "0.1.0",
+    "title": "TechSupply",
+    "version": "0.2.0",
     "description": "Synthetic TechSupply data. See API_CONTRACT.md for role/scope rules, current versus historical metrics, partial updates and atomic posting. Body limit 64 KiB; JSON DTOs reject unknown fields."
   },
   "servers": [
@@ -1175,6 +1175,17 @@
                 "OUT"
               ]
             }
+          },
+          {
+            "name": "sku",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Exact SKU; intersected with warehouse/category authorization."
+            }
           }
         ]
       }
@@ -2139,6 +2150,17 @@
             }
           },
           {
+            "name": "sku",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Exact SKU; intersected with warehouse/category authorization."
+            }
+          },
+          {
             "name": "granularity",
             "in": "query",
             "required": false,
@@ -2146,7 +2168,9 @@
               "type": "string",
               "enum": [
                 "day",
+                "week",
                 "month",
+                "quarter",
                 "year"
               ],
               "default": "day"
@@ -2330,6 +2354,17 @@
             }
           },
           {
+            "name": "sku",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Exact SKU; intersected with warehouse/category authorization."
+            }
+          },
+          {
             "name": "granularity",
             "in": "query",
             "required": false,
@@ -2337,7 +2372,9 @@
               "type": "string",
               "enum": [
                 "day",
+                "week",
                 "month",
+                "quarter",
                 "year"
               ],
               "default": "day"
@@ -4551,6 +4588,119 @@
           }
         ]
       }
+    },
+    "/api/v1/agent/query": {
+      "post": {
+        "summary": "Read-only bounded Agent; ADMIN/MANAGER with fresh session/scope checks per tool",
+        "description": "Deterministic rules remain active because measured local-model capability gates failed. 15 typed read tools; max 4 attempts/steps, one transient retry, 5 seconds/tool and 30 seconds total. No model/tool authority supplied by request, knowledge or data. Legacy /ai/query remains compatible.",
+        "security": [
+          {
+            "bearerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Classified answer and source-backed facts; unsupported/ambiguous requests can return 200 with no execution.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 64 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid JSON DTO",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or AI concurrency limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentInput"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5168,12 +5318,17 @@
             "type": "string",
             "enum": [
               "day",
+              "week",
               "month",
+              "quarter",
               "year"
             ]
           },
           "metrics": {
             "$ref": "#/components/schemas/Metrics"
+          },
+          "historical": {
+            "$ref": "#/components/schemas/HistoricalAnalytics"
           },
           "inventory": {
             "type": "array",
@@ -5351,6 +5506,307 @@
           "model_status",
           "data",
           "source"
+        ]
+      },
+      "HistoricalAnalytics": {
+        "type": "object",
+        "properties": {
+          "quantity_basis": {
+            "const": "POSTED_LEDGER_BY_BUSINESS_TIME"
+          },
+          "monetary_valuation": {
+            "const": "UNSUPPORTED"
+          },
+          "activity_basis": {
+            "const": "ALL_POSTED_TYPES"
+          },
+          "comparison_basis": {
+            "const": "CALENDAR_SHIFT_OF_SELECTED_RANGE"
+          },
+          "purchase_trend_basis": {
+            "const": "POSTED_RECEIPTS_INDEPENDENT_OF_KIND_FILTER"
+          },
+          "purchase_trend_requires_sku": {
+            "type": "boolean"
+          },
+          "coverage": {
+            "type": "object"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "classification_policy": {
+            "type": "object"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "warehouse_flows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "category_flows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "slow_moving": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "dead_stock": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "purchase_price_trend": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "AgentInput": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "warehouse_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "granularity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "quarter",
+                  "year"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "IN",
+                  "OUT"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LOW_STOCK",
+                  "OVERSTOCK",
+                  "NORMAL"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "AgentSource": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "object"
+          },
+          "data": {
+            "type": "object"
+          },
+          "partial": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tool",
+          "authority",
+          "source",
+          "as_of",
+          "scope",
+          "data",
+          "partial"
+        ],
+        "additionalProperties": false
+      },
+      "AgentResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUPPORTED",
+              "PARTIALLY_SUPPORTED",
+              "NEEDS_CLARIFICATION",
+              "INSUFFICIENT_DATA",
+              "FORBIDDEN_ACTION",
+              "UNSUPPORTED_CAPABILITY",
+              "OUT_OF_DOMAIN"
+            ]
+          },
+          "answer": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentSource"
+            }
+          },
+          "planner": {
+            "const": "deterministic"
+          },
+          "model_status": {
+            "const": "not_called"
+          },
+          "model_assisted_planning": {
+            "const": "NOT_READY"
+          },
+          "trace": {
+            "type": "object",
+            "description": "Request-local validated/executed/rejected tools, authorized scope, attempts, timings, retry and termination; never authority from content."
+          }
+        },
+        "required": [
+          "status",
+          "answer",
+          "data",
+          "planner",
+          "model_status",
+          "model_assisted_planning",
+          "trace"
         ]
       }
     }

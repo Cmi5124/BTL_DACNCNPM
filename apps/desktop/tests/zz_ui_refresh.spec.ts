@@ -68,8 +68,11 @@ test('UI refresh: real API, numbered pagination, dated posting and independent S
   const quantity = randomInt(17, 90);
   const doc = await create('/transactions', { warehouse_id: warehouse, kind: 'IN', notes: `UI proof ${run}`, occurred_at: '2026-11-03T09:17:00+07:00', items: [{ product_id: products[0].id, quantity, unit_cost: '123456.654321' }] });
   await create(`/transactions/${doc.id}/submit`, {});
+  const beforePosting = page.waitForResponse(r => r.url().includes('/reports?') && r.request().method() === 'GET');
   await page.getByRole('button', { name: 'Làm mới', exact: true }).click();
+  expect((await (await beforePosting).json()).metrics.inbound).toBe(0);
   await expect(page.getByTestId('kpi-inbound')).toHaveText('0');
+  await expect(page.getByRole('button', { name: 'Làm mới', exact: true })).toBeEnabled();
   await create(`/transactions/${doc.id}/post`, {});
   const pendingReport = page.waitForResponse(r => r.url().includes('/reports?') && r.request().method() === 'GET');
   await page.getByRole('button', { name: 'Làm mới', exact: true }).click();

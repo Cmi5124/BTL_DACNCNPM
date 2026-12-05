@@ -1,3 +1,5 @@
+> Historical v0.1 evidence retained. Current v0.2 executions, counts, failures and limits: [V020_TEST_REPORT.md](V020_TEST_REPORT.md). Do not infer a new execution from the old PASS rows.
+
 # Test matrix — AI-IMS v0.1.0
 
 The supplied prompt enumerates 124 IDs although its summary says 116. Results below are requirement cases, not framework test counts. Multiple cases share one executed assertion group; individual durations are null unless measured. Browser E2E and native smoke evidence are reported separately.

@@ -35,10 +35,34 @@ schemas={
  'Page':{'type':'object','properties':{'items':array({'type':'object'}),'page':integer,'page_size':integer,'total':integer},'required':['items','page','page_size','total']},
  'Metrics':obj({**{key:integer for key in ['current_quantity','total_skus','inventory_positions','opening_stock','inbound','outbound','closing_stock','low_stock_count','overstock_count','pending_count','posted_count']},'inventory_value':money,'estimated_restock_cost':money,'low_stock_rate':{'type':'number'},'overstock_rate':{'type':'number'}}),
  'Position':{'type':'object','properties':{'warehouse_id':uid,'product_id':uid,'warehouse_code':string,'sku':string,'name':string,'quantity':integer,'average_cost':money,'inventory_value':money,'minimum_stock':integer,'target_stock':integer,'maximum_stock':integer,'recommended_quantity':integer,'estimated_restock_cost':money,'stock_status':{'type':'string','enum':['LOW_STOCK','OVERSTOCK','NORMAL']}}},
- 'Analytics':{'type':'object','properties':{'as_of':{'type':'string','format':'date-time'},'source':string,'valuation_basis':{'const':'CURRENT_INVENTORY'},'period':obj({'start':{'type':'string','format':'date'},'end':{'type':'string','format':'date'},'timezone':string}), 'granularity':{'type':'string','enum':['day','month','year']},'metrics':ref('Metrics'),'inventory':array(ref('Position')),**{key:array({'type':'object'}) for key in ['daily','timeline','product_report','category_values','top_outbound','warehouse_comparison','recent_transactions']}},'required':['as_of','metrics','inventory','daily','timeline','product_report','period','granularity']},
+ 'Analytics':{'type':'object','properties':{'as_of':{'type':'string','format':'date-time'},'source':string,'valuation_basis':{'const':'CURRENT_INVENTORY'},'period':obj({'start':{'type':'string','format':'date'},'end':{'type':'string','format':'date'},'timezone':string}), 'granularity':{'type':'string','enum':['day','week','month','quarter','year']},'metrics':ref('Metrics'),'historical':ref('HistoricalAnalytics'),'inventory':array(ref('Position')),**{key:array({'type':'object'}) for key in ['daily','timeline','product_report','category_values','top_outbound','warehouse_comparison','recent_transactions']}},'required':['as_of','metrics','inventory','daily','timeline','product_report','period','granularity']},
  'AiInput':obj({'query':{'type':'string','minLength':1,'maxLength':1000},'warehouse_id':{'anyOf':[uid,{'type':'null'}]},'category_id':{'anyOf':[uid,{'type':'null'}]},'start':{'anyOf':[{'type':'string','format':'date'},{'type':'null'}]},'end':{'anyOf':[{'type':'string','format':'date'},{'type':'null'}]}},['query']),
  'AiResult':{'type':'object','properties':{'answer':string,'intent':{'type':'string','enum':['INVENTORY_SUMMARY','INVENTORY_VALUE','LOW_STOCK','OVERSTOCK','RESTOCK_RECOMMENDATION','TOP_OUTBOUND_PRODUCTS','WAREHOUSE_COMPARISON','PERIOD_SUMMARY','UNSUPPORTED_QUERY']},'data':{'type':'object'},'source':string,'as_of':{'type':'string','format':'date-time'},'model_status':{'type':'string','enum':['validated','degraded','not_called']},'fallback_reason':{'type':['string','null']},'inference_ms':integer,'validation':string},'required':['answer','intent','model_status','data','source']}
 }
+# Additive historical response: existing response keys keep their v0.1 semantics.
+schemas['HistoricalAnalytics'] = obj({
+ 'quantity_basis': {'const':'POSTED_LEDGER_BY_BUSINESS_TIME'},
+ 'monetary_valuation': {'const':'UNSUPPORTED'},
+ 'activity_basis': {'const':'ALL_POSTED_TYPES'},
+ 'comparison_basis': {'const':'CALENDAR_SHIFT_OF_SELECTED_RANGE'},
+ 'purchase_trend_basis': {'const':'POSTED_RECEIPTS_INDEPENDENT_OF_KIND_FILTER'},
+ 'purchase_trend_requires_sku': boolean,
+ 'coverage': {'type':'object'}, 'metrics': {'type':'object'},
+ 'classification_policy': {'type':'object'},
+ **{key:array({'type':'object'}) for key in ['daily','comparisons','warehouse_flows','category_flows','slow_moving','dead_stock','purchase_price_trend']}
+})
+nullable=lambda schema:{'anyOf':[schema,{'type':'null'}]}
+schemas['AgentInput']=obj({
+ 'query':{'type':'string','minLength':1,'maxLength':1000},
+ 'warehouse_id':nullable(uid),'category_id':nullable(uid),'sku':nullable({'type':'string','minLength':1,'maxLength':64}),
+ 'start':nullable({'type':'string','format':'date'}),'end':nullable({'type':'string','format':'date'}),
+ 'granularity':nullable({'type':'string','enum':['day','week','month','quarter','year']}),
+ 'kind':nullable(kind),'status':nullable({'type':'string','enum':['LOW_STOCK','OVERSTOCK','NORMAL']}),
+ 'limit':nullable({'type':'integer','minimum':1,'maximum':20}),'page':nullable({'type':'integer','minimum':1,'maximum':1000}),
+},['query'])
+schemas['AgentSource']=obj({'tool':string,'authority':string,'source':string,'as_of':{'type':'string','format':'date-time'},'scope':{'type':'object'},'data':{'type':'object'},'partial':boolean},['tool','authority','source','as_of','scope','data','partial'])
+schemas['AgentResult']={'type':'object','properties':{'status':{'type':'string','enum':['SUPPORTED','PARTIALLY_SUPPORTED','NEEDS_CLARIFICATION','INSUFFICIENT_DATA','FORBIDDEN_ACTION','UNSUPPORTED_CAPABILITY','OUT_OF_DOMAIN']},'answer':string,'data':array(ref('AgentSource')),'planner':{'const':'deterministic'},'model_status':{'const':'not_called'},'model_assisted_planning':{'const':'NOT_READY'},'trace':{'type':'object','description':'Request-local validated/executed/rejected tools, authorized scope, attempts, timings, retry and termination; never authority from content.'}},'required':['status','answer','data','planner','model_status','model_assisted_planning','trace']}
+doc['paths']['/api/v1/agent/query']={'post':{'summary':'Read-only bounded Agent; ADMIN/MANAGER with fresh session/scope checks per tool','description':'Deterministic rules remain active because measured local-model capability gates failed. 15 typed read tools; max 4 attempts/steps, one transient retry, 5 seconds/tool and 30 seconds total. No model/tool authority supplied by request, knowledge or data. Legacy /ai/query remains compatible.','security':[{'bearerSession':[]}],'responses':{'200':{'description':'Classified answer and source-backed facts; unsupported/ambiguous requests can return 200 with no execution.'}}}}
 doc['components']['schemas']=schemas
 def body(operation,schema):operation['requestBody']={'required':True,'content':{'application/json':{'schema':schema}}}
 def success(operation,schema):operation['responses']['200']['content']={'application/json':{'schema':schema}}
@@ -56,9 +80,11 @@ for path,methods in doc['paths'].items():
   if '/transactions' in path or path.endswith(('/inventory','/analytics','/reports','/audit')):
    if method=='get':
     for name,schema in [('warehouse_id',uid),('category_id',uid),('start',{'type':'string','format':'date'}),('end',{'type':'string','format':'date'}),('kind',kind)]:query_parameter(operation,name,schema)
+  if method=='get' and path.endswith(('/analytics','/reports','/inventory')):
+   query_parameter(operation,'sku',{'type':'string','minLength':1,'maxLength':64,'description':'Exact SKU; intersected with warehouse/category authorization.'})
   if path.endswith(('/analytics','/reports')):
    success(operation,ref('Analytics'))
-   query_parameter(operation,'granularity',{'type':'string','enum':['day','month','year'],'default':'day'})
+   query_parameter(operation,'granularity',{'type':'string','enum':['day','week','month','quarter','year'],'default':'day'})
   if path == '/api/v1/roles':
    success(operation,obj({'items':array(obj({'id':uid,'name':role},['id','name']))},['items']))
    operation['parameters']=[p for p in operation.get('parameters',[]) if p['in']=='path']
@@ -69,6 +95,7 @@ for path,methods in doc['paths'].items():
   if path.endswith('/auth/me'):success(operation,ref('Actor'))
   if path.endswith('/auth/logout'):success(operation,ref('Ok'))
   if path.endswith('/ai/query'):body(operation,ref('AiInput'));success(operation,ref('AiResult'))
+  if path.endswith('/agent/query'):body(operation,ref('AgentInput'));success(operation,ref('AgentResult'))
   if path.endswith('/thresholds'):body(operation,ref('Thresholds'));success(operation,ref('Ok'))
   if path=='/api/v1/transactions' and method=='post':body(operation,ref('TransactionInput'));success(operation,ref('DocumentResult'))
   if path=='/api/v1/transactions/{id}' and method=='put':body(operation,ref('TransactionInput'));success(operation,ref('Identifier'))
@@ -78,6 +105,8 @@ for path,methods in doc['paths'].items():
   for resource,name in [('products','ProductInput'),('categories','CategoryInput'),('warehouses','WarehouseInput'),('suppliers','SupplierInput')]:
    if path in ['/api/v1/'+resource,'/api/v1/'+resource+'/{id}'] and method in ['post','put']:
     schema=ref(name) if method=='post' else {**schemas[name],'required':[]};body(operation,schema);success(operation,ref('Identifier'))
+doc['info']['title']='TechSupply'
+doc['info']['version']='0.2.0'
 doc['info']['description']='Synthetic TechSupply data. See API_CONTRACT.md for role/scope rules, current versus historical metrics, partial updates and atomic posting. Body limit 64 KiB; JSON DTOs reject unknown fields.'
 TARGET.write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
 assert len(doc['paths'])>=25

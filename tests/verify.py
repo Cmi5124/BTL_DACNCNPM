@@ -1,6 +1,6 @@
 """Local-only AI-IMS verification; never resets an operational database."""
 from __future__ import annotations
-import argparse, concurrent.futures, json, math, os, pathlib, statistics, subprocess, sys, time, urllib.request, urllib.error, uuid
+import argparse, concurrent.futures, json, math, os, pathlib, re, statistics, subprocess, sys, time, urllib.request, urllib.error, uuid
 sys.stdout.reconfigure(encoding='utf-8')
 STARTED=time.time()
 
@@ -11,6 +11,14 @@ BASE = os.environ.get('AI_IMS_TEST_API','http://127.0.0.1:18080')
 PROJECT = os.environ.get('AI_IMS_TEST_PROJECT','ai-ims-test')
 assert BASE in ['http://127.0.0.1:18080','http://127.0.0.1:18081'] and PROJECT in ['ai-ims-test','ai-ims-perf']
 COMPOSE = ['docker', 'compose', '--env-file', str(ROOT / '.env.test'), '-p', PROJECT, '-f', str(ROOT / 'compose.yaml'), '-f', str(ROOT / 'compose.test.yaml')]
+if os.environ.get('AI_IMS_TEST_COMPOSE_OVERRIDE'):
+    override=pathlib.Path(os.environ['AI_IMS_TEST_COMPOSE_OVERRIDE']).resolve()
+    assert override==ROOT/'compose.regression.yaml','Only the reviewed regression override is permitted'
+    assert re.fullmatch(re.escape(PROJECT)+r'_v020_regression_(?:[a-z0-9_]{1,24}_)?data',os.environ.get('REGRESSION_VOLUME','')),'Unexpected regression namespace'
+    COMPOSE+=['-f',str(override)]
+    owned=json.loads(subprocess.check_output(['docker','inspect',PROJECT+'-postgres-1'],text=True))[0]
+    assert owned['Config']['Labels']['com.docker.compose.project']==PROJECT
+    assert any(m.get('Name')==os.environ['REGRESSION_VOLUME'] for m in owned['Mounts']),'Original test volume must not be evaluated destructively'
 RESULTS: list[dict] = []
 def stable(key): return str(uuid.uuid5(uuid.NAMESPACE_OID, key))
 def call(path, token='', body=None, method=None, timeout=40):

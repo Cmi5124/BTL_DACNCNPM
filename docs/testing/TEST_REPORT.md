@@ -1,3 +1,5 @@
+> Historical v0.1 evidence retained. Current v0.2 executions, counts, failures and limits: [V020_TEST_REPORT.md](V020_TEST_REPORT.md). Do not infer a new execution from the old PASS rows.
+
 # Test report — AI-IMS v0.1.0
 
 Generated from executed local evidence at 2026-12-04T18:46:19.883628+00:00. Release assessment: **READY_WITH_RISKS**. Case results: {'PASS': 124} across 124 IDs. See [matrix](TEST_MATRIX.md) and [machine-readable cases](cases.json). Installed native receipt/issue, insufficient stock, zero balance, report and restart scenarios were verified separately; see NATIVE_INSTALL_REPORT.md.

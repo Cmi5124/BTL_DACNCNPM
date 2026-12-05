@@ -7,6 +7,8 @@ use rust_decimal::Decimal;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
+mod historical;
+
 fn id(key: &str) -> Uuid {
     Uuid::new_v5(&Uuid::NAMESPACE_OID, key.as_bytes())
 }
@@ -214,8 +216,11 @@ async fn document(
     Ok(())
 }
 pub async fn run(pool: &PgPool, mode: &str) -> Result<()> {
+    if mode == "historical" {
+        return historical::run(pool).await;
+    }
     if !["golden", "demo"].contains(&mode) {
-        return Err(ApiError::bad("Seed mode must be golden or demo"));
+        return Err(ApiError::bad("Seed mode must be golden, demo or historical"));
     }
     let password = std::env::var("SEED_PASSWORD")
         .map_err(|_| ApiError::bad("SEED_PASSWORD is required; no default credentials"))?;

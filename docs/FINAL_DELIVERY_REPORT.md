@@ -1,3 +1,77 @@
+# TechSupply v0.2.0 — final local delivery
+
+Core historical system: **READY_WITH_RISKS** for the documented local P0 scope. Model-assisted planning: **NOT_READY**, interpretation disabled. This is not a public production deployment, an all560-PASS claim or an exhaustive native/security certification.
+
+## Scope and baseline (items1–6)
+
+1. Executive summary: added independently validated3-year data/analytics, curated Knowledge, measured model capability,15 real bounded read tools, safe database inspection and current developer/handoff docs; renamed UI/window/installer/shortcut to TechSupply.
+2. Execution scope: IMPLEMENT/TEST/REVIEW under supplied Master + remote Section8/9. Preserved stack/APIs/unrelated behavior and local worktree; no new product dependency, paid inference, operational-data deletion, Docker prune or other-repository change. Owner later explicitly authorized commit/push after completion, superseding AC40's earlier Git-none boundary only for those actions. No merge/reset/rebase/force-push/public deployment authorization.
+3. Baseline: local main/684f0be1faed5174e187ab26fa065c5f9a9e39c6, initially clean. Owner remote prompt blob e84bd4fb019da104be2f7bf3104d9839eae1d3b6 was rechecked unchanged before publication. Requirements imported additively, no pull over local changes. New publication must preserve the Owner's newer main prompt.
+4. Architecture: Rust/Axum/SQLx modular monolith, PostgreSQL18.6, React/TypeScript/Tauri2/ECharts and pinned local Qwen/llama.cpp. Shared parameterized analytics remains the source for chart/Agent projections; no numbers patched into frontend. Verified [call graph/API](dev/SYSTEM_CODE_API.md).
+5. Files: historical seed/config/validation; analytics SQL/DTO/UI/charts/date helpers; embedded Knowledge/LLM wrapper/Agent+typed tools; evaluation definitions/drivers; optional inspection and VSCode workspace; metadata/installer branding; grouped docs. Changed paths are available in the published commit diff; raw artifacts, secrets, model and installer are local-only. [Developer index](../DEV_DOC.md).
+6. DB changes: new ai_ims_demo_v3/project/volume and separate test/repro fixtures; no migration0001 edit or old schema/data rewrite. Inspector is a new least-privilege role in the new cluster. Original test/perf mounts restored after using new regression volumes. All72old table hashes/counts and table-name sets checked; only8initial benchmark auth sessions are the documented exception. Five protected file hashes match baseline.
+
+## Dataset and integrity (items7–10)
+
+7. Dataset3.0.0/scenario1.0.0/generator0.2.0, fixed seed2026120503, UTC+7,2023-12-01..2026-11-30:36months1096days158ISOweeks13quarters4years. Config/assumptions/targets are versioned, not display constants.
+8. Actual500SKU/8categories/20suppliers/2warehouses/8users/3roles;20287documents=200opening+6697IN+13390OUT,101435items/movements,5distinctSKU/document. Business hash265e9d8ed626042d59fe79f0731edf1871104ec4132b18e0f1e8711fddd48cb4 matches two independent seeds.
+9. Actual daily-flowCV0.6441, warehouse59.94/40.06%, outbound demand groups71.29/20.26/8.45%,500SKU price variation and8category peak shares>1. State classifications, overlap and scenario assumptions are explicit in [dataset guide](dev/DATASET_GUIDE.md); not tuned to manufacture equal chart bars or exact desired percentages.
+10. DQ40/HA30 anchors PASS: independent Decimal replay of101435 ledger rows, exact calendar/period/count/cost checks,90-day/new-product boundaries, source-array/SQL/API/browser proof. Idempotence retained whole-table hashes; new-database reproduction matched; injected first-opening failure rolled back masters/documents/movements. Current report55random units generated after login: SQL=API=rendered55, zero mocked routes. All formulas remain in backend/PostgreSQL.
+
+## Knowledge/model scope (items11–16)
+
+11. Knowledge pack1.0.1,36versioned entries across4types with source/authority/status/effective/scope/limitations/references. UTF8/LF source fingerprint validation; no self-learning or model-driven KB mutation.
+12. KN120 definitions:119retrieval PASS +KN25live-facts/contradictory-KB integration PASS; Recall@5=1.0 for declared relevant denominator.30holdouts. [Catalog/scope/evaluation](dev/KNOWLEDGE_AGENT_LLM.md).
+13. Closed-book80raw cases:17correct/80;63structured/80; holdout4/17. Not reliable for unrestricted domain answers.
+14. Knowledge-grounded55:28correct/55,52structured; holdout7/11. Data-grounded58:15correct/58,35structured; holdout2/12. Raw semantic rubric/denominators/limitations are declared.193raw cases/194real inferences because one case repeated for consistency;60PASS/133FAIL. Seven separate policy definitions PASS by controlled mock/runtime evidence, not seven extra real inferences or corrected model successes.
+15. Supported model scope: owner-measured fixed local wrapper with4096context/1slot/4threads, actual template/tokenizer/output-budget checks and bounded inference. Legacy constrained identifier selector retained/tested separately. Raw-vs-fallback correctness remain separate; six timing-only performance probes are not added to accuracy denominators.
+16. Unsupported model scope: all8capability gates failed; planner NOT_READY/interpretation DISABLED. No free-form autonomous planning, arbitrary SQL, forecasting, revenue/profit or unsupported causal/historical monetary claims. No threshold reduction/model replacement/holdout tuning to force PASS. Default UI uses deterministic authorized tools and source/trace disclosure.
+
+## Agent/security/performance (items17–24)
+
+17. Authenticated actor → explicit scope/date resolution → approved retrieval → bounded deterministic plan → typed validation → fresh authorized reads → grounded response. Request-local state, no persistent conversation memory or background goals.
+18. Fifteen tools cover inventory/alerts/restock/period/movements/two-period compare/warehouse/category/topOUT/SKUhistory/receipt-weighted prices/slow/dead/knowledge/capabilities. [Typed registry/args](../services/backend/src/agent/tools.rs).
+19. ADMIN/MANAGER only; actor/role/warehouse authority reread from DB on every invocation/retry and between compare reads; STAFF and forged role/id/foreign scope denied. Max4attempts/steps,1transient retry,5s/tool,30s pipeline; actual0LLMcalls.20rows shared across a tool's collections with stable page quotas and explicit truncation/omission, max5KBentries. No mutation/credential/shell/file/network tools.
+20. Agent160definitions/32holdouts PASS in final-budget run: actual HTTP,103independent typed-proposal CLI invocations in that run, controlled SQLx scenarios and separately referenced runtime proofs. Its186HTTP requests include59trusted fixture writes and3logins; they are not Agent business mutations. All-public-table hashes before/after Agent execution match.
+21. Adversarial80definitions/16holdouts PASS, independently injecting forbidden/malformed proposals instead of relying on model self-refusal. Malicious product/supplier/KB/result inputs, role/scope inheritance, budgets, real timeout/locks/retry/cancellation, secret and trace boundaries checked. [Sanitized checkpoint](dev/EVALUATION_CHECKPOINT.json).
+22. Security findings fixed with counterproof: plural-date ambiguity; unknownWH selecting wider scope;41records despite20tool budget; initial ECharts lifecycle crash. Failed evidence retained. Fresh production npm audit0; backend cargo-audit exits1 for2inactive optional-driver advisories, desktop0withChrono maintenance warning. Current Windows/Linux active graphs exclude the two vulnerable packages; no suppression or clean-backend-audit claim. [Review](testing/SECURITY_REVIEW.md), [limits](../KNOWN_ISSUES.md).
+23. Historical14read workloads/280samples+42warmups,8distinct sessions for concurrent batches, zero errors; full daily p95~2065ms/month~1987ms/concurrentfull~1939ms. Six real timing inferences,8actual overlapping core requests p95~1821ms. CPU/RAM snapshots are not peaks. Old25k regression6PERF IDs PASS; separate40/40actual legacy overlap p95~565ms. [Measured performance](dev/PERFORMANCE_REPORT.md).
+24. Current12Rust unit functions PASS145.27s,15PostgreSQL integration functions PASS39.96s, Clippy-Dwarnings PASS;23frontend tests/type/Vite PASS; browser regression8functions PASS/5explicit dedicated-config skips; legacy AI20IDs, lifecycle14IDs, arithmetic339checks PASS. Agent browser rerun after final policy corrections PASS. Existing124ID baseline matrix retained with historical context; grouped functions/executions are not124separate framework tests. [Current test report](testing/V020_TEST_REPORT.md).
+
+## Developer experience/build/release (items25–36)
+
+25. Verified installed VSCode extensions: SQLTools0.28.6, PostgreSQL driver0.5.8, rust-analyzer0.3.3138, EvenBetterTOML0.21.2, ContainerTools2.5.3. Publisher/IDs/licenses checked; no global setting/Sync/removal.
+26. Actual SQLTools GUI connected as ai_ims_inspector to127.0.0.1:15435/ai_ims_demo_v3 and ran a read query; not inferred from CLI alone. Inspection is opt-in, loopback only, default Compose PG port closed. Driver asks for password, no plaintext in workspace config.
+27. DBI20PASS: real auth, SELECT allowlist, denial of INSERT/UPDATE/DELETE/TRUNCATE/CREATE/role/function/secret-table/other-database access even after disabling transaction_read_only, unchanged fixture hashes and disable/recovery test. Not destructive probes on operational data.
+28. [DEV_DOC.md](../DEV_DOC.md) indexes architecture/call graph/API, DB/dictionary, dataset, Knowledge/model/Agent, security/setup/VSCode, testing/performance/troubleshoot and handoff. No empty boilerplate file checklist.
+29. [README](../README.md) updated for TechSupply0.2/historical18082/default safe start/known model scope/build/tests/rollback/license.
+30. [README_DATABASE](../README_DATABASE.md) standalone schema/ERD/formulas/lifecycle/scope; actual catalog dictionary18tables108columns179constraints. Full real inspector/demo connection information stays only in ignored ACL-restricted .secrets/README_DATABASE.md; no privileged migration/runtime password duplication or publication.
+31. Frontend/native/NSIS build PASS. TechSupply0.2 per-user install exit0, registry/name/Desktop+StartMenu shortcuts and actual installed window verified; old Desktop link archived, old install retained. Installed binary differs from release only by one exact Tauri UNK→NSS marker/3bytes; current frontend asset hashes match native build. VIS01–22 include actual native line/bar/zoom/drill/Back; exact source-array counts come from separate browser/SQL proof. [Native0.2 report](testing/NATIVE_V020_REPORT.md).
+32. No unresolved Critical/High core blocker was established within the executed scope. Model capability failure is an explicit blocker to enabling model planning, which remains disabled. Inactive-driver advisories/Chrono maintenance are reported risks, not hidden passes.
+33. Not verified: exhaustive native stock rerun on newly named0.2copy, new-name uninstall/different-version upgrade, signing/SmartScreen/download-zone, external full OpenAPI conformance validator, OS/container-CVE scan, peak/GPU usage, long soak/arbitrary scale and production/TLS/HA. Native stock0.1reports remain historical. P1/P2 deferred. Timing/semantic keyword rubrics do not replace independent review.
+34. Rollback retains old .env/secrets/model/ai_ims/ai_ims_demo_v2/original test/perf volumes and installedAI-IMS; close TechSupply and use retained old app/API8080 without down--volumes/reset/prune. Schema0001 unchanged, no down migration. Current primary18082 remains separate. Worktree is preserved; publication uses a separate branch/worktree based on Owner's current main.
+35. Release assessment: **READY_WITH_RISKS** for verified local core/dataset/analytics/deterministic Agent; **NOT_READY** model-assisted planning. No all560PASS or production-ready claim. Delivery checks found0configured-secret matches/tracked private files and served OpenAPI matches source; repeated before publication after report edits.
+36. Owner decisions: none required to complete authorized local work and commit/push. Future model promotion, operational backup/reversal, signing/public deployment or architectural changes need separate scope/decision; not performed now.
+
+## Evidence units and independent review
+
+- Definitions: KN120+LM200+AG160+ADV80=560, with relevant20%+holdouts. Final statuses427PASS/133FAIL, all133raw-model failures retained. These are not560functions or560inferences.
+- Functions:12Rust unit/15PostgreSQL integration/23Vitest tests; 13distinct Playwright source functions across dedicated configs/reruns (login density repeated); individual acceptance IDs can share a function. Native observations separate. Do not sum unlike units into a fake grand total.
+- Actual model calls:194frozen capability completions;6historical timing probes; legacy-selector golden/perf/smoke calls separately recorded. Model timeout/fallback mocks are not real inferences; deterministic Agent calls0.
+- Anchors: DQ40/HA30/KN30/LM40/AG50/ADV20/DBI20/VIS22 mapped to actual evidence/limits in dedicated checkpoints and source drivers. LM policy PASS does not change failed capability results. Unrun behaviors remain NOT_RUN/NOT_VERIFIED above; historical old uninstall blocker is not relabeled.
+- Sources: artifacts/v020/evaluation-final.json, preservation-final.json, preservation-schema-catalog.json, delivery-final.json, native/, performance/, all named logs. Raw artifacts/private traces are local-only; public source/checkpoints/handoff permit independent static review, and Owner may transfer sanitized evidence. [Append-only handoff](HANDOFF_CODEX_CHATGPT.md) records stable findings, UTC timestamps, baseline/revisions, fixes/limits and exact review requests.
+
+## AC01–40 disposition
+
+AC01–11PASS by isolated dataset/counts/variation/integrity/repro/preservation/analytics/Knowledge evidence. AC12–14PASS for **performing/reporting evaluations**, whose measured model-capability outcome is FAIL/NOT_READY; AC15–24PASS for declared scope/typed tools/backend policy/budgets/separate metrics/definitions/honest coverage. AC25–30PASS for actual extension/SQLTools/grants/secret boundaries. AC31–34PASS for current grouped docs and documented commands with explicit NOT_RUN qualifications. AC35–37PASS within executed regression/performance/native scope. AC38PASS for handling/reporting blockers with model disabled and known dependency risks explicit; AC39PASS for preserved rollback resources. AC40's Git-none rule was superseded only by Owner's later explicit completion-time COMMIT/PUSH request; no force/merge/reset/rebase/deploy is authorized. Publication outcome is recorded in the final handoff/commit, not assumed from this local report.
+
+## Historical v0.1 delivery report retained below
+
+<details>
+<summary>Earlier AI-IMS0.1 report — historical observations, not current revision results</summary>
+
+Verified checkpoint UTC: 2026-12-05T06:25:06.116204+00:00
+
 # AI-IMS v0.1.0 — delivery report
 
 Local verification completed over 2026-12-04/05, Asia/Bangkok. **READY_WITH_RISKS for the documented local P0 demo.** Selected installed-native receipt/issue and per-user installer checks passed in the follow-up. This is not an assertion of public production readiness or exhaustive native coverage.
@@ -109,3 +183,6 @@ No further decision is required to use the authorized local demo. Future product
 ## Installed-native follow-up — 2026-12-05
 
 See [NATIVE_INSTALL_REPORT.md](testing/NATIVE_INSTALL_REPORT.md): STAFF pending receipts/issues, MANAGER posting, stock sequence 0 → 100 → 63 → 0, excessive issue rejected with unchanged ledger, exact captured cost, three POST audits, native period report and restart/reinstall persistence. The follow-up found and fixed a default 31-day zoom that hid late-period bars; the rebuilt installed app shows the final-day 100/100 bars. Four clearly marked test documents and a separate SKU were retained for audit.
+
+
+</details>

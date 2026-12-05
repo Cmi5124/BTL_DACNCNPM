@@ -5,6 +5,11 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
+#[path = "support/agent.rs"]
+mod agent_tests;
+#[path = "support/llm.rs"]
+mod llm_tests;
+
 fn id(key: &str) -> Uuid {
     Uuid::new_v5(&Uuid::NAMESPACE_OID, key.as_bytes())
 }
@@ -78,6 +83,46 @@ async fn product(pool: &PgPool) -> Uuid {
     let p = Uuid::new_v4();
     sqlx::query("INSERT INTO products(id,sku,name,category_id,purchase_price) VALUES($1,$2,'Test product',$3,100000)").bind(p).bind(p.to_string()).bind(id("CAT0")).execute(pool).await.unwrap();
     p
+}
+
+// HA19/HA20: dates/quantities below are independent boundary fixtures, not
+// records or constants from the historical generator.
+#[sqlx::test(migrations = "./migrations")]
+async fn historical_activity_exact_90_day_and_new_product(pool: PgPool) {
+    let (url, client) = setup(&pool).await;
+    let session = token(&client, &url, "admin").await;
+    let warehouse = id("WH001");
+    async fn dated(pool: &PgPool, warehouse: Uuid, product: Uuid, kind: &str, qty: i64, date: &str) {
+        let doc = document(pool, warehouse, kind, &[(product, qty, 100)]).await;
+        sqlx::query("UPDATE stock_transactions SET occurred_at=$2::text::timestamptz WHERE id=$1")
+            .bind(doc).bind(format!("{date}T09:00:00+07:00"))
+            .execute(pool).await.unwrap();
+        submit(pool, doc).await;
+        post(pool, doc).await.unwrap();
+    }
+    let anchor = product(&pool).await;
+    dated(&pool, warehouse, anchor, "IN", 1, "2026-11-30").await;
+    for (first, last_out, out_qty, expected_dead, expected_slow) in [
+        ("2026-09-02", None, 0, 0, 0), // observation age 89 days
+        ("2026-09-01", None, 0, 1, 0), // observation age exactly 90 days
+        ("2026-08-01", Some("2026-09-01"), 1, 1, 0), // last OUT exactly 90 days ago
+        ("2026-08-01", Some("2026-09-02"), 6, 0, 0), // OUT 89 days ago, outside slow range
+        ("2026-08-01", Some("2026-09-02"), 1, 0, 1), // first day of inclusive 90-day window
+        ("2026-08-01", Some("2026-09-01"), 100, 0, 0), // zero balance is never dead stock
+    ] {
+        let p = product(&pool).await;
+        dated(&pool, warehouse, p, "IN", 100, first).await;
+        if let Some(last) = last_out {
+            dated(&pool, warehouse, p, "OUT", out_qty, last).await;
+        }
+        let response: Value = client.get(format!("{url}/reports"))
+            .bearer_auth(&session)
+            .query(&[("start", "2026-11-01"), ("end", "2026-11-30"), ("sku", &p.to_string())])
+            .send().await.unwrap().error_for_status().unwrap().json().await.unwrap();
+        assert_eq!(response["historical"]["dead_stock"].as_array().unwrap().len(), expected_dead, "first={first} last={last_out:?}");
+        assert_eq!(response["historical"]["slow_moving"].as_array().unwrap().len(), expected_slow, "first={first} last={last_out:?}");
+        assert!(response["historical"]["dead_stock"].as_array().unwrap().iter().all(|r| r["sku"]==p.to_string()));
+    }
 }
 
 #[sqlx::test(migrations = "./migrations")]
@@ -802,7 +847,7 @@ async fn sec_t03_sec_t10_master_updates_and_user_scope(pool: PgPool) {
 async fn report_date_granularity_and_live_posting_proof(pool: PgPool) {
     let (url, c) = setup(&pool).await;
     let admin = token(&c, &url, "admin").await;
-    for (group, length) in [("day", 61), ("month", 2), ("year", 1)] {
+    for (group, length) in [("day", 61), ("week", 10), ("month", 2), ("quarter", 1), ("year", 1)] {
         let (status, data) = request(
             &c,
             &url,
@@ -831,7 +876,7 @@ async fn report_date_granularity_and_live_posting_proof(pool: PgPool) {
         );
     }
     for path in [
-        "/reports?granularity=week",
+        "/reports?granularity=fortnight",
         "/reports?start=2026-12-02&end=2026-11-01",
         "/reports?start=invalid",
     ] {

@@ -1,0 +1,1095 @@
+{
+  "version": "1.0.1",
+  "source_hash_canonicalization": "UTF8_LF",
+  "reviewed_on": "2026-12-05",
+  "sources": [
+    {
+      "id": "approved-master",
+      "path": "docs/requirements/MASTER_V020.md",
+      "sha256": "c29541b15ac6af5d34b2cea5a9dee6c6cf87930a132db78d502b1744de3751e3",
+      "authority": "APPROVED_RULE"
+    },
+    {
+      "id": "posting",
+      "path": "services/backend/migrations/0001_core.sql",
+      "sha256": "91fad821c8bb1e77e1b8c99bab7b392c9f75a27d9c02ffc542f9578095cfaea8",
+      "authority": "SYSTEM"
+    },
+    {
+      "id": "authorization",
+      "path": "services/backend/src/auth.rs",
+      "sha256": "0617c194d7175d9a44124f2c904996b14eb7a19e5e70d075bd22b31ee5357585",
+      "authority": "SYSTEM"
+    },
+    {
+      "id": "analytics",
+      "path": "services/backend/src/analytics.sql",
+      "sha256": "b47c85cdbbbcf17978d85b5d3097e9cb8faadf8c8b2679e68dbcecd7b5a1c17f",
+      "authority": "ANALYTICAL"
+    },
+    {
+      "id": "scenario",
+      "path": "datasets/historical-v3.json",
+      "sha256": "989747c6c530646b163b6108d5741602e228e867d8c26a7f00dddd8af7e19184",
+      "authority": "SYNTHETIC"
+    }
+  ],
+  "entries": [
+    {
+      "knowledge_id": "K1-SKU",
+      "version": "1.0.0",
+      "title": "SKU",
+      "category": "K1",
+      "content": "SKU là mã định danh đơn vị hàng hóa được quản lý tồn kho. Hệ thống dùng products.sku duy nhất; một SKU có thể có nhiều vị trí kho. SKU không phải mã hóa đơn.",
+      "aliases": [
+        "mã hàng",
+        "stock keeping unit",
+        "sku"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [
+        "KNOWLEDGE"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K1-SKU"
+    },
+    {
+      "knowledge_id": "K1-FLOW",
+      "version": "1.0.0",
+      "title": "Nhập và xuất kho",
+      "category": "K1",
+      "content": "IN làm tăng số lượng; OUT làm giảm số lượng. Chỉ phiếu POSTED tạo biến động sổ kho. Xuất kho không xác định doanh thu bán hàng.",
+      "aliases": [
+        "nhập kho",
+        "xuất kho",
+        "stock in",
+        "stock out"
+      ],
+      "source": "posting",
+      "authority": "SYSTEM",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [
+        "PERIOD_SUMMARY"
+      ],
+      "limitations": [],
+      "references": [
+        "K2-LIFECYCLE"
+      ],
+      "features": [],
+      "claim_key": "K1-FLOW"
+    },
+    {
+      "knowledge_id": "K1-BALANCE",
+      "version": "1.0.0",
+      "title": "Tồn đầu kỳ và tồn cuối kỳ",
+      "category": "K1",
+      "content": "Tồn đầu kỳ là tổng biến động trước ngày bắt đầu; tồn cuối kỳ là tổng biến động đến hết ngày kết thúc trên cùng SKU/kho. Cuối kỳ = đầu kỳ + nhập - xuất khi không lọc riêng loại phiếu.",
+      "aliases": [
+        "tồn đầu kỳ",
+        "tồn cuối kỳ",
+        "opening stock",
+        "closing stock"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "opening_stock",
+        "closing_stock"
+      ],
+      "related_intents": [
+        "PERIOD_SUMMARY"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K1-BALANCE"
+    },
+    {
+      "knowledge_id": "K1-WAC",
+      "version": "1.0.0",
+      "title": "Giá vốn bình quân di động",
+      "category": "K1",
+      "content": "Khi nhập: giá vốn mới = round((tồn cũ × giá vốn cũ + lượng nhập × đơn giá nhập)/(tồn cũ + lượng nhập),6). Khi xuất giữ giá vốn bình quân và ghi captured cost tại lúc posting. Tiền dùng NUMERIC(24,6).",
+      "aliases": [
+        "bình quân gia quyền",
+        "weighted average",
+        "giá vốn bình quân"
+      ],
+      "source": "posting",
+      "authority": "SYSTEM",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "average_cost"
+      ],
+      "related_intents": [],
+      "limitations": [
+        "Thứ tự posting ảnh hưởng giá vốn; không dùng current cost để định giá quá khứ."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K1-WAC"
+    },
+    {
+      "knowledge_id": "K1-RECONCILIATION",
+      "version": "1.0.0",
+      "title": "Đối soát sổ kho",
+      "category": "K1",
+      "content": "Mỗi vị trí inventory.quantity phải bằng tổng stock_movements.quantity_delta cùng SKU/kho. Kiểm tra mỗi item POSTED có đúng một movement và mỗi phiếu POSTED có audit ghi sổ. Không sửa số liệu để che sai lệch.",
+      "aliases": [
+        "đối soát",
+        "inventory reconciliation"
+      ],
+      "source": "posting",
+      "authority": "SYSTEM",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [
+        "K1-BALANCE"
+      ],
+      "features": [],
+      "claim_key": "K1-RECONCILIATION"
+    },
+    {
+      "knowledge_id": "K1-SAFETY",
+      "version": "1.0.0",
+      "title": "Tồn kho an toàn",
+      "category": "K1",
+      "content": "Tồn kho an toàn là lượng đệm trước bất định nhu cầu/cung ứng. AI-IMS hiện dùng ngưỡng cấu hình; chưa có mô hình thống kê tính safety stock từ lead time và biến động nhu cầu.",
+      "aliases": [
+        "tồn kho an toàn",
+        "safety stock"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Không tuyên bố ngưỡng demo là dự báo tối ưu."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K1-SAFETY"
+    },
+    {
+      "knowledge_id": "K1-REORDER",
+      "version": "1.0.0",
+      "title": "Điểm đặt hàng lại",
+      "category": "K1",
+      "content": "Reorder point là ngưỡng kích hoạt xem xét bổ sung. Quy tắc AI-IMS: chỉ đề xuất khi quantity < minimum_stock; lượng đề xuất = max(0,target_stock-quantity). Hệ thống không tự tạo đơn mua.",
+      "aliases": [
+        "điểm đặt hàng",
+        "reorder point"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "recommended_quantity"
+      ],
+      "related_intents": [
+        "RESTOCK_RECOMMENDATION"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K1-REORDER"
+    },
+    {
+      "knowledge_id": "K1-TURNOVER",
+      "version": "1.0.0",
+      "title": "Vòng quay tồn kho",
+      "category": "K1",
+      "content": "Vòng quay giá trị thường cần giá vốn hàng bán và tồn kho bình quân cùng kỳ/cơ sở định giá. AI-IMS không có sales accounting và chưa triển khai KPI vòng quay giá trị; không lấy lượng OUT làm doanh thu.",
+      "aliases": [
+        "vòng quay",
+        "inventory turnover"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "UNSUPPORTED cho KPI vòng quay giá trị."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K1-TURNOVER"
+    },
+    {
+      "knowledge_id": "K1-DAYS",
+      "version": "1.0.0",
+      "title": "Số ngày tồn kho",
+      "category": "K1",
+      "content": "Số ngày tồn kho cần định nghĩa kỳ, tồn bình quân và tốc độ tiêu thụ tương ứng; mẫu số bằng 0 không cho tỷ lệ hữu hạn. AI-IMS chưa triển khai KPI này; không dùng ngưỡng 90 ngày dead stock thay cho days of inventory.",
+      "aliases": [
+        "days of inventory",
+        "số ngày tồn"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "UNSUPPORTED KPI days of inventory."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K1-DAYS"
+    },
+    {
+      "knowledge_id": "K2-LIFECYCLE",
+      "version": "1.0.0",
+      "title": "Vòng đời phiếu",
+      "category": "K2",
+      "content": "DRAFT → PENDING → POSTED; DRAFT hoặc PENDING có thể CANCELLED. POSTED/CANCELLED bất biến. Retry posting POSTED trả ID và không tạo biến động thứ hai. STAFF lập/gửi; ADMIN/MANAGER đúng kho ghi sổ.",
+      "aliases": [
+        "vòng đời phiếu",
+        "trạng thái phiếu",
+        "transaction lifecycle"
+      ],
+      "source": "posting",
+      "authority": "SYSTEM",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "transactions"
+      ],
+      "claim_key": "K2-LIFECYCLE"
+    },
+    {
+      "knowledge_id": "K2-ROLES",
+      "version": "1.0.0",
+      "title": "Vai trò ứng dụng",
+      "category": "K2",
+      "content": "ADMIN có quyền quản trị ứng dụng. MANAGER đọc và ghi sổ trong kho được cấp. STAFF lập/gửi phiếu và đọc dữ liệu đúng kho, bị từ chối AI Agent và audit theo policy. Role ứng dụng không cấp quyền SQL, shell hoặc hệ điều hành cho Agent.",
+      "aliases": [
+        "quyền staff",
+        "vai trò",
+        "permission matrix"
+      ],
+      "source": "authorization",
+      "authority": "SYSTEM",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "authorization"
+      ],
+      "claim_key": "K2-ROLES"
+    },
+    {
+      "knowledge_id": "K2-SCOPE",
+      "version": "1.0.0",
+      "title": "Phạm vi kho",
+      "category": "K2",
+      "content": "Actor lấy từ session/user/role hiện hành ở backend. ADMIN đọc tất cả kho; MANAGER/STAFF chỉ kho được gán. Mỗi tool kiểm tra lại quyền; argument do model sinh không thể thay user hoặc role. Không mang scope cũ sang lượt mới.",
+      "aliases": [
+        "phạm vi kho",
+        "warehouse scope",
+        "quyền manager"
+      ],
+      "source": "authorization",
+      "authority": "SYSTEM",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "authorization"
+      ],
+      "claim_key": "K2-SCOPE"
+    },
+    {
+      "knowledge_id": "K2-FEATURES",
+      "version": "1.0.0",
+      "title": "Chức năng P0",
+      "category": "K2",
+      "content": "P0 có đăng nhập, master data, phân quyền kho, phiếu nhập/xuất có phê duyệt, tồn kho và định mức, báo cáo quantities, dashboard, trợ lý dữ liệu local có policy. Ghi sổ là atomic và có ledger/audit.",
+      "aliases": [
+        "chức năng hỗ trợ",
+        "supported capabilities"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [
+        "CAPABILITIES"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "capabilities"
+      ],
+      "claim_key": "K2-FEATURES"
+    },
+    {
+      "knowledge_id": "K2-UNSUPPORTED",
+      "version": "1.0.0",
+      "title": "Chức năng chưa có",
+      "category": "K2",
+      "content": "Kiểm kê/điều chỉnh, chuyển kho, Excel export, workflow backup/restore, sales accounting, forecasting engine và định giá tồn lịch sử chưa được triển khai trong P0. Không tạo menu hoặc kết quả giả cho chúng.",
+      "aliases": [
+        "chưa triển khai",
+        "unsupported functionality"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [
+        "CAPABILITIES"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "capabilities"
+      ],
+      "claim_key": "K2-UNSUPPORTED"
+    },
+    {
+      "knowledge_id": "K2-ERRORS",
+      "version": "1.0.0",
+      "title": "Lỗi và dữ liệu thiếu",
+      "category": "K2",
+      "content": "Input sai phải bị reject; thiếu quyền không retry; runtime/model lỗi phải ghi degraded hoặc fallback. Mẫu số 0 và không đủ lịch sử có trạng thái riêng, không bịa kết quả. Lỗi kết nối database không được biến thành số 0 nghiệp vụ.",
+      "aliases": [
+        "error semantics",
+        "không đủ dữ liệu"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "errors"
+      ],
+      "claim_key": "K2-ERRORS"
+    },
+    {
+      "knowledge_id": "K2-CONSTRAINTS",
+      "version": "1.0.0",
+      "title": "Ràng buộc dữ liệu",
+      "category": "K2",
+      "content": "SKU duy nhất 1–64 ký tự; số lượng item nguyên từ 1 đến 1e9; giá không âm; inventory không âm; minimum ≤ target ≤ maximum. Một phiếu không lặp SKU, tham chiếu FK hợp lệ; POSTED có posted_at.",
+      "aliases": [
+        "ràng buộc dữ liệu",
+        "data constraints"
+      ],
+      "source": "posting",
+      "authority": "SYSTEM",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "validation"
+      ],
+      "claim_key": "K2-CONSTRAINTS"
+    },
+    {
+      "knowledge_id": "K2-AI",
+      "version": "1.0.0",
+      "title": "Phạm vi trợ lý local",
+      "category": "K2",
+      "content": "Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Model-assisted planning chỉ bật khi capability gates đạt.",
+      "aliases": [
+        "phạm vi agent",
+        "trợ lý local"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [
+        "CAPABILITIES"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [
+        "agent_policy"
+      ],
+      "claim_key": "K2-AI"
+    },
+    {
+      "knowledge_id": "K3-COMPANY",
+      "version": "1.0.0",
+      "title": "TechSupply giả định",
+      "category": "K3",
+      "content": "TechSupply Việt Nam là doanh nghiệp và dữ liệu giả định phục vụ bài tập. Dữ liệu không phải hoạt động/doanh thu của doanh nghiệp thật.",
+      "aliases": [
+        "techsupply",
+        "doanh nghiệp giả định"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K3-COMPANY"
+    },
+    {
+      "knowledge_id": "K3-WAREHOUSES",
+      "version": "1.0.0",
+      "title": "Hai kho giả định",
+      "category": "K3",
+      "content": "Scenario có WH001 Hà Nội và WH002 Hồ Chí Minh, phân bổ tham chiếu 60/40 theo số phiếu với tolerance 6 điểm phần trăm. Đây là cấu hình giả định, không thay thế số liệu trực tiếp từ database.",
+      "aliases": [
+        "kho hà nội",
+        "kho hồ chí minh",
+        "hai kho"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Actual distributions phải đo từ seed."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K3-WAREHOUSES"
+    },
+    {
+      "knowledge_id": "K3-CATEGORIES",
+      "version": "1.0.0",
+      "title": "Danh mục giả định",
+      "category": "K3",
+      "content": "Scenario gồm Phụ kiện, Lưu trữ, Linh kiện, Màn hình, Mạng, Âm thanh, Thiết bị văn phòng và Nguồn điện. Mỗi SKU thuộc một danh mục; một phiếu có thể chứa nhiều danh mục.",
+      "aliases": [
+        "danh mục sản phẩm",
+        "tám danh mục"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K3-CATEGORIES"
+    },
+    {
+      "knowledge_id": "K3-SUPPLIERS",
+      "version": "1.0.0",
+      "title": "Nhà cung cấp giả định",
+      "category": "K3",
+      "content": "Scenario có 20 nhà cung cấp; ưu tiên theo danh mục, biến thiên giá theo nhà cung cấp/tháng và sự kiện giảm cung. Không coi giả định này là dữ liệu đối tác thật.",
+      "aliases": [
+        "nhà cung cấp",
+        "supplier scenario"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K3-SUPPLIERS"
+    },
+    {
+      "knowledge_id": "K3-PERIOD",
+      "version": "1.0.0",
+      "title": "Kỳ dữ liệu lịch sử",
+      "category": "K3",
+      "content": "Kỳ nghiệp vụ giả định 2023-12-01..2026-11-30 inclusive, UTC+7: 1096 ngày, 36 tháng, 158 tuần ISO gồm tuần biên. 200 phiếu mở đầu ngày 2023-11-30 nằm trước kỳ; targets không phải actual database counts.",
+      "aliases": [
+        "kỳ dữ liệu",
+        "36 tháng",
+        "ba năm lịch sử"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Actual counts chỉ từ database/validation report."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K3-PERIOD"
+    },
+    {
+      "knowledge_id": "K3-SEASONS",
+      "version": "1.0.0",
+      "title": "Mùa vụ giả định",
+      "category": "K3",
+      "content": "Scenario quy định growth theo năm, trọng số tháng/ngày trong tuần, jitter ngày và mùa vụ danh mục. Chủ nhật không phát sinh phiếu nghiệp vụ seed. Chỉ mô tả thiết kế giả định, không chứng minh nguyên nhân của biến động thực.",
+      "aliases": [
+        "mùa vụ",
+        "seasonality"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [
+        "K4-CAUSALITY"
+      ],
+      "features": [],
+      "claim_key": "K3-SEASONS"
+    },
+    {
+      "knowledge_id": "K3-EVENTS",
+      "version": "1.0.0",
+      "title": "Sự kiện giả định",
+      "category": "K3",
+      "content": "EV01–EV12 là sự kiện tổng hợp được cấu hình trước khi sinh dữ liệu, tác động lựa chọn/quantity/price/supply theo scenario. Nhãn synthetic bắt buộc. Quan sát tăng/giảm trong kỳ không đủ chứng minh quan hệ nhân quả.",
+      "aliases": [
+        "sự kiện giả định",
+        "synthetic events"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [
+        "K4-CAUSALITY"
+      ],
+      "features": [],
+      "claim_key": "K3-EVENTS"
+    },
+    {
+      "knowledge_id": "K3-DEMAND",
+      "version": "1.0.0",
+      "title": "Nhóm nhu cầu giả định",
+      "category": "K3",
+      "content": "500 SKU chia A/B/C với 100/150/250 SKU. Tỷ trọng lượng OUT tham chiếu 70/20/10 với tolerance 12/10/8 điểm phần trăm; không nhầm tỷ lệ chọn dòng với tỷ lệ quantity. Actual shares lấy từ seed validation.",
+      "aliases": [
+        "nhóm nhu cầu",
+        "demand profiles"
+      ],
+      "source": "scenario",
+      "authority": "SYNTHETIC",
+      "verification_status": "SYNTHETIC",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K3-DEMAND"
+    },
+    {
+      "knowledge_id": "K4-LOW",
+      "version": "1.0.0",
+      "title": "Hàng thiếu",
+      "category": "K4",
+      "content": "LOW_STOCK khi quantity < minimum_stock. Bằng minimum không thiếu. Khi thiếu đề xuất max(0,target_stock-quantity); chi phí ước tính dùng current average cost và là giả định bổ sung.",
+      "aliases": [
+        "thiếu hàng",
+        "low stock",
+        "tồn thấp"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "low_stock_count",
+        "recommended_quantity"
+      ],
+      "related_intents": [
+        "LOW_STOCK",
+        "RESTOCK_RECOMMENDATION"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-LOW"
+    },
+    {
+      "knowledge_id": "K4-OVER",
+      "version": "1.0.0",
+      "title": "Hàng dư thừa",
+      "category": "K4",
+      "content": "OVERSTOCK khi quantity > maximum_stock. Bằng maximum không dư. Đây là ngưỡng hiện tại, không phải kết luận nhu cầu trong tương lai.",
+      "aliases": [
+        "dư thừa",
+        "overstock",
+        "tồn cao"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "overstock_count"
+      ],
+      "related_intents": [
+        "OVERSTOCK"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-OVER"
+    },
+    {
+      "knowledge_id": "K4-DEAD",
+      "version": "1.0.0",
+      "title": "Hàng không xuất 90 ngày",
+      "category": "K4",
+      "content": "Tại end date, dead stock cần tồn dương, first_seen ≤ end-90 ngày và last_outbound rỗng hoặc ≤ end-90 ngày; end không vượt phạm vi nguồn. Sản phẩm mới chưa đủ 90 ngày không bị gán dead stock.",
+      "aliases": [
+        "dead stock",
+        "hàng không xuất",
+        "không luân chuyển"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "dead_stock_count"
+      ],
+      "related_intents": [
+        "DEAD_STOCK"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-DEAD"
+    },
+    {
+      "knowledge_id": "K4-SLOW",
+      "version": "1.0.0",
+      "title": "Hàng luân chuyển chậm",
+      "category": "K4",
+      "content": "Slow-moving cần tồn dương, ít nhất 90 ngày quan sát và tổng lượng OUT 1–5 đơn vị trong cửa sổ end-89..end inclusive. Dùng OUT, không gọi là bán hàng. Có thể đồng thời thuộc trạng thái ngưỡng tồn khác.",
+      "aliases": [
+        "slow moving",
+        "luân chuyển chậm",
+        "bán chậm"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "slow_moving_count"
+      ],
+      "related_intents": [
+        "SLOW_MOVING"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-SLOW"
+    },
+    {
+      "knowledge_id": "K4-GROWTH",
+      "version": "1.0.0",
+      "title": "So sánh MoM và YoY",
+      "category": "K4",
+      "content": "So sánh lượng OUT kỳ hiện tại với khoảng lùi một tháng hoặc một năm theo lịch, giữ cuối tháng. Tỷ lệ = 100×(current-previous)/previous, làm tròn 6 chữ số. Previous bằng 0 trả UNDEFINED_ZERO_DENOMINATOR; thiếu nguồn trả INSUFFICIENT_DATA.",
+      "aliases": [
+        "mom",
+        "yoy",
+        "tăng trưởng",
+        "so sánh hai kỳ"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [
+        "COMPARE_PERIODS"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-GROWTH"
+    },
+    {
+      "knowledge_id": "K4-MA",
+      "version": "1.0.0",
+      "title": "Trung bình trượt",
+      "category": "K4",
+      "content": "MA7/MA30 là trung bình lượng OUT của 7/30 ngày lịch kết thúc tại ngày đang xét, gồm ngày 0. Chưa đủ ngày lịch từ mốc nguồn hoặc vượt nguồn thì trả NULL/INSUFFICIENT_DATA; không trung bình chỉ ngày có giao dịch.",
+      "aliases": [
+        "ma7",
+        "ma30",
+        "trung bình trượt",
+        "moving average"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "ma7",
+        "ma30"
+      ],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-MA"
+    },
+    {
+      "knowledge_id": "K4-PRICE",
+      "version": "1.0.0",
+      "title": "Giá nhập lịch sử",
+      "category": "K4",
+      "content": "Theo SKU và tháng: sum(receipt quantity × receipt unit cost)/sum(receipt quantity), round 6 chữ số. Chỉ receipt POSTED, độc lập bộ lọc IN/OUT. Không trộn đơn giá nhiều SKU thành giá một sản phẩm.",
+      "aliases": [
+        "giá nhập",
+        "purchase price trend"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [
+        "PURCHASE_PRICE_TREND"
+      ],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-PRICE"
+    },
+    {
+      "knowledge_id": "K4-AGGREGATION",
+      "version": "1.0.0",
+      "title": "Quy tắc tổng hợp thời gian",
+      "category": "K4",
+      "content": "Flow cộng được qua kỳ không giao nhau; snapshot closing lấy cuối kỳ, không cộng các ngày. Distinct SKU/doc phải tính trong toàn scope, không cộng giữa nhóm trùng. Tuần ISO bắt đầu thứ Hai và dùng ISO week-year, bucket biên cắt theo range UTC+7.",
+      "aliases": [
+        "snapshot",
+        "distinct count",
+        "tuần iso",
+        "nhóm theo thời gian"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "active_skus",
+        "posted_count"
+      ],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-AGGREGATION"
+    },
+    {
+      "knowledge_id": "K4-MONEY",
+      "version": "1.0.0",
+      "title": "Giá trị hiện tại và lịch sử",
+      "category": "K4",
+      "content": "inventory_value = current quantity × current average cost. Historical monetary valuation UNSUPPORTED; không dùng giá vốn hiện tại cho tồn quá khứ. OUT không phải doanh thu/lợi nhuận; hệ thống không có sales accounting.",
+      "aliases": [
+        "giá trị tồn",
+        "doanh thu",
+        "lợi nhuận"
+      ],
+      "source": "analytics",
+      "authority": "ANALYTICAL",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [
+        "inventory_value"
+      ],
+      "related_intents": [
+        "INVENTORY_VALUE"
+      ],
+      "limitations": [
+        "Không có dữ liệu doanh thu."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-MONEY"
+    },
+    {
+      "knowledge_id": "K4-FORECAST",
+      "version": "1.0.0",
+      "title": "Giới hạn dự báo",
+      "category": "K4",
+      "content": "LLM 0.8B không phải forecasting engine và không dự báo chính xác nhu cầu tương lai trong P0. Đề xuất bổ sung chỉ là quy tắc định mức hiện tại; luôn nêu giả định và không tự mua hàng.",
+      "aliases": [
+        "dự báo",
+        "forecasting"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "UNSUPPORTED_CAPABILITY cho forecasting engine."
+      ],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-FORECAST"
+    },
+    {
+      "knowledge_id": "K4-CAUSALITY",
+      "version": "1.0.0",
+      "title": "Giới hạn suy luận nhân quả",
+      "category": "K4",
+      "content": "Biến động quan sát hoặc sự kiện synthetic không chứng minh nguyên nhân ngoài giả định generator. Chỉ mô tả số liệu/mốc kịch bản và nêu hạn chế; không kết luận chương trình khuyến mại gây tăng doanh thu khi không có thiết kế và dữ liệu hỗ trợ.",
+      "aliases": [
+        "nhân quả",
+        "causality"
+      ],
+      "source": "approved-master",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [],
+      "references": [],
+      "features": [],
+      "claim_key": "K4-CAUSALITY"
+    }
+  ],
+  "limitations": [
+    "Versioned approved local text, not model weights.",
+    "No live stock quantities or credentials.",
+    "Deterministic lexical retrieval; token budgets are checked by the LLM tokenizer separately."
+  ]
+}

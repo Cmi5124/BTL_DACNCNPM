@@ -1,8 +1,11 @@
 pub mod ai;
+pub mod agent;
 pub mod analytics;
 pub mod auth;
 pub mod error;
 pub mod master;
+pub mod knowledge;
+pub mod llm;
 pub mod seed;
 pub mod transactions;
 pub mod users;
@@ -60,7 +63,13 @@ pub async fn pool(url: &str) -> std::result::Result<PgPool, sqlx::Error> {
         .after_connect(|connection, _| {
             Box::pin(async move {
                 sqlx::query("SET statement_timeout='10s'")
-                    .execute(connection)
+                    .execute(&mut *connection)
+                    .await?;
+                // Measured historical query: JIT compilation alone took 3.8 s.
+                // Scope this setting to application connections; keep SQL and
+                // exact NUMERIC calculations identical.
+                sqlx::query("SET jit=off")
+                    .execute(&mut *connection)
                     .await?;
                 Ok(())
             })
@@ -107,12 +116,13 @@ pub fn router(state: AppState) -> Router {
         .route("/reports", get(analytics::dashboard))
         .route("/audit", get(analytics::audit))
         .route("/ai/query", post(ai::query))
+        .route("/agent/query", post(agent::query))
         .route("/{resource}", get(master::list).post(master::create))
         .route(
             "/{resource}/{id}",
             put(master::update).delete(master::deactivate),
         );
-    Router::new().route("/health",get(||async{Json(json!({"status":"ok","version":"0.1.0"}))}))
+    Router::new().route("/health",get(||async{Json(json!({"status":"ok","version":env!("CARGO_PKG_VERSION")}))}))
         .route("/ready",get(|axum::extract::State(s):axum::extract::State<AppState>|async move {
             sqlx::query("SELECT 1").execute(&s.pool).await.map(|_|Json(json!({"status":"ready"}))).map_err(error::ApiError::from)
         }))

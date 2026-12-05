@@ -1,0 +1,123 @@
+{
+  "source_blob": "e84bd4fb019da104be2f7bf3104d9839eae1d3b6",
+  "phase": "04b",
+  "counts": {
+    "PASS": 22,
+    "NOT_RUN": 0
+  },
+  "results": [
+    {
+      "id": "VIS01",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS02",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS03",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS04",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS05",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS06",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS07",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS08",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS09",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS10",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS11",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-37-49-785Z/visualization-VIS11\u201313-15--7e18e-efresh-and-daily-MA-toggles/VIS-evidence.json"
+    },
+    {
+      "id": "VIS12",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-37-49-785Z/visualization-VIS11\u201313-15--7e18e-efresh-and-daily-MA-toggles/VIS-evidence.json"
+    },
+    {
+      "id": "VIS13",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-37-49-785Z/visualization-VIS11\u201313-15--7e18e-efresh-and-daily-MA-toggles/VIS-evidence.json"
+    },
+    {
+      "id": "VIS14",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS15",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-37-49-785Z/visualization-VIS11\u201313-15--7e18e-efresh-and-daily-MA-toggles/VIS-evidence.json"
+    },
+    {
+      "id": "VIS16",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-35-28-273Z/visualization-VIS01\u201310-14--9ae51-exact-full-range-chart-data/VIS-evidence.json"
+    },
+    {
+      "id": "VIS17",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-37-49-785Z/visualization-VIS11\u201313-15--7e18e-efresh-and-daily-MA-toggles/VIS-evidence.json"
+    },
+    {
+      "id": "VIS18",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-36-23-632Z/visualization-VIS18-20-21--7f578-t-responsive-real-rendering/VIS-evidence.json"
+    },
+    {
+      "id": "VIS19",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-37-49-785Z/visualization-VIS11\u201313-15--7e18e-efresh-and-daily-MA-toggles/VIS-evidence.json"
+    },
+    {
+      "id": "VIS20",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-36-23-632Z/visualization-VIS18-20-21--7f578-t-responsive-real-rendering/VIS-evidence.json"
+    },
+    {
+      "id": "VIS21",
+      "status": "PASS",
+      "evidence": "artifacts/v020/analytics/browser-2026-12-05T04-36-23-632Z/visualization-VIS18-20-21--7f578-t-responsive-real-rendering/VIS-evidence.json"
+    },
+    {
+      "id": "VIS22",
+      "status": "PASS",
+      "evidence": "artifacts/v020/native/VIS22.json",
+      "method": "Actual Tauri/WebView2 native controls, line/bar, pointer zoom, drill and Back; no mocked routes"
+    }
+  ],
+  "model_evaluation_repeated_for_ui": false,
+  "data_or_posting_change_for_ui": false
+}

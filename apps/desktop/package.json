@@ -1,5 +1,5 @@
 {
-  "name": "ai-ims-desktop", "private": true, "version": "0.1.0", "type": "module", "license": "AGPL-3.0-only",
+  "name": "ai-ims-desktop", "private": true, "version": "0.2.0", "type": "module", "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite --host 127.0.0.1", "typecheck": "tsc --noEmit", "build": "tsc --noEmit && vite build",
     "test": "vitest run", "e2e": "playwright test", "tauri": "tauri"
