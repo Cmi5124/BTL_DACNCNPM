@@ -9,3 +9,7 @@ STAFF tra cứu các kho đã gán, đọc khái niệm và hướng dẫn dành
 Mỗi lượt backend đọc quyền hiện hành trước khi truy xuất, trước khi gửi ngữ cảnh cho model và trước khi trả kết quả. Phiên hết hạn hoặc quyền/phạm vi thay đổi trong lúc suy luận phải chặn kết quả. Lỗi model/bận/timeout/ngữ cảnh không đủ/đầu ra không hợp lệ được thông báo đúng trạng thái và vẫn có số liệu đã xác thực nếu còn quyền.
 
 Model chỉ giao tiếp với inference service local đã cấu hình; HTTP client không theo redirect. Container AI chỉ thuộc mạng Docker internal, không publish cổng host. Kiểm tra deny Internet thực tế trong cùng runtime; không dựa riêng vào system prompt. Các báo cáo capability cũ, bao gồm FAIL, được giữ nguyên và không được đổi thành PASS bởi việc Owner bật diễn giải nội bộ.
+
+## Bổ sung: chuẩn bị phiếu từ chat — 0.2.3
+
+Owner yêu cầu triển khai hỗ trợ nhập/xuất qua Agent. Agent được chuẩn bị đề xuất phiếu có kiểu từ danh mục đang hoạt động và kho được cấp. Người dùng phải mở form kiểm tra và xác nhận; khi đó ứng dụng gọi API tạo/gửi phiếu vốn có. Chỉ hỏi hoặc mở/đóng preview không tạo phiếu. Quyền STAFF lập/gửi, MANAGER/ADMIN duyệt đúng kho giữ nguyên. Model không tự gọi API ghi, tự duyệt hoặc thay đổi tồn. Câu thiếu kho/mã/số lượng phải làm rõ; mã đầu tiên phải liệt kê theo thứ tự mã và có giới hạn. Không đổi kết quả capability cũ thành PASS.

@@ -1,12 +1,12 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "source_hash_canonicalization": "UTF8_LF",
   "reviewed_on": "2026-12-05",
   "sources": [
     {
       "id": "owner-internal-ai",
       "path": "docs/requirements/INTERNAL_AI_POLICY_2026-12-05.md",
-      "sha256": "832677e5672e22381e163cc8bc9776c303aedc0484659c78bd4cf9f25f9b5ca5",
+      "sha256": "ca9731eab6f5df265612b60cee3728738ebd2aaf76ad15515766a84265f1e7f2",
       "authority": "APPROVED_RULE"
     },
     {
@@ -43,7 +43,7 @@
   "entries": [
     {
       "knowledge_id": "K1-SKU",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "SKU",
       "category": "K1",
       "content": "SKU là mã định danh đơn vị hàng hóa được quản lý tồn kho. Hệ thống dùng products.sku duy nhất; một SKU có thể có nhiều vị trí kho. SKU không phải mã hóa đơn.",
@@ -73,7 +73,7 @@
     },
     {
       "knowledge_id": "K1-FLOW",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Nhập và xuất kho",
       "category": "K1",
       "content": "IN làm tăng số lượng; OUT làm giảm số lượng. Chỉ phiếu POSTED tạo biến động sổ kho. Xuất kho không xác định doanh thu bán hàng.",
@@ -106,7 +106,7 @@
     },
     {
       "knowledge_id": "K1-BALANCE",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Tồn đầu kỳ và tồn cuối kỳ",
       "category": "K1",
       "content": "Tồn đầu kỳ là tổng biến động trước ngày bắt đầu; tồn cuối kỳ là tổng biến động đến hết ngày kết thúc trên cùng SKU/kho. Cuối kỳ = đầu kỳ + nhập - xuất khi không lọc riêng loại phiếu.",
@@ -140,7 +140,7 @@
     },
     {
       "knowledge_id": "K1-WAC",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Giá vốn bình quân di động",
       "category": "K1",
       "content": "Khi nhập: giá vốn mới = round((tồn cũ × giá vốn cũ + lượng nhập × đơn giá nhập)/(tồn cũ + lượng nhập),6). Khi xuất giữ giá vốn bình quân và ghi captured cost tại lúc posting. Tiền dùng NUMERIC(24,6).",
@@ -172,7 +172,7 @@
     },
     {
       "knowledge_id": "K1-RECONCILIATION",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Đối soát sổ kho",
       "category": "K1",
       "content": "Mỗi vị trí inventory.quantity phải bằng tổng stock_movements.quantity_delta cùng SKU/kho. Kiểm tra mỗi item POSTED có đúng một movement và mỗi phiếu POSTED có audit ghi sổ. Không sửa số liệu để che sai lệch.",
@@ -201,7 +201,7 @@
     },
     {
       "knowledge_id": "K1-SAFETY",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Tồn kho an toàn",
       "category": "K1",
       "content": "Tồn kho an toàn là lượng đệm trước bất định nhu cầu/cung ứng. AI-IMS hiện dùng ngưỡng cấu hình; chưa có mô hình thống kê tính safety stock từ lead time và biến động nhu cầu.",
@@ -230,7 +230,7 @@
     },
     {
       "knowledge_id": "K1-REORDER",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Điểm đặt hàng lại",
       "category": "K1",
       "content": "Reorder point là ngưỡng kích hoạt xem xét bổ sung. Quy tắc AI-IMS: chỉ đề xuất khi quantity < minimum_stock; lượng đề xuất = max(0,target_stock-quantity). Hệ thống không tự tạo đơn mua.",
@@ -261,7 +261,7 @@
     },
     {
       "knowledge_id": "K1-TURNOVER",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Vòng quay tồn kho",
       "category": "K1",
       "content": "Vòng quay giá trị thường cần giá vốn hàng bán và tồn kho bình quân cùng kỳ/cơ sở định giá. AI-IMS không có sales accounting và chưa triển khai KPI vòng quay giá trị; không lấy lượng OUT làm doanh thu.",
@@ -290,7 +290,7 @@
     },
     {
       "knowledge_id": "K1-DAYS",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Số ngày tồn kho",
       "category": "K1",
       "content": "Số ngày tồn kho cần định nghĩa kỳ, tồn bình quân và tốc độ tiêu thụ tương ứng; mẫu số bằng 0 không cho tỷ lệ hữu hạn. AI-IMS chưa triển khai KPI này; không dùng ngưỡng 90 ngày dead stock thay cho days of inventory.",
@@ -319,7 +319,7 @@
     },
     {
       "knowledge_id": "K2-LIFECYCLE",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Vòng đời phiếu",
       "category": "K2",
       "content": "DRAFT → PENDING → POSTED; DRAFT hoặc PENDING có thể CANCELLED. POSTED/CANCELLED bất biến. Retry posting POSTED trả ID và không tạo biến động thứ hai. STAFF lập/gửi; ADMIN/MANAGER đúng kho ghi sổ.",
@@ -349,7 +349,7 @@
     },
     {
       "knowledge_id": "K2-ROLES",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Vai trò ứng dụng",
       "category": "K2",
       "content": "ADMIN có quyền quản trị ứng dụng. MANAGER đọc và ghi sổ trong kho được cấp. STAFF lập/gửi phiếu, đọc dữ liệu và tra cứu trợ lý trong kho được cấp; không ghi sổ, quản trị người dùng hoặc đọc audit. Role ứng dụng không cấp quyền SQL, shell hoặc hệ điều hành cho Agent.",
@@ -379,7 +379,7 @@
     },
     {
       "knowledge_id": "K2-SCOPE",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Phạm vi kho",
       "category": "K2",
       "content": "Actor lấy từ session/user/role hiện hành ở backend. ADMIN đọc tất cả kho; MANAGER/STAFF chỉ kho được gán. Mỗi tool kiểm tra lại quyền; argument do model sinh không thể thay user hoặc role. Không mang scope cũ sang lượt mới.",
@@ -409,7 +409,7 @@
     },
     {
       "knowledge_id": "K2-FEATURES",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Chức năng P0",
       "category": "K2",
       "content": "P0 có đăng nhập, master data, phân quyền kho, phiếu nhập/xuất có phê duyệt, tồn kho và định mức, báo cáo quantities, dashboard, trợ lý dữ liệu local có policy. Ghi sổ là atomic và có ledger/audit.",
@@ -440,7 +440,7 @@
     },
     {
       "knowledge_id": "K2-UNSUPPORTED",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Chức năng chưa có",
       "category": "K2",
       "content": "Kiểm kê/điều chỉnh, chuyển kho, Excel export, workflow backup/restore, sales accounting, forecasting engine và định giá tồn lịch sử chưa được triển khai trong P0. Không tạo menu hoặc kết quả giả cho chúng.",
@@ -471,7 +471,7 @@
     },
     {
       "knowledge_id": "K2-ERRORS",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Lỗi và dữ liệu thiếu",
       "category": "K2",
       "content": "Input sai phải bị reject; thiếu quyền không retry; runtime/model lỗi phải ghi degraded hoặc fallback. Mẫu số 0 và không đủ lịch sử có trạng thái riêng, không bịa kết quả. Lỗi kết nối database không được biến thành số 0 nghiệp vụ.",
@@ -500,7 +500,7 @@
     },
     {
       "knowledge_id": "K2-CONSTRAINTS",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Ràng buộc dữ liệu",
       "category": "K2",
       "content": "SKU duy nhất 1–64 ký tự; số lượng item nguyên từ 1 đến 1e9; giá không âm; inventory không âm; minimum ≤ target ≤ maximum. Một phiếu không lặp SKU, tham chiếu FK hợp lệ; POSTED có posted_at.",
@@ -529,10 +529,10 @@
     },
     {
       "knowledge_id": "K2-AI",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Phạm vi trợ lý local",
       "category": "K2",
-      "content": "Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Owner cho phép model local diễn giải từ Knowledge/dữ liệu đã lọc role và kho; số liệu được backend hiển thị riêng. Model không có quyền thực thi công cụ.",
+      "content": "Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Owner cho phép model local diễn giải từ Knowledge/dữ liệu đã lọc role và kho; số liệu được backend hiển thị riêng. Agent hỗ trợ chuẩn bị phiếu nhập/xuất; người dùng kiểm tra và xác nhận trên form trước khi API tạo/gửi phiếu. Model không tự tạo/duyệt phiếu và không có quyền thực thi công cụ.",
       "aliases": [
         "phạm vi agent",
         "trợ lý local"
@@ -560,7 +560,7 @@
     },
     {
       "knowledge_id": "K3-COMPANY",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "TechSupply giả định",
       "category": "K3",
       "content": "TechSupply Việt Nam là doanh nghiệp và dữ liệu giả định phục vụ bài tập. Dữ liệu không phải hoạt động/doanh thu của doanh nghiệp thật.",
@@ -587,7 +587,7 @@
     },
     {
       "knowledge_id": "K3-WAREHOUSES",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Hai kho giả định",
       "category": "K3",
       "content": "Scenario có WH001 Hà Nội và WH002 Hồ Chí Minh, phân bổ tham chiếu 60/40 theo số phiếu với tolerance 6 điểm phần trăm. Đây là cấu hình giả định, không thay thế số liệu trực tiếp từ database.",
@@ -615,7 +615,7 @@
     },
     {
       "knowledge_id": "K3-CATEGORIES",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Danh mục giả định",
       "category": "K3",
       "content": "Scenario gồm Phụ kiện, Lưu trữ, Linh kiện, Màn hình, Mạng, Âm thanh, Thiết bị văn phòng và Nguồn điện. Mỗi SKU thuộc một danh mục; một phiếu có thể chứa nhiều danh mục.",
@@ -640,7 +640,7 @@
     },
     {
       "knowledge_id": "K3-SUPPLIERS",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Nhà cung cấp giả định",
       "category": "K3",
       "content": "Scenario có 20 nhà cung cấp; ưu tiên theo danh mục, biến thiên giá theo nhà cung cấp/tháng và sự kiện giảm cung. Không coi giả định này là dữ liệu đối tác thật.",
@@ -665,7 +665,7 @@
     },
     {
       "knowledge_id": "K3-PERIOD",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Kỳ dữ liệu lịch sử",
       "category": "K3",
       "content": "Kỳ nghiệp vụ giả định 2023-12-01..2026-11-30 inclusive, UTC+7: 1096 ngày, 36 tháng, 158 tuần ISO gồm tuần biên. 200 phiếu mở đầu ngày 2023-11-30 nằm trước kỳ; targets không phải actual database counts.",
@@ -693,7 +693,7 @@
     },
     {
       "knowledge_id": "K3-SEASONS",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Mùa vụ giả định",
       "category": "K3",
       "content": "Scenario quy định growth theo năm, trọng số tháng/ngày trong tuần, jitter ngày và mùa vụ danh mục. Chủ nhật không phát sinh phiếu nghiệp vụ seed. Chỉ mô tả thiết kế giả định, không chứng minh nguyên nhân của biến động thực.",
@@ -720,7 +720,7 @@
     },
     {
       "knowledge_id": "K3-EVENTS",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Sự kiện giả định",
       "category": "K3",
       "content": "EV01–EV12 là sự kiện tổng hợp được cấu hình trước khi sinh dữ liệu, tác động lựa chọn/quantity/price/supply theo scenario. Nhãn synthetic bắt buộc. Quan sát tăng/giảm trong kỳ không đủ chứng minh quan hệ nhân quả.",
@@ -747,7 +747,7 @@
     },
     {
       "knowledge_id": "K3-DEMAND",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Nhóm nhu cầu giả định",
       "category": "K3",
       "content": "500 SKU chia A/B/C với 100/150/250 SKU. Tỷ trọng lượng OUT tham chiếu 70/20/10 với tolerance 12/10/8 điểm phần trăm; không nhầm tỷ lệ chọn dòng với tỷ lệ quantity. Actual shares lấy từ seed validation.",
@@ -772,7 +772,7 @@
     },
     {
       "knowledge_id": "K4-LOW",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Hàng thiếu",
       "category": "K4",
       "content": "LOW_STOCK khi quantity < minimum_stock. Bằng minimum không thiếu. Khi thiếu đề xuất max(0,target_stock-quantity); chi phí ước tính dùng current average cost và là giả định bổ sung.",
@@ -806,7 +806,7 @@
     },
     {
       "knowledge_id": "K4-OVER",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Hàng dư thừa",
       "category": "K4",
       "content": "OVERSTOCK khi quantity > maximum_stock. Bằng maximum không dư. Đây là ngưỡng hiện tại, không phải kết luận nhu cầu trong tương lai.",
@@ -838,7 +838,7 @@
     },
     {
       "knowledge_id": "K4-DEAD",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Hàng không xuất 90 ngày",
       "category": "K4",
       "content": "Tại end date, dead stock cần tồn dương, first_seen ≤ end-90 ngày và last_outbound rỗng hoặc ≤ end-90 ngày; end không vượt phạm vi nguồn. Sản phẩm mới chưa đủ 90 ngày không bị gán dead stock.",
@@ -870,7 +870,7 @@
     },
     {
       "knowledge_id": "K4-SLOW",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Hàng luân chuyển chậm",
       "category": "K4",
       "content": "Slow-moving cần tồn dương, ít nhất 90 ngày quan sát và tổng lượng OUT 1–5 đơn vị trong cửa sổ end-89..end inclusive. Dùng OUT, không gọi là bán hàng. Có thể đồng thời thuộc trạng thái ngưỡng tồn khác.",
@@ -902,7 +902,7 @@
     },
     {
       "knowledge_id": "K4-GROWTH",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "So sánh MoM và YoY",
       "category": "K4",
       "content": "So sánh lượng OUT kỳ hiện tại với khoảng lùi một tháng hoặc một năm theo lịch, giữ cuối tháng. Tỷ lệ = 100×(current-previous)/previous, làm tròn 6 chữ số. Previous bằng 0 trả UNDEFINED_ZERO_DENOMINATOR; thiếu nguồn trả INSUFFICIENT_DATA.",
@@ -933,7 +933,7 @@
     },
     {
       "knowledge_id": "K4-MA",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Trung bình trượt",
       "category": "K4",
       "content": "MA7/MA30 là trung bình lượng OUT của 7/30 ngày lịch kết thúc tại ngày đang xét, gồm ngày 0. Chưa đủ ngày lịch từ mốc nguồn hoặc vượt nguồn thì trả NULL/INSUFFICIENT_DATA; không trung bình chỉ ngày có giao dịch.",
@@ -965,7 +965,7 @@
     },
     {
       "knowledge_id": "K4-PRICE",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Giá nhập lịch sử",
       "category": "K4",
       "content": "Theo SKU và tháng: sum(receipt quantity × receipt unit cost)/sum(receipt quantity), round 6 chữ số. Chỉ receipt POSTED, độc lập bộ lọc IN/OUT. Không trộn đơn giá nhiều SKU thành giá một sản phẩm.",
@@ -994,7 +994,7 @@
     },
     {
       "knowledge_id": "K4-AGGREGATION",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Quy tắc tổng hợp thời gian",
       "category": "K4",
       "content": "Flow cộng được qua kỳ không giao nhau; snapshot closing lấy cuối kỳ, không cộng các ngày. Distinct SKU/doc phải tính trong toàn scope, không cộng giữa nhóm trùng. Tuần ISO bắt đầu thứ Hai và dùng ISO week-year, bucket biên cắt theo range UTC+7.",
@@ -1026,7 +1026,7 @@
     },
     {
       "knowledge_id": "K4-MONEY",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Giá trị hiện tại và lịch sử",
       "category": "K4",
       "content": "inventory_value = current quantity × current average cost. Historical monetary valuation UNSUPPORTED; không dùng giá vốn hiện tại cho tồn quá khứ. OUT không phải doanh thu/lợi nhuận; hệ thống không có sales accounting.",
@@ -1060,7 +1060,7 @@
     },
     {
       "knowledge_id": "K4-FORECAST",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Giới hạn dự báo",
       "category": "K4",
       "content": "LLM 0.8B không phải forecasting engine và không dự báo chính xác nhu cầu tương lai trong P0. Đề xuất bổ sung chỉ là quy tắc định mức hiện tại; luôn nêu giả định và không tự mua hàng.",
@@ -1089,7 +1089,7 @@
     },
     {
       "knowledge_id": "K4-CAUSALITY",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Giới hạn suy luận nhân quả",
       "category": "K4",
       "content": "Biến động quan sát hoặc sự kiện synthetic không chứng minh nguyên nhân ngoài giả định generator. Chỉ mô tả số liệu/mốc kịch bản và nêu hạn chế; không kết luận chương trình khuyến mại gây tăng doanh thu khi không có thiết kế và dữ liệu hỗ trợ.",
@@ -1116,7 +1116,7 @@
     },
     {
       "knowledge_id": "K2-STAFF",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "title": "Hướng dẫn cho STAFF",
       "category": "K2",
       "content": "STAFF tra cứu dữ liệu và hỏi trợ lý trong các kho được cấp, đọc hướng dẫn nội bộ, lập và gửi phiếu. STAFF không được ghi sổ/phê duyệt, sửa tồn trực tiếp, quản lý người dùng, đọc audit hoặc dữ liệu kho khác. Câu trả lời của AI không cấp thêm quyền.",

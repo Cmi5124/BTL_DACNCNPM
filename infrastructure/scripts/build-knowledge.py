@@ -58,7 +58,7 @@ entry('K2-ERRORS','K2','Lỗi và dữ liệu thiếu',['error semantics','khôn
 entry('K2-CONSTRAINTS','K2','Ràng buộc dữ liệu',['ràng buộc dữ liệu','data constraints'],
  'SKU duy nhất 1–64 ký tự; số lượng item nguyên từ 1 đến 1e9; giá không âm; inventory không âm; minimum ≤ target ≤ maximum. Một phiếu không lặp SKU, tham chiếu FK hợp lệ; POSTED có posted_at.', 'posting',features=['validation'])
 entry('K2-AI','K2','Phạm vi trợ lý local',['phạm vi agent','trợ lý local'],
- 'Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Owner cho phép model local diễn giải từ Knowledge/dữ liệu đã lọc role và kho; số liệu được backend hiển thị riêng. Model không có quyền thực thi công cụ.', 'approved-master',intents=['CAPABILITIES'],features=['agent_policy'])
+ 'Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Owner cho phép model local diễn giải từ Knowledge/dữ liệu đã lọc role và kho; số liệu được backend hiển thị riêng. Agent hỗ trợ chuẩn bị phiếu nhập/xuất; người dùng kiểm tra và xác nhận trên form trước khi API tạo/gửi phiếu. Model không tự tạo/duyệt phiếu và không có quyền thực thi công cụ.', 'approved-master',intents=['CAPABILITIES'],features=['agent_policy'])
 entry('K3-COMPANY','K3','TechSupply giả định',['techsupply','doanh nghiệp giả định'],
  'TechSupply Việt Nam là doanh nghiệp và dữ liệu giả định phục vụ bài tập. Dữ liệu không phải hoạt động/doanh thu của doanh nghiệp thật.', 'scenario')
 entry('K3-WAREHOUSES','K3','Hai kho giả định',['kho hà nội','kho hồ chí minh','hai kho'],
@@ -102,17 +102,17 @@ entry('K4-CAUSALITY','K4','Giới hạn suy luận nhân quả',['nhân quả','
 for item in entries:
     if item['category'] != 'K3' or item['knowledge_id']=='K3-COMPANY':
         item['applicable_scope']=['ADMIN','MANAGER','STAFF']
-        item['version']='1.1.0'
+        item['version']='1.1.1'
     else:
         item['applicable_scope']=['ADMIN']
-        item['version']='1.1.0'
+        item['version']='1.1.1'
     if item['knowledge_id'] in ['K2-ROLES','K2-AI']:
         item['source']='owner-internal-ai';item['authority']='APPROVED_RULE'
 entry('K2-STAFF','K2','Hướng dẫn cho STAFF',['quyền của tôi','quyền staff','nhân viên kho','staff được làm gì'],
  'STAFF tra cứu dữ liệu và hỏi trợ lý trong các kho được cấp, đọc hướng dẫn nội bộ, lập và gửi phiếu. STAFF không được ghi sổ/phê duyệt, sửa tồn trực tiếp, quản lý người dùng, đọc audit hoặc dữ liệu kho khác. Câu trả lời của AI không cấp thêm quyền.', 'owner-internal-ai',features=['authorization','agent_policy'])
-entries[-1]['applicable_scope']=['STAFF'];entries[-1]['version']='1.1.0'
+entries[-1]['applicable_scope']=['STAFF'];entries[-1]['version']='1.1.1'
 
-manifest={'version':'1.1.0','source_hash_canonicalization':'UTF8_LF','reviewed_on':'2026-12-05','sources':[{'id':key,'path':path,'sha256':hashlib.sha256((ROOT/path).read_text(encoding='utf-8').replace('\r\n','\n').replace('\r','\n').encode('utf-8')).hexdigest(),'authority':authority} for key,path,authority in sources],'entries':entries,'limitations':['Versioned approved local text, not model weights.','No live stock quantities or credentials.','Deterministic lexical retrieval; token budgets are checked by the LLM tokenizer separately.']}
+manifest={'version':'1.1.1','source_hash_canonicalization':'UTF8_LF','reviewed_on':'2026-12-05','sources':[{'id':key,'path':path,'sha256':hashlib.sha256((ROOT/path).read_text(encoding='utf-8').replace('\r\n','\n').replace('\r','\n').encode('utf-8')).hexdigest(),'authority':authority} for key,path,authority in sources],'entries':entries,'limitations':['Versioned approved local text, not model weights.','No live stock quantities or credentials.','Deterministic lexical retrieval; token budgets are checked by the LLM tokenizer separately.']}
 target=ROOT/'knowledge/manifest.json'
 target.parent.mkdir(exist_ok=True)
 target.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

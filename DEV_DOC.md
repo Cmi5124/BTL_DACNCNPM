@@ -1,6 +1,6 @@
 # TechSupply - Hướng dẫn sử dụng và phát triển
 
-Phiên bản 0.2.2 | Cập nhật ngày 05/12/2026
+Phiên bản 0.2.3 | Cập nhật ngày 05/12/2026
 
 Tài liệu này dành cho người mới tiếp cận dự án: hiểu ứng dụng dùng để làm gì, thử một quy trình nhập/xuất, rồi lần theo cách code và database xử lý. Các liên kết kỹ thuật được đặt sau phần giải thích để bạn không phải đọc source ngay từ đầu.
 
@@ -40,11 +40,15 @@ Một mã có thể tồn tại ở nhiều kho. Ví dụ SP001 có 20 chiếc �
 
 Ngày nghiệp vụ là thời điểm hàng thực tế nhập/xuất, dùng để xếp vào báo cáo. Ngày tạo phiếu là lúc bạn thao tác trên app; ngày ghi sổ là lúc người có quyền phê duyệt. Ba thời điểm này có thể khác nhau.
 
-App tạo phiếu rồi gửi vào trạng thái chờ phê duyệt. ADMIN hoặc MANAGER có quyền tại kho đó mở Chờ phê duyệt và chọn Ghi sổ. Chỉ khi ghi sổ thành công, tồn và lịch sử biến động mới đổi. Phiếu chưa ghi sổ có thể bị hủy theo quyền và trạng thái cho phép.
+App tạo phiếu rồi gửi vào trạng thái chờ phê duyệt. ADMIN hoặc MANAGER có quyền tại kho đó mở Chờ phê duyệt và chọn Duyệt. Chỉ khi ghi sổ thành công, tồn và lịch sử biến động mới đổi. Phiếu chưa duyệt có thể bị từ chối theo quyền và trạng thái cho phép.
 
 Nếu xuất vượt tồn, backend từ chối. App không tự sửa số lượng để cho qua. Phiếu đã ghi sổ được giữ làm lịch sử; chức năng đảo phiếu/điều chỉnh và chuyển kho chưa thuộc phần đã triển khai.
 
 Ô Ghi chú là nội dung của phiếu hiện tại. Các chuỗi NATIVE-... trong hình phản ánh nội dung thử nghiệm từng nhập; bản sửa tắt tự động gợi ý lịch sử tại ô này, không xóa dữ liệu hay lịch sử giao dịch.
+
+Bạn cũng có thể chuẩn bị phiếu qua Trợ lý dữ liệu. Ví dụ: “Xuất 5 mã đầu tiên số lượng 5 kho HN” hoặc “Nhập SP001 2, SP002 3 kho WH001 đơn giá 100000 nhà cung cấp số 1”. Bấm **Kiểm tra phiếu**, xem lại ngày/kho/mã/số lượng/đơn giá rồi **Tạo và gửi phê duyệt**. Đóng form thì không tạo phiếu. Chỉ phiếu được người có quyền duyệt mới làm đổi tồn. Ngày nghiệp vụ chọn trong form, không tự lấy từ bộ lọc báo cáo.
+
+Enter gửi câu hỏi; Shift+Enter xuống dòng. Hệ thống không gửi khi Enter đang hoàn tất bộ gõ tiếng Việt.
 
 ## 5. Tồn kho và giá vốn được tính thế nào?
 
@@ -82,7 +86,7 @@ Backend chọn các nguồn dữ liệu qua công cụ chỉ đọc và kiểm q
 
 Các nhóm câu hỏi đang hỗ trợ: tồn/giá trị hiện tại; thiếu/dư/bổ sung; nhập-xuất-tồn và so sánh kỳ; so sánh kho/nhóm; top xuất; lịch sử mã sản phẩm/giá nhập; hàng chậm/không luân chuyển; khái niệm đã có trong bộ tri thức. Nêu rõ mã và kỳ khi cần, ví dụ “Giá nhập SP001 tháng 11/2026”.
 
-App dùng Qwen3.5-0.8B chạy local để diễn giải có ngữ cảnh. Model không có quyền thực thi công cụ. Số liệu được hiển thị riêng từ backend; phần AI giải thích không được tự thêm con số, mã hoặc ngày. Nếu model lỗi, quá thời gian hoặc đầu ra không phù hợp, app ghi rõ fallback và vẫn giữ số liệu đã xác thực. Đây không phải một chatbot tự do trả lời mọi chủ đề. Công cụ không sửa tồn, duyệt phiếu, chạy SQL tùy ý hoặc cung cấp mật khẩu.
+App dùng Qwen3.5-0.8B chạy local để diễn giải có ngữ cảnh. Model không có quyền thực thi công cụ. Ứng dụng có nhánh chuẩn bị phiếu có kiểu; người dùng xác nhận form thì API tạo/gửi phiếu với quyền hiện hành. Số liệu được hiển thị riêng từ backend; phần AI giải thích không được tự thêm con số, mã hoặc ngày. Nếu model lỗi, quá thời gian hoặc đầu ra không phù hợp, app ghi rõ fallback và vẫn giữ số liệu đã xác thực. Đây không phải một chatbot tự do trả lời mọi chủ đề. Công cụ không sửa tồn, duyệt phiếu, chạy SQL tùy ý hoặc cung cấp mật khẩu.
 
 Knowledge gồm định nghĩa/hướng dẫn đã duyệt theo vai trò và dữ liệu sống đọc từ database theo quyền kho. Kịch bản toàn hệ thống không được trả cho MANAGER/STAFF. Quyền và phạm vi được kiểm lại trước khi gửi ngữ cảnh và trước khi trả lời; AI không nhận mật khẩu, token hoặc dữ liệu kho ngoài phạm vi.
 
@@ -168,7 +172,7 @@ Lỗi “hiện tại có bao nhiêu sản phẩm” là lỗi nhận diện câ
 
 ## 13. Phạm vi đã có và giới hạn
 
-Đã có quản lý sản phẩm/nhóm/kho/nhà cung cấp, phiếu nhập/xuất và phê duyệt, tồn/định mức, lịch sử/audit, báo cáo lượng theo kỳ, phân quyền và trợ lý chỉ đọc. Dataset lịch sử, công thức giá vốn và báo cáo đã được đối soát bằng verifier độc lập; các báo cáo kỹ thuật giữ đường dẫn evidence và cách đo.
+Đã có quản lý sản phẩm/nhóm/kho/nhà cung cấp, phiếu nhập/xuất và phê duyệt, tồn/định mức, lịch sử/audit, báo cáo lượng theo kỳ, phân quyền và trợ lý tra cứu/chuẩn bị phiếu có xác nhận. Dataset lịch sử, công thức giá vốn và báo cáo đã được đối soát bằng verifier độc lập; các báo cáo kỹ thuật giữ đường dẫn evidence và cách đo.
 
 Chưa có quy trình nghiệp vụ hoàn chỉnh cho kiểm kê/điều chỉnh, đảo phiếu đã ghi sổ, chuyển kho, xuất Excel hoặc backup/restore trong giao diện. Không có dự báo, doanh thu/lợi nhuận hay định giá tiền lịch sử tùy ý. Installer chưa ký số; không xem một lần mở app thành bằng chứng mọi tình huống nâng cấp/gỡ cài đặt đều đạt.
 

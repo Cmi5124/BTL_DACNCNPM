@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -9,7 +9,9 @@ test('real local Qwen explanation, scoped STAFF facts and no cross-role or exter
   const root=fileURLToPath(new URL('../../../',import.meta.url));
   const cfg=Object.fromEntries(readFileSync(join(root,'.env.historical'),'utf8').split(/\r?\n/).filter(line=>line.includes('=')).map(line=>[line.slice(0,line.indexOf('=')),line.slice(line.indexOf('=')+1)]));
   expect(cfg.POSTGRES_DB).toBe('ai_ims_demo_v3');
-  await page.goto('/');await page.getByLabel('Tên đăng nhập',{exact:true}).fill('staff');await page.getByLabel('Mật khẩu',{exact:true}).fill(cfg.SEED_PASSWORD);
+  const loginOverride=join(root,'.secrets/historical/demo_login_password');
+  const loginPassword=existsSync(loginOverride)?readFileSync(loginOverride,'utf8').trim():cfg.SEED_PASSWORD;
+  await page.goto('/');await page.getByLabel('Tên đăng nhập',{exact:true}).fill('staff');await page.getByLabel('Mật khẩu',{exact:true}).fill(loginPassword);
   await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await expect(page.getByRole('button',{name:'Trợ lý dữ liệu',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Chờ phê duyệt',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Người dùng',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Trợ lý dữ liệu',exact:true}).click();

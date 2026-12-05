@@ -1,6 +1,6 @@
-# TechSupply v0.2.2
+# TechSupply v0.2.3
 
-Ứng dụng quản lý kho native Windows: phiếu nhập/xuất có phê duyệt, tồn kho và giá vốn bình quân, phân quyền theo kho, báo cáo lịch sử và trợ lý chỉ đọc. Dữ liệu TechSupply Việt Nam là giả định phục vụ học tập. Tên app, cửa sổ, installer và shortcut hiện là **TechSupply**; mã nội bộ AI-IMS được giữ để tương thích.
+Ứng dụng quản lý kho native Windows: phiếu nhập/xuất có phê duyệt, tồn kho và giá vốn bình quân, phân quyền theo kho, báo cáo lịch sử và trợ lý tra cứu/chuẩn bị phiếu có xác nhận. Dữ liệu TechSupply Việt Nam là giả định phục vụ học tập. Tên app, cửa sổ, installer và shortcut hiện là **TechSupply**; mã nội bộ AI-IMS được giữ để tương thích.
 
 Stack giữ nguyên: Tauri 2/WebView2, React/TypeScript, Tailwind/shadcn, Lucide/ECharts; Rust/Axum/SQLx; PostgreSQL 18.6; llama.cpp/Qwen3.5-0.8B local. Không dùng inference API bên ngoài hoặc thêm dependency sản phẩm trong đợt mở rộng này.
 
@@ -9,6 +9,8 @@ Stack giữ nguyên: Tauri 2/WebView2, React/TypeScript, Tailwind/shadcn, Lucide
 Bản 0.2.1 sửa câu hỏi đếm sản phẩm của Agent, bật zoom biểu đồ bằng con lăn, giải thích nhóm sản phẩm/SKU và viết lại DevDoc. Báo cáo 0.2.0 bên dưới giữ nguyên phạm vi lịch sử; [kết quả follow-up 0.2.1](docs/testing/FOLLOWUP_V021_REPORT.md) ghi các kiểm tra mới.
 
 Bản 0.2.2 bật Qwen local diễn giải từ Knowledge/dữ liệu nội bộ đã lọc role và kho. STAFF cũng được hỏi trong quyền hiện có; không cấp thêm quyền nghiệp vụ. Phần AI và số liệu đối chiếu hiển thị riêng, có trạng thái gọi model/fallback thật. [Phạm vi và kiểm tra AI nội bộ](docs/testing/INTERNAL_AI_V022_REPORT.md).
+
+Bản 0.2.3 hỗ trợ chuẩn bị phiếu nhập/xuất trong chat: nhập mã/số lượng/kho → **Kiểm tra phiếu** → xem/sửa form → **Tạo và gửi phê duyệt**. Chỉ xác nhận form mới tạo phiếu; tồn kho đổi khi ADMIN/MANAGER đúng kho duyệt. Enter gửi câu hỏi, Shift+Enter xuống dòng. [Phạm vi, ví dụ và kiểm chứng](docs/testing/AGENT_DOCUMENTS_V023_REPORT.md).
 
 ## Kết quả nền 0.2.0 được giữ nguyên
 
@@ -40,7 +42,7 @@ API mặc định desktop v0.2 là `http://127.0.0.1:18082`. VITE_API_URL có th
 
 ## Desktop và installer
 
-Executable local: `apps/desktop/src-tauri/target/release/ai-ims-desktop.exe`. Installer local: `apps/desktop/src-tauri/target/release/bundle/nsis/TechSupply_0.2.2_x64-setup.exe`. Sau khi cài trên máy triển khai: `%LOCALAPPDATA%/TechSupply/ai-ims-desktop.exe`, shortcut Desktop/Start Menu **TechSupply**. Shortcut Desktop AI-IMS cũ được lưu backup trong artifacts; bản cài cũ và dữ liệu giữ cho rollback. Vì productName đổi, đây là bản cài riêng tên mới; không phải bằng chứng nâng cấp/gỡ bản AI-IMS cũ. Installer chưa ký số, chưa thử download-zone SmartScreen.
+Executable local: `apps/desktop/src-tauri/target/release/ai-ims-desktop.exe`. Installer local: `apps/desktop/src-tauri/target/release/bundle/nsis/TechSupply_0.2.3_x64-setup.exe`. Sau khi cài trên máy triển khai: `%LOCALAPPDATA%/TechSupply/ai-ims-desktop.exe`, shortcut Desktop/Start Menu **TechSupply**. Shortcut Desktop AI-IMS cũ được lưu backup trong artifacts; bản cài cũ và dữ liệu giữ cho rollback. Vì productName đổi, đây là bản cài riêng tên mới; không phải bằng chứng nâng cấp/gỡ bản AI-IMS cũ. Installer chưa ký số, chưa thử download-zone SmartScreen.
 
 ```powershell
 $env:PATH = "$env:USERPROFILE\.cargo\bin;" + $env:PATH

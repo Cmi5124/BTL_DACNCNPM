@@ -101,8 +101,8 @@ def main():
             table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#eef5f0')),('GRID',(0,0),(-1,-1),.4,colors.HexColor('#dce5df')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),9),('RIGHTPADDING',(0,0),(-1,-1),9),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]))
             story.extend([table,Spacer(1,12)])
     def footer(canvas,doc):
-        canvas.saveState();canvas.setFont('Guide',8);canvas.setFillColor(colors.HexColor('#64776c'));canvas.drawString(45,25,'TechSupply 0.2.2 | Hướng dẫn sử dụng và phát triển');canvas.drawRightString(A4[0]-45,25,f'Trang {doc.page}');canvas.restoreState()
-    output=ROOT/'artifacts/deliverables/TechSupply-DevDoc-0.2.2.pdf';output.parent.mkdir(parents=True,exist_ok=True)
+        canvas.saveState();canvas.setFont('Guide',8);canvas.setFillColor(colors.HexColor('#64776c'));canvas.drawString(45,25,'TechSupply 0.2.3 | Hướng dẫn sử dụng và phát triển');canvas.drawRightString(A4[0]-45,25,f'Trang {doc.page}');canvas.restoreState()
+    output=ROOT/'artifacts/deliverables/TechSupply-DevDoc-0.2.3.pdf';output.parent.mkdir(parents=True,exist_ok=True)
     SimpleDocTemplate(str(output),pagesize=A4,rightMargin=45,leftMargin=45,topMargin=42,bottomMargin=44,title=title,author='TechSupply').build(story,onFirstPage=footer,onLaterPages=footer)
     print(json.dumps({'html':str(html_path),'pdf':str(output),'sections':len(headings),'source':'DEV_DOC.md'},ensure_ascii=False))
 

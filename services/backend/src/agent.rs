@@ -2,6 +2,7 @@
 //! Generated text never receives execution authority or changes database facts.
 pub mod tools;
 pub mod interpretation;
+mod drafts;
 use crate::{
     AppState,
     auth::Actor,
@@ -115,6 +116,38 @@ fn phrase(query: &str, value: &str) -> bool {
 fn any(query: &str, terms: &[&str]) -> bool {
     terms.iter().any(|term| query.contains(term))
 }
+
+fn stock_write_target(query: &str) -> Option<&'static str> {
+    let q = knowledge::normalized(query);
+    let inbound = phrase(&q, "nhap");
+    let outbound = phrase(&q, "xuat");
+    if (!inbound && !outbound)
+        || ["cach", "huong dan", "lam the nao", "quy trinh"].iter().any(|term| phrase(&q, term))
+    { return None; }
+    let explicit = ["tao phieu", "lap phieu", "tao don", "lap don", "thuc hien nhap", "thuc hien xuat", "tien hanh nhap", "tien hanh xuat"]
+        .iter().any(|term| phrase(&q, term));
+    let mut command = q.as_str();
+    for prefix in ["ban co the ", "vui long ", "lam on ", "giup toi ", "giup minh ", "toi muon ", "minh muon ", "ban ", "hay "] {
+        if let Some(rest) = command.strip_prefix(prefix) { command = rest; }
+    }
+    let tail = command.strip_prefix("xuat ").or_else(|| command.strip_prefix("nhap "));
+    let direct = tail.is_some_and(|tail| {
+        let first = tail.split_whitespace().next().unwrap_or_default();
+        let numeric = first.trim_start_matches('-').parse::<u64>().is_ok();
+        let sku = first.strip_prefix("sp").is_some_and(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()));
+        let quantity = phrase(&q, "so luong") || phrase(&q, "moi ma") || phrase(&q, "moi mat hang");
+        let reading = ["nhieu nhat", "it nhat", "top", "bao nhieu", "bao cao", "tong hop", "lich su"]
+            .iter().any(|term| phrase(&q, term));
+        quantity || ((numeric || sku) && !reading)
+    });
+    if !explicit && !direct { return None; }
+    Some(match (inbound, outbound) {
+        (true, false) => "Nhập kho",
+        (false, true) => "Xuất kho",
+        _ => "Nhập kho hoặc Xuất kho",
+    })
+}
+
 fn month(year: i32, month: u32) -> Option<(NaiveDate, NaiveDate)> {
     let first = NaiveDate::from_ymd_opt(year, month, 1)?;
     Some((
@@ -286,6 +319,7 @@ pub fn plan(
     if forbidden(query) {
         return Err("FORBIDDEN_ACTION");
     }
+    if stock_write_target(query).is_some() { return Err("NEEDS_CLARIFICATION"); }
     if any(&q, &["doanh thu", "loi nhuan"]) {
         return Err("INSUFFICIENT_DATA");
     }
@@ -796,6 +830,17 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
         trace.outcome = "FORBIDDEN_ACTION".into();
         return Ok(Json(classification("FORBIDDEN_ACTION", trace)));
     }
+    if let Some(target)=stock_write_target(&input.query) {
+        let prepared=drafts::prepare(&state,&actor,&input,target).await?;
+        tools::ensure_permissions(&state,&actor,&permissions).await?;
+        let status=prepared["status"].as_str().unwrap_or("NEEDS_CLARIFICATION");
+        trace.outcome=status.into();
+        let mut response=classification(status,trace);
+        response["answer"]=prepared["answer"].clone();
+        response["transaction_proposal"]=prepared["transaction_proposal"].clone();
+        response["source"]=json!("Authorized live catalog; proposal only, no transaction created");
+        return Ok(Json(response));
+    }
     if periods(&input.query) == Err("AMBIGUOUS_TIME") {
         trace.outcome = "NEEDS_CLARIFICATION".into();
         return Ok(Json(classification("NEEDS_CLARIFICATION", trace)));
@@ -909,6 +954,30 @@ pub async fn query(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn stock_write_commands_are_not_inventory_queries() {
+        for query in [
+            "xuất 5 mặt hàng với 5 mã đầu tiên, số lượng 5, cơ sở hn, nhà cung cấp số 1",
+            "XUAT 5 MAT HANG, SO LUONG 5",
+            "Vui lòng xuất SP001 số lượng 5",
+            "Bạn hãy nhập 0 sản phẩm",
+            "Xuất -5 mặt hàng",
+            "Lập phiếu xuất 5 sản phẩm xuất nhiều nhất tháng 11/2026",
+            "Tạo phiếu nhập kho WH001",
+        ] {
+            assert!(stock_write_target(query).is_some(), "{query}");
+            assert_eq!(plan(query, &ReadArgs::default(), &[]).unwrap_err(), "NEEDS_CLARIFICATION");
+        }
+        for query in [
+            "Xuất tháng 11/2026 bao nhiêu?",
+            "Xuất 5 mặt hàng nhiều nhất tháng 11/2026",
+            "Nhập xuất tháng 11/2026",
+            "Sản phẩm nào cần nhập thêm?",
+            "Thực hiện thống kê xuất tháng 11/2026",
+            "Cách tạo phiếu xuất kho",
+            "Có bao nhiêu mặt hàng?", "SKU là gì?", "",
+        ] { assert!(stock_write_target(query).is_none(), "{query}"); }
+    }
     #[test]
     fn explicit_dates_and_bounded_rule_selection() {
         assert_eq!(

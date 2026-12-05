@@ -1,4 +1,6 @@
-import type { AgentResponse } from './api';
+import type { AgentResponse, TransactionProposal } from './api';
+import { Button } from './components/ui/button';
+import { qty, vnd } from './lib/utils';
 
 const outcomes: Record<string, string> = {
   SUPPORTED: 'Đã tra cứu', PARTIALLY_SUPPORTED: 'Kết quả có giới hạn',
@@ -16,13 +18,20 @@ const tools: Record<string, string> = {
   get_supported_capabilities: 'Chức năng và giới hạn',
 };
 
-export default function AgentAnswer({ question, result }: { question: string; result: AgentResponse }) {
+export default function AgentAnswer({ question, result, onPrepare, prepared }: { question: string; result: AgentResponse; onPrepare?: (proposal: TransactionProposal) => void; prepared?: boolean }) {
   const executed = Array.isArray(result.trace.executed_tools) ? result.trace.executed_tools.filter((name): name is string => typeof name === 'string') : [];
   return <article className="message">
     <b>{question}</b>
     {result.model_answer && <div className="agent-model"><p>{result.model_answer}</p></div>}
     {result.model_status === 'degraded' && <p className="muted small">AI chưa tạo được phần giải thích cho lượt này. Số liệu đã xác thực vẫn hiển thị bên dưới.</p>}
     <p className="agent-answer">{result.answer}</p>
+    {result.transaction_proposal && <div className="agent-proposal">
+      <p><b>{result.transaction_proposal.kind === 'IN' ? 'Phiếu nhập' : 'Phiếu xuất'}</b> · {result.transaction_proposal.warehouse_code} · {result.transaction_proposal.warehouse_name}</p>
+      {result.transaction_proposal.supplier_name && <p>Nhà cung cấp: {result.transaction_proposal.supplier_name}</p>}
+      <div className="table-scroll"><table><thead><tr><th>Mã sản phẩm</th><th>Sản phẩm</th><th>Số lượng</th><th>Tồn hiện tại</th>{result.transaction_proposal.kind === 'IN' && <th>Đơn giá dự kiến</th>}</tr></thead><tbody>{result.transaction_proposal.items.map(item => <tr key={item.product_id}><td>{item.sku}</td><td>{item.name}</td><td>{qty(item.quantity)}</td><td>{qty(item.available_quantity)}</td>{result.transaction_proposal?.kind === 'IN' && <td>{vnd(item.unit_cost)}</td>}</tr>)}</tbody></table></div>
+      {result.transaction_proposal.warnings.map((warning, index) => <p className="muted small" key={index}>{warning}</p>)}
+      <Button type="button" disabled={prepared || !onPrepare} onClick={() => { if (result.transaction_proposal) onPrepare?.(result.transaction_proposal); }}>{prepared ? 'Đã tạo phiếu từ yêu cầu này' : 'Kiểm tra phiếu'}</Button>
+    </div>}
     {result.data.map((source, index) => <details className="agent-source" key={`${source.tool}-${index}`}>
       <summary>{tools[source.tool] || source.tool} · {source.authority === 'LIVE_DATABASE' ? 'Dữ liệu từ PostgreSQL' : 'Nguồn đã duyệt'}{source.partial ? ' · Danh sách có giới hạn' : ''}</summary>
       <p className="muted small">{source.source}{source.as_of ? ` · ${new Date(source.as_of).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}` : ''}</p>

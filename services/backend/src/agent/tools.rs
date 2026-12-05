@@ -306,6 +306,7 @@ pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Res
         policy["supported_roles"]=json!(["ADMIN","MANAGER","STAFF"]);
         policy["model_interpretation"]=json!(if state.agent_llm_enabled {"LOCAL_ROLE_SCOPED_RAG"} else {"DISABLED_BY_CONFIGURATION"});
         policy["model_has_execution_authority"]=json!(false);
+        policy["transaction_preparation_requires_user_confirmation"]=json!(true);
         return Ok(ToolResult {
             tool: call.name().into(),
             authority: "APPROVED_SYSTEM_POLICY".into(),
