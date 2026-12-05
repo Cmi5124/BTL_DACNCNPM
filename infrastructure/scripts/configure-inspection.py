@@ -71,6 +71,9 @@ def write_local_readme(config, password):
         raise RuntimeError('Credential document ACL restriction failed')
     usernames = json.loads(admin(DATABASE,
         'SELECT json_agg(username ORDER BY username) FROM users'))
+    application_override = ROOT / '.secrets/historical/demo_login_password'
+    application_password = (application_override.read_text(encoding='utf-8').strip()
+                            if application_override.is_file() else config['SEED_PASSWORD'])
     content = f'''# AI-IMS — local connection credentials
 
 PRIVATE LOCAL ONLY. Never copy this file into Git, chat, screenshots or reports.
@@ -90,7 +93,7 @@ This is the historical environment, separate from the retained v0.1.0 databases.
 
 - API: http://127.0.0.1:{int(config['API_PORT'])}
 - Accounts: {', '.join(usernames)}
-- Shared local demo password: `{config['SEED_PASSWORD']}`
+- Shared current local demo password: `{application_password}`
 - admin: all warehouses; manager/staff: WH001; manager2/staff2–staff5: WH002.
 - Inspector database access is unrelated to application roles.
 
@@ -105,7 +108,7 @@ Keep those files private. Stop inspection with `infrastructure/scripts/stop-insp
 def main():
     config = configuration()
     password = (ROOT / '.secrets/historical/inspector_password').read_text().strip()
-    if not re.fullmatch(r'[0-9a-f]{64}', password):
+    if not re.fullmatch(r'[A-Za-z0-9]{9,128}', password):
         raise RuntimeError('Unexpected inspector secret format')
     exists = admin(DATABASE, f"SELECT count(*) FROM pg_roles WHERE rolname='{READER}'") == '1'
     if not exists:
