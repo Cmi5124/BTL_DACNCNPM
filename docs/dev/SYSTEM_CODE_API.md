@@ -1,5 +1,7 @@
 # Kiến trúc, code map và API phát triển
 
+Current 0.2.2: Owner enabled local role-scoped RAG explanation and STAFF access within assigned warehouses. Model has no execution authority; authoritative numbers remain backend facts. Knowledge pack1.1.0 has37entries/6source fingerprints; STAFF gets approved role guidance, global scenario entries remain ADMIN-only. HTTP model endpoint allowlist/no redirects and actual internal-network Internet denial verified. See [current report](../testing/INTERNAL_AI_V022_REPORT.md). The measurements/disabled-mode descriptions below describe historical0.2.0 evidence where explicitly stated, not the new live mode.
+
 VERIFIED từ source local: Rust/Axum/SQLx + PostgreSQL 18.6, Tauri 2/React/TypeScript/ECharts. Không thêm dependency sản phẩm trong v0.2.0. Tên hiển thị mới là **TechSupply**; package/binary nội bộ `ai-ims-*` và identifier `vn.techsupply.aiims` được giữ để không tự di chuyển nơi lưu dữ liệu WebView. `productName` thay tên installer/shortcut/metadata; không đồng nghĩa đã chạy upgrade installer thành công.
 
 ```mermaid

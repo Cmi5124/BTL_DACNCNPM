@@ -6,6 +6,7 @@ COPY services/backend/migrations services/backend/migrations
 COPY datasets datasets
 COPY knowledge knowledge
 COPY docs/requirements/MASTER_V020.md docs/requirements/MASTER_V020.md
+COPY docs/requirements/INTERNAL_AI_POLICY_2026-12-05.md docs/requirements/INTERNAL_AI_POLICY_2026-12-05.md
 COPY docs/architecture/openapi.json docs/architecture/openapi.json
 RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/workspace/services/backend/target cargo build --locked --release --jobs 2 --manifest-path services/backend/Cargo.toml && cp services/backend/target/release/ai-ims-backend /workspace/ai-ims-backend
 

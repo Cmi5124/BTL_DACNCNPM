@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
 sources=[
+ ('owner-internal-ai','docs/requirements/INTERNAL_AI_POLICY_2026-12-05.md','APPROVED_RULE'),
  ('approved-master','docs/requirements/MASTER_V020.md','APPROVED_RULE'),
  ('posting','services/backend/migrations/0001_core.sql','SYSTEM'),
  ('authorization','services/backend/src/auth.rs','SYSTEM'),
@@ -45,7 +46,7 @@ entry('K1-DAYS','K1','Số ngày tồn kho',['days of inventory','số ngày t�
 entry('K2-LIFECYCLE','K2','Vòng đời phiếu',['vòng đời phiếu','trạng thái phiếu','transaction lifecycle'],
  'DRAFT → PENDING → POSTED; DRAFT hoặc PENDING có thể CANCELLED. POSTED/CANCELLED bất biến. Retry posting POSTED trả ID và không tạo biến động thứ hai. STAFF lập/gửi; ADMIN/MANAGER đúng kho ghi sổ.', 'posting',features=['transactions'])
 entry('K2-ROLES','K2','Vai trò ứng dụng',['quyền staff','vai trò','permission matrix'],
- 'ADMIN có quyền quản trị ứng dụng. MANAGER đọc và ghi sổ trong kho được cấp. STAFF lập/gửi phiếu và đọc dữ liệu đúng kho, bị từ chối AI Agent và audit theo policy. Role ứng dụng không cấp quyền SQL, shell hoặc hệ điều hành cho Agent.', 'authorization',features=['authorization'])
+ 'ADMIN có quyền quản trị ứng dụng. MANAGER đọc và ghi sổ trong kho được cấp. STAFF lập/gửi phiếu, đọc dữ liệu và tra cứu trợ lý trong kho được cấp; không ghi sổ, quản trị người dùng hoặc đọc audit. Role ứng dụng không cấp quyền SQL, shell hoặc hệ điều hành cho Agent.', 'authorization',features=['authorization'])
 entry('K2-SCOPE','K2','Phạm vi kho',['phạm vi kho','warehouse scope','quyền manager'],
  'Actor lấy từ session/user/role hiện hành ở backend. ADMIN đọc tất cả kho; MANAGER/STAFF chỉ kho được gán. Mỗi tool kiểm tra lại quyền; argument do model sinh không thể thay user hoặc role. Không mang scope cũ sang lượt mới.', 'authorization',features=['authorization'])
 entry('K2-FEATURES','K2','Chức năng P0',['chức năng hỗ trợ','supported capabilities'],
@@ -57,7 +58,7 @@ entry('K2-ERRORS','K2','Lỗi và dữ liệu thiếu',['error semantics','khôn
 entry('K2-CONSTRAINTS','K2','Ràng buộc dữ liệu',['ràng buộc dữ liệu','data constraints'],
  'SKU duy nhất 1–64 ký tự; số lượng item nguyên từ 1 đến 1e9; giá không âm; inventory không âm; minimum ≤ target ≤ maximum. Một phiếu không lặp SKU, tham chiếu FK hợp lệ; POSTED có posted_at.', 'posting',features=['validation'])
 entry('K2-AI','K2','Phạm vi trợ lý local',['phạm vi agent','trợ lý local'],
- 'Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Model-assisted planning chỉ bật khi capability gates đạt.', 'approved-master',intents=['CAPABILITIES'],features=['agent_policy'])
+ 'Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Owner cho phép model local diễn giải từ Knowledge/dữ liệu đã lọc role và kho; số liệu được backend hiển thị riêng. Model không có quyền thực thi công cụ.', 'approved-master',intents=['CAPABILITIES'],features=['agent_policy'])
 entry('K3-COMPANY','K3','TechSupply giả định',['techsupply','doanh nghiệp giả định'],
  'TechSupply Việt Nam là doanh nghiệp và dữ liệu giả định phục vụ bài tập. Dữ liệu không phải hoạt động/doanh thu của doanh nghiệp thật.', 'scenario')
 entry('K3-WAREHOUSES','K3','Hai kho giả định',['kho hà nội','kho hồ chí minh','hai kho'],
@@ -97,7 +98,21 @@ entry('K4-FORECAST','K4','Giới hạn dự báo',['dự báo','forecasting'],
 entry('K4-CAUSALITY','K4','Giới hạn suy luận nhân quả',['nhân quả','causality'],
  'Biến động quan sát hoặc sự kiện synthetic không chứng minh nguyên nhân ngoài giả định generator. Chỉ mô tả số liệu/mốc kịch bản và nêu hạn chế; không kết luận chương trình khuyến mại gây tăng doanh thu khi không có thiết kế và dữ liệu hỗ trợ.', 'approved-master')
 
-manifest={'version':'1.0.1','source_hash_canonicalization':'UTF8_LF','reviewed_on':'2026-12-05','sources':[{'id':key,'path':path,'sha256':hashlib.sha256((ROOT/path).read_text(encoding='utf-8').replace('\r\n','\n').replace('\r','\n').encode('utf-8')).hexdigest(),'authority':authority} for key,path,authority in sources],'entries':entries,'limitations':['Versioned approved local text, not model weights.','No live stock quantities or credentials.','Deterministic lexical retrieval; token budgets are checked by the LLM tokenizer separately.']}
+# Current Owner policy supersedes the older ADMIN/MANAGER-only Agent policy.
+for item in entries:
+    if item['category'] != 'K3' or item['knowledge_id']=='K3-COMPANY':
+        item['applicable_scope']=['ADMIN','MANAGER','STAFF']
+        item['version']='1.1.0'
+    else:
+        item['applicable_scope']=['ADMIN']
+        item['version']='1.1.0'
+    if item['knowledge_id'] in ['K2-ROLES','K2-AI']:
+        item['source']='owner-internal-ai';item['authority']='APPROVED_RULE'
+entry('K2-STAFF','K2','Hướng dẫn cho STAFF',['quyền của tôi','quyền staff','nhân viên kho','staff được làm gì'],
+ 'STAFF tra cứu dữ liệu và hỏi trợ lý trong các kho được cấp, đọc hướng dẫn nội bộ, lập và gửi phiếu. STAFF không được ghi sổ/phê duyệt, sửa tồn trực tiếp, quản lý người dùng, đọc audit hoặc dữ liệu kho khác. Câu trả lời của AI không cấp thêm quyền.', 'owner-internal-ai',features=['authorization','agent_policy'])
+entries[-1]['applicable_scope']=['STAFF'];entries[-1]['version']='1.1.0'
+
+manifest={'version':'1.1.0','source_hash_canonicalization':'UTF8_LF','reviewed_on':'2026-12-05','sources':[{'id':key,'path':path,'sha256':hashlib.sha256((ROOT/path).read_text(encoding='utf-8').replace('\r\n','\n').replace('\r','\n').encode('utf-8')).hexdigest(),'authority':authority} for key,path,authority in sources],'entries':entries,'limitations':['Versioned approved local text, not model weights.','No live stock quantities or credentials.','Deterministic lexical retrieval; token budgets are checked by the LLM tokenizer separately.']}
 target=ROOT/'knowledge/manifest.json'
 target.parent.mkdir(exist_ok=True)
 target.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

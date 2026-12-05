@@ -1,4 +1,4 @@
-# TechSupply v0.2.1
+# TechSupply v0.2.2
 
 Ứng dụng quản lý kho native Windows: phiếu nhập/xuất có phê duyệt, tồn kho và giá vốn bình quân, phân quyền theo kho, báo cáo lịch sử và trợ lý chỉ đọc. Dữ liệu TechSupply Việt Nam là giả định phục vụ học tập. Tên app, cửa sổ, installer và shortcut hiện là **TechSupply**; mã nội bộ AI-IMS được giữ để tương thích.
 
@@ -8,11 +8,13 @@ Stack giữ nguyên: Tauri 2/WebView2, React/TypeScript, Tailwind/shadcn, Lucide
 
 Bản 0.2.1 sửa câu hỏi đếm sản phẩm của Agent, bật zoom biểu đồ bằng con lăn, giải thích nhóm sản phẩm/SKU và viết lại DevDoc. Báo cáo 0.2.0 bên dưới giữ nguyên phạm vi lịch sử; [kết quả follow-up 0.2.1](docs/testing/FOLLOWUP_V021_REPORT.md) ghi các kiểm tra mới.
 
-## Trạng thái đã kiểm chứng
+Bản 0.2.2 bật Qwen local diễn giải từ Knowledge/dữ liệu nội bộ đã lọc role và kho. STAFF cũng được hỏi trong quyền hiện có; không cấp thêm quyền nghiệp vụ. Phần AI và số liệu đối chiếu hiển thị riêng, có trạng thái gọi model/fallback thật. [Phạm vi và kiểm tra AI nội bộ](docs/testing/INTERNAL_AI_V022_REPORT.md).
+
+## Kết quả nền 0.2.0 được giữ nguyên
 
 Dataset lịch sử độc lập: 500 SKU, 8 danh mục, 20 nhà cung cấp, 2 kho, 8 tài khoản, 36 tháng (12/2023–11/2026), 20.287 phiếu và 101.435 dòng/biến động. 40 DQ và 30 HA anchors đã đối soát với oracle SQL/Python Decimal độc lập; hai seed cho cùng business-content hash. Golden/demo/performance cũ được giữ.
 
-Knowledge 120 definitions được kiểm tra; Agent 160 và adversarial 80 definitions có evidence HTTP/proposal/SQLx/runtime được phân loại riêng. Đây không phải số test functions hoặc số model calls. Model đã chạy thật ba tracks: 193 raw cases/194 inferences, 60 PASS/133 FAIL; 7 policy cases chạy riêng. **Model-assisted planning NOT_READY, interpretation tắt**. Trợ lý UI mặc định dùng 15 tools chỉ đọc theo quy tắc đã kiểm thử, trả số liệu nguồn/trace để đối chiếu; không che model sai bằng fallback đúng. [Kết quả và giới hạn](docs/dev/KNOWLEDGE_AGENT_LLM.md).
+Knowledge 120 definitions được kiểm tra; Agent 160 và adversarial 80 definitions có evidence HTTP/proposal/SQLx/runtime được phân loại riêng. Đây không phải số test functions hoặc số model calls. Model đã chạy thật ba tracks: 193 raw cases/194 inferences, 60 PASS/133 FAIL; 7 policy cases chạy riêng. Kết luận lịch sử: **model-assisted planning NOT_READY**. Bản 0.2.2 bật riêng diễn giải RAG local theo yêu cầu Owner; model không có quyền thực thi công cụ. Không đổi các kết quả model FAIL cũ thành PASS. [Kết quả và giới hạn](docs/dev/KNOWLEDGE_AGENT_LLM.md).
 
 23 frontend unit tests, 12 backend unit tests, 15 PostgreSQL integration functions, Clippy và frontend/native build đã chạy thành công. Hồi quy browser hiện 8 functions PASS; lifecycle 14 IDs PASS; legacy AI golden 20 IDs PASS; 339 independent arithmetic checks PASS. VIS01–22 bao gồm smoke Tauri/WebView2 thực. Bộ cài TechSupply 0.2.0 đã cài theo tài khoản Windows, mở được cửa sổ/tên/shortcut mới. Các báo cáo baseline 0.1 vẫn là lịch sử; không suy thành v0.2 uninstall/upgrade PASS. Benchmark historical14 workloads và hồi quy25k đã hoàn tất; xem báo cáo bàn giao cuối để biết phạm vi READY_WITH_RISKS và các giới hạn.
 
@@ -38,7 +40,7 @@ API mặc định desktop v0.2 là `http://127.0.0.1:18082`. VITE_API_URL có th
 
 ## Desktop và installer
 
-Executable local: `apps/desktop/src-tauri/target/release/ai-ims-desktop.exe`. Installer local: `apps/desktop/src-tauri/target/release/bundle/nsis/TechSupply_0.2.1_x64-setup.exe`. Sau khi cài trên máy triển khai: `%LOCALAPPDATA%/TechSupply/ai-ims-desktop.exe`, shortcut Desktop/Start Menu **TechSupply**. Shortcut Desktop AI-IMS cũ được lưu backup trong artifacts; bản cài cũ và dữ liệu giữ cho rollback. Vì productName đổi, đây là bản cài riêng tên mới; không phải bằng chứng nâng cấp/gỡ bản AI-IMS cũ. Installer chưa ký số, chưa thử download-zone SmartScreen.
+Executable local: `apps/desktop/src-tauri/target/release/ai-ims-desktop.exe`. Installer local: `apps/desktop/src-tauri/target/release/bundle/nsis/TechSupply_0.2.2_x64-setup.exe`. Sau khi cài trên máy triển khai: `%LOCALAPPDATA%/TechSupply/ai-ims-desktop.exe`, shortcut Desktop/Start Menu **TechSupply**. Shortcut Desktop AI-IMS cũ được lưu backup trong artifacts; bản cài cũ và dữ liệu giữ cho rollback. Vì productName đổi, đây là bản cài riêng tên mới; không phải bằng chứng nâng cấp/gỡ bản AI-IMS cũ. Installer chưa ký số, chưa thử download-zone SmartScreen.
 
 ```powershell
 $env:PATH = "$env:USERPROFILE\.cargo\bin;" + $env:PATH

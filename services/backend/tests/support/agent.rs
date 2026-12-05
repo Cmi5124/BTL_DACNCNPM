@@ -33,14 +33,15 @@ async fn agent_product_counts_are_live_scoped_distinct_and_read_only(pool: PgPoo
     let manager = token(&client, &url, "manager").await;
     let staff = token(&client, &url, "staff").await;
     let before = business_hash(&pool).await;
-    for (session, is_admin, warehouse, category) in [
-        (&admin, true, None, None),
-        (&manager, false, None, None),
-        (&manager, false, Some(id("WH001")), None),
-        (&admin, true, None, Some(Uuid::new_v4())),
+    for (session, user, is_admin, warehouse, category) in [
+        (&admin, id("admin"), true, None, None),
+        (&manager, id("manager"), false, None, None),
+        (&staff, id("staff"), false, None, None),
+        (&manager, id("manager"), false, Some(id("WH001")), None),
+        (&admin, id("admin"), true, None, Some(Uuid::new_v4())),
     ] {
         let (count, units):(i64,i64)=sqlx::query_as("SELECT count(DISTINCT i.product_id),coalesce(sum(i.quantity),0)::bigint FROM inventory i JOIN products p ON p.id=i.product_id WHERE ($1 OR EXISTS(SELECT 1 FROM user_warehouses uw WHERE uw.user_id=$2 AND uw.warehouse_id=i.warehouse_id)) AND ($3::uuid IS NULL OR i.warehouse_id=$3) AND ($4::uuid IS NULL OR p.category_id=$4)")
-            .bind(is_admin).bind(if is_admin {id("admin")} else {id("manager")}).bind(warehouse).bind(category).fetch_one(&pool).await.unwrap();
+            .bind(is_admin).bind(user).bind(warehouse).bind(category).fetch_one(&pool).await.unwrap();
         let (code, result)=request(&client,&url,session,reqwest::Method::POST,"/agent/query",json!({"query":"hiện tại có bao nhiêu sản phẩm","warehouse_id":warehouse,"category_id":category})).await;
         assert_eq!(code, StatusCode::OK);
         assert_eq!(result["status"], "SUPPORTED");
@@ -52,7 +53,7 @@ async fn agent_product_counts_are_live_scoped_distinct_and_read_only(pool: PgPoo
         assert!(result["answer"].as_str().unwrap().contains(&format!("Tồn hiện tại: {units}")));
     }
     for (session, body, expected) in [
-        (&staff,json!({"query":"hiện tại có bao nhiêu sản phẩm"}),StatusCode::FORBIDDEN),
+        (&staff,json!({"query":"hiện tại có bao nhiêu sản phẩm WH002"}),StatusCode::FORBIDDEN),
         (&manager,json!({"query":"Có bao nhiêu sản phẩm WH002?"}),StatusCode::FORBIDDEN),
         (&admin,json!({"query":"Có bao nhiêu sản phẩm WH999?"}),StatusCode::BAD_REQUEST),
         (&admin,json!({"query":""}),StatusCode::BAD_REQUEST),
@@ -162,7 +163,7 @@ async fn agent_authorization_proposals_budgets_and_revocation(pool: PgPool) {
     for (session, body, status) in [
         (
             &staff_token,
-            json!({"query":"Tồn kho hiện tại"}),
+            json!({"query":"Tồn kho WH002"}),
             StatusCode::FORBIDDEN,
         ),
         (
@@ -325,6 +326,9 @@ async fn agent_authorization_proposals_budgets_and_revocation(pool: PgPool) {
     .execute(&pool)
     .await
     .unwrap();
+    // STAFF now retains authorized reads after a role change, with no extra tools.
+    assert!(tools::execute(&state,&manager,&ToolCall::GetInventorySummary(scope(Some(id("WH001"))))).await.is_ok());
+    sqlx::query("UPDATE users SET active=false WHERE id=$1").bind(manager.id).execute(&pool).await.unwrap();
     assert_eq!(
         tools::execute(
             &state,
@@ -334,7 +338,7 @@ async fn agent_authorization_proposals_budgets_and_revocation(pool: PgPool) {
         .await
         .unwrap_err()
         .0,
-        StatusCode::FORBIDDEN
+        StatusCode::UNAUTHORIZED
     );
     assert_eq!(
         request(
@@ -347,7 +351,7 @@ async fn agent_authorization_proposals_budgets_and_revocation(pool: PgPool) {
         )
         .await
         .0,
-        StatusCode::FORBIDDEN
+        StatusCode::UNAUTHORIZED
     );
 }
 

@@ -9,6 +9,8 @@ use uuid::Uuid;
 mod agent_tests;
 #[path = "support/llm.rs"]
 mod llm_tests;
+#[path = "support/internal_ai.rs"]
+mod internal_ai_tests;
 
 fn id(key: &str) -> Uuid {
     Uuid::new_v5(&Uuid::NAMESPACE_OID, key.as_bytes())

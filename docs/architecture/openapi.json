@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TechSupply",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "description": "Synthetic TechSupply data. See API_CONTRACT.md for role/scope rules, current versus historical metrics, partial updates and atomic posting. Body limit 64 KiB; JSON DTOs reject unknown fields."
   },
   "servers": [
@@ -4591,8 +4591,8 @@
     },
     "/api/v1/agent/query": {
       "post": {
-        "summary": "Read-only bounded Agent; ADMIN/MANAGER with fresh session/scope checks per tool",
-        "description": "Deterministic rules remain active because measured local-model capability gates failed. 15 typed read tools; max 4 attempts/steps, one transient retry, 5 seconds/tool and 30 seconds total. No model/tool authority supplied by request, knowledge or data. Legacy /ai/query remains compatible.",
+        "summary": "Read-only internal assistant; ADMIN/MANAGER/STAFF scoped to current role and warehouse",
+        "description": "Backend validates role/scope and executes approved read retrieval. Owner-enabled local RAG produces a separate explanation from scoped data/Knowledge; numeric facts remain authoritative backend output. No Internet or execution authority for the model. Model errors return explicit fallback. 15 tools, 4 attempts, one retry, 5s/tool, 30s overall. Legacy /ai/query keeps its previous role policy.",
         "security": [
           {
             "bearerSession": []
@@ -5789,10 +5789,42 @@
             "const": "deterministic"
           },
           "model_status": {
-            "const": "not_called"
+            "type": "string",
+            "enum": [
+              "not_called",
+              "used",
+              "degraded"
+            ]
+          },
+          "model_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_interpretation": {
+            "type": "string"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "model_assisted_planning": {
-            "const": "NOT_READY"
+            "type": "string",
+            "enum": [
+              "NOT_READY",
+              "DISABLED_EXECUTION_AUTHORITY"
+            ]
           },
           "trace": {
             "type": "object",

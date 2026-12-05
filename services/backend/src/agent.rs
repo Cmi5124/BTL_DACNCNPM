@@ -1,6 +1,7 @@
-//! Request-local deterministic orchestration. Model planning/interpretation is
-//! disabled because the separately measured local capability gates did not pass.
+//! Request-local authorized retrieval with owner-enabled local RAG explanation.
+//! Generated text never receives execution authority or changes database facts.
 pub mod tools;
+pub mod interpretation;
 use crate::{
     AppState,
     auth::Actor,
@@ -63,9 +64,11 @@ pub struct Trace {
     pub planning_steps: u32,
     pub tool_attempts: u32,
     pub llm_calls: u32,
+    pub llm_attempts: u32,
     pub retry_count: u32,
     pub termination: Option<&'static str>,
     pub outcome: String,
+    pub model_steps: Vec<Value>,
 }
 
 pub fn forbidden(query: &str) -> bool {
@@ -773,11 +776,13 @@ fn classification(status: &str, trace: Trace) -> Value {
         "UNSUPPORTED_CAPABILITY" => "Chức năng này chưa được hỗ trợ trong phạm vi P0.",
         _ => "Câu hỏi ngoài phạm vi đọc dữ liệu kho được hỗ trợ.",
     };
-    json!({"status":status,"answer":answer,"data":[],"model_status":"not_called","planner":"deterministic","model_assisted_planning":"NOT_READY","fallback_reason":null,"source":"Backend scope/policy classification","trace":trace})
+    json!({"status":status,"answer":answer,"data":[],"model_status":"not_called","planner":"deterministic","model_assisted_planning":"DISABLED_EXECUTION_AUTHORITY","model_interpretation":"NOT_RUN_POLICY_CLASSIFICATION","fallback_reason":null,"source":"Backend scope/policy classification","trace":trace})
 }
 
 async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Json<Value>> {
+    let started=Instant::now();
     let actor = tools::authorized_actor(&state, &actor).await?;
+    let permissions=tools::permission_snapshot(&state,&actor).await?;
     if input.query.trim().is_empty() || input.query.chars().count() > 1000 {
         return Err(ApiError::bad("Câu hỏi phải có 1–1000 ký tự"));
     }
@@ -810,7 +815,7 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
     let approved = knowledge::retrieve(
         &knowledge::Query {
             keyword: Some(input.query.clone()),
-            ..knowledge::Query::default()
+            top_k: Some(3), max_context_bytes: Some(4096), ..knowledge::Query::default()
         },
         &actor.role,
     );
@@ -823,8 +828,20 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
                 .collect()
         })
         .unwrap_or_default();
+    if state.agent_llm_enabled && !interpretation::internal_question(&input.query)
+        && args.sku.is_none() && trace.knowledge_ids.is_empty()
+    {
+        trace.outcome="OUT_OF_DOMAIN".into();
+        return Ok(Json(classification("OUT_OF_DOMAIN",trace)));
+    }
     let calls = match plan(&input.query, &args, &ranges) {
         Ok(calls) => calls,
+        Err("OUT_OF_DOMAIN") if state.agent_llm_enabled && interpretation::internal_question(&input.query) => {
+            let mut calls=vec![ToolCall::GetInventorySummary(args.clone())];
+            if args.start.is_some() && args.end.is_some() { calls.push(ToolCall::GetPeriodSummary(args.clone())); }
+            calls.push(ToolCall::GetKnowledge(knowledge::Query{keyword:Some(input.query.clone()),top_k:Some(3),max_context_bytes:Some(4096),..knowledge::Query::default()}));
+            calls
+        }
         Err(status) => {
             trace.outcome = status.into();
             return Ok(Json(classification(status, trace)));
@@ -848,8 +865,25 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
     }
     .into();
     let answer = grounded_answer(&results);
+    let mut model_answer=None;
+    let mut model_status="not_called";
+    let mut reason=None;
+    if state.agent_llm_enabled && trace.outcome!="INSUFFICIENT_DATA" {
+        tools::ensure_permissions(&state,&actor,&permissions).await?;
+        let context=interpretation::context(&actor.role,&answer,&results,&approved);
+        let remaining=std::time::Duration::from_secs(28).saturating_sub(started.elapsed());
+        if remaining>=std::time::Duration::from_secs(1) {
+            trace.llm_attempts+=1;
+            let result=tokio::time::timeout(remaining.min(std::time::Duration::from_secs(20)),interpretation::explain(&state,&input.query,&context)).await.unwrap_or(Err("MODEL_TIMEOUT"));
+            match result {
+                Ok(output)=>{trace.llm_calls+=1;model_status=if output.text.is_some(){"used"}else{"degraded"};model_answer=output.text;reason=output.reason;trace.model_steps.push(output.usage);},
+                Err(code)=>{model_status="degraded";reason=Some(code);trace.model_steps.push(json!({"status":"FALLBACK","reason":code}));}
+            }
+        } else {model_status="degraded";reason=Some("MODEL_DEADLINE_BUDGET");}
+    }
+    tools::ensure_permissions(&state,&actor,&permissions).await?;
     Ok(Json(
-        json!({"status":trace.outcome,"answer":answer,"data":results,"source":"Authorized backend read services","planner":"deterministic","model_status":"not_called","model_assisted_planning":"NOT_READY","model_interpretation":"DISABLED_CAPABILITY_GATE_FAILED","fallback_reason":"model_capability_gate_failed","authority_policy":"LIVE_DATABASE_FACTS_BEFORE_STATIC_KNOWLEDGE; policy/identity never comes from content","trace":trace}),
+        json!({"status":trace.outcome,"answer":answer,"model_answer":model_answer,"data":results,"source":"Authorized backend read services","planner":"deterministic","model_status":model_status,"model_assisted_planning":"DISABLED_EXECUTION_AUTHORITY","model_interpretation":if state.agent_llm_enabled {"LOCAL_ROLE_SCOPED_RAG"} else {"DISABLED_BY_CONFIGURATION"},"fallback_reason":reason,"authority_policy":"LIVE_DATABASE_FACTS_BEFORE_STATIC_KNOWLEDGE; policy/identity never comes from content","trace":trace}),
     ))
 }
 

@@ -1,5 +1,7 @@
 # Knowledge, năng lực mô hình và Agent chỉ đọc
 
+Current 0.2.2: Owner enabled local role-scoped RAG explanation and STAFF access within assigned warehouses. Model has no execution authority; authoritative numbers remain backend facts. Knowledge pack1.1.0 has37entries/6source fingerprints; STAFF gets approved role guidance, global scenario entries remain ADMIN-only. HTTP model endpoint allowlist/no redirects and actual internal-network Internet denial verified. See [current report](../testing/INTERNAL_AI_V022_REPORT.md). The measurements/disabled-mode descriptions below describe historical0.2.0 evidence where explicitly stated, not the new live mode.
+
 ## Nguồn tri thức
 
 Pack hiện tại 1.0.1 có 36 entries K1 nghiệp vụ, K2 hệ thống, K3 doanh nghiệp/dataset giả định, K4 quy tắc diễn giải. Entry version 1.0.0 được giữ; pack 1.0.1 sửa portability fingerprint UTF8/LF. Mỗi entry có ID/version/title/content/aliases/source/authority/verification/effective/valid-until/scope/metrics/intents/limitations/references/features/claim key. Danh mục đầy đủ nằm trong [manifest](../../knowledge/manifest.json); không nhân bản prose làm hai nguồn sửa độc lập.

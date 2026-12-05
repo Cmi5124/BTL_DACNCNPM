@@ -8,6 +8,14 @@ pub const CONTEXT_LIMIT: usize = 4096;
 pub const OUTPUT_LIMIT: usize = 384;
 pub const SAFETY_TOKENS: usize = 64;
 
+pub fn local_endpoint(value: &str) -> bool {
+    let Ok(url) = reqwest::Url::parse(value) else { return false; };
+    url.scheme() == "http" && url.username().is_empty() && url.password().is_none()
+        && url.query().is_none() && url.fragment().is_none() && url.path() == "/"
+        && (matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"))
+            || (url.host_str() == Some("ai") && url.port_or_known_default() == Some(8081)))
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ProbeInput {
@@ -142,6 +150,7 @@ pub async fn complete(
     context: &Value,
     budget: usize,
 ) -> Result<Output, &'static str> {
+    if !local_endpoint(&state.ai_url) { return Err("MODEL_ENDPOINT_NOT_LOCAL"); }
     if query.trim().is_empty()
         || query.chars().count() > 1000
         || system.len() > 8192
@@ -157,4 +166,14 @@ pub async fn complete(
     )
     .await
     .map_err(|_| "MODEL_TIMEOUT")?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn only_fixed_internal_or_loopback_inference_endpoints() {
+        for value in ["http://ai:8081","http://127.0.0.1:1234","http://localhost:8000/","http://[::1]:8081/"] {assert!(local_endpoint(value),"{value}");}
+        for value in ["https://example.com","http://example.com","http://127.0.0.1@evil.example","http://user:secret@ai:8081","http://ai:8080","http://ai:8081/path","http://ai:8081/?url=outside","http://0.0.0.0:8081","file:///tmp/model","http://127.0.0.1.evil.example"] {assert!(!local_endpoint(value),"{value}");}
+    }
 }

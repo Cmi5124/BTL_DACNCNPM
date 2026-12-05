@@ -37,6 +37,7 @@ pub struct AppState {
     pub ai_client: reqwest::Client,
     pub ai_url: String,
     pub ai_slots: Arc<tokio::sync::Semaphore>,
+    pub agent_llm_enabled: bool,
     pub login_attempts: Arc<Mutex<HashMap<IpAddr, (Instant, u32)>>>,
     pub dummy_password: String,
 }
@@ -46,10 +47,12 @@ impl AppState {
             pool,
             ai_client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(25))
+                .redirect(reqwest::redirect::Policy::none())
                 .build()
                 .expect("HTTP client configuration"),
             ai_url: std::env::var("AI_URL").unwrap_or_else(|_| "http://ai:8081".into()),
             ai_slots: Arc::new(tokio::sync::Semaphore::new(1)),
+            agent_llm_enabled: std::env::var("AGENT_LLM_ENABLED").is_ok_and(|value| value == "true"),
             login_attempts: Arc::new(Mutex::new(HashMap::new())),
             dummy_password: auth::hash_password(&Uuid::new_v4().to_string())
                 .expect("Argon2 configuration"),

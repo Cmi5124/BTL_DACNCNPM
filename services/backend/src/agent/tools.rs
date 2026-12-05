@@ -197,10 +197,21 @@ pub fn parse_proposal(value: Value) -> Result<ToolCall> {
 pub async fn authorized_actor(state: &AppState, original: &Actor) -> Result<Actor> {
     let current=sqlx::query_as::<_,Actor>("SELECT u.id,u.username,u.display_name,r.name role,s.token_hash FROM sessions s JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE s.token_hash=$1 AND u.id=$2 AND s.expires_at>now() AND u.active")
         .bind(&original.token_hash).bind(original.id).fetch_optional(&state.pool).await?.ok_or_else(ApiError::unauthorized)?;
-    if !["ADMIN", "MANAGER"].contains(&current.role.as_str()) {
+    if !["ADMIN", "MANAGER", "STAFF"].contains(&current.role.as_str()) {
         return Err(ApiError::forbidden());
     }
     Ok(current)
+}
+
+pub async fn permission_snapshot(state: &AppState, actor: &Actor) -> Result<(String, Vec<Uuid>)> {
+    let current=authorized_actor(state,actor).await?;
+    let warehouses=sqlx::query_scalar("SELECT id FROM warehouses WHERE $1 OR id IN (SELECT warehouse_id FROM user_warehouses WHERE user_id=$2) ORDER BY id")
+        .bind(current.role=="ADMIN").bind(current.id).fetch_all(&state.pool).await?;
+    Ok((current.role,warehouses))
+}
+pub async fn ensure_permissions(state: &AppState, actor: &Actor, expected: &(String, Vec<Uuid>)) -> Result<()> {
+    if &permission_snapshot(state,actor).await?!=expected {return Err(ApiError::forbidden());}
+    Ok(())
 }
 
 fn pick(value: &Value, keys: &[&str]) -> Value {
@@ -264,7 +275,7 @@ fn rows(value: &Value) -> &[Value] {
 
 pub fn capabilities() -> Value {
     json!({"tools":REGISTRY.iter().map(|(name,responsibility)|json!({"name":name,"responsibility":responsibility})).collect::<Vec<_>>(),
-        "planner":"DETERMINISTIC","model_assisted_planning":"NOT_READY","model_interpretation":"DISABLED_PENDING_CAPABILITY_GATE",
+        "planner":"DETERMINISTIC","model_assisted_planning":"DISABLED_EXECUTION_AUTHORITY","model_interpretation":"DISABLED_BY_CONFIGURATION",
         "read_only":true,"maximum_steps":4,"maximum_tool_attempts":4,"maximum_llm_calls":2,"maximum_transient_retries":1,
         "maximum_records_per_tool":20,"maximum_context_entries":5,"overall_timeout_seconds":30,"tool_timeout_seconds":5,
         "unsupported":["sales revenue/profit","historical monetary valuation","forecasting","inventory mutation","approval","role mutation","SQL","shell","filesystem","arbitrary network","credentials","background goals","knowledge self-update"]})
@@ -285,19 +296,23 @@ pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Res
                 data["knowledge_version"].as_str().unwrap_or("unavailable")
             ),
             as_of: json!(Utc::now()),
-            scope: json!({"role_policy":"ADMIN_OR_MANAGER_APPROVED_KNOWLEDGE"}),
+            scope: json!({"role_policy":"CURRENT_AUTHENTICATED_ROLE_APPROVED_KNOWLEDGE","role":actor.role}),
             partial: data["status"] == "PARTIAL",
             data,
         });
     }
     if matches!(call, ToolCall::GetSupportedCapabilities(_)) {
+        let mut policy=capabilities();
+        policy["supported_roles"]=json!(["ADMIN","MANAGER","STAFF"]);
+        policy["model_interpretation"]=json!(if state.agent_llm_enabled {"LOCAL_ROLE_SCOPED_RAG"} else {"DISABLED_BY_CONFIGURATION"});
+        policy["model_has_execution_authority"]=json!(false);
         return Ok(ToolResult {
             tool: call.name().into(),
             authority: "APPROVED_SYSTEM_POLICY".into(),
             source: "Compiled typed tool registry".into(),
             as_of: json!(Utc::now()),
             scope: json!({}),
-            data: capabilities(),
+            data: policy,
             partial: false,
         });
     }

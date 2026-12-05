@@ -1,6 +1,6 @@
 # TechSupply - Hướng dẫn sử dụng và phát triển
 
-Phiên bản 0.2.1 | Cập nhật ngày 05/12/2026
+Phiên bản 0.2.2 | Cập nhật ngày 05/12/2026
 
 Tài liệu này dành cho người mới tiếp cận dự án: hiểu ứng dụng dùng để làm gì, thử một quy trình nhập/xuất, rồi lần theo cách code và database xử lý. Các liên kết kỹ thuật được đặt sau phần giải thích để bạn không phải đọc source ngay từ đầu.
 
@@ -72,17 +72,21 @@ Thiếu hàng nghĩa là tồn dưới mức tối thiểu; dư thừa là trên
 
 STAFF xem dữ liệu trong phạm vi kho được cấp và lập/gửi phiếu. MANAGER có thêm quyền nghiệp vụ như ghi sổ, quản lý thông tin sản phẩm/nhóm/nhà cung cấp và định mức theo chính sách backend. ADMIN quản lý thêm người dùng, phân quyền và kho hàng.
 
-Trợ lý dữ liệu dành cho ADMIN/MANAGER. Mỗi lần gọi công cụ, backend đọc lại phiên đăng nhập, vai trò và phạm vi kho hiện hành; thay đổi câu hỏi hoặc gửi một UUID kho không làm tăng quyền. STAFF không được gọi trợ lý dù tự gửi HTTP.
+Trợ lý dữ liệu dùng được cho ADMIN, MANAGER và STAFF; mỗi tài khoản chỉ được hỗ trợ trong quyền và các kho đang được cấp. Mỗi lần gọi công cụ, backend đọc lại phiên đăng nhập, vai trò và phạm vi kho hiện hành; thay đổi câu hỏi hoặc gửi một UUID kho không làm tăng quyền. STAFF không được gọi trợ lý dù tự gửi HTTP.
 
 Tài khoản SQLTools ai_ims_inspector là tài khoản database riêng để đọc các bảng nghiệp vụ đã cho phép. Nó không có quyền sửa dữ liệu, quản trị quyền hoặc đọc bảng mật khẩu/phiên đăng nhập. Không dùng tài khoản migrator/runtime để duyệt dữ liệu trong VS Code.
 
 ## 8. Trợ lý dữ liệu có thật sự dùng AI không?
 
-Hiện giao diện dùng bộ điều phối theo quy tắc và các công cụ chỉ đọc. Ví dụ câu “hiện tại có bao nhiêu sản phẩm” được nhận diện thành truy vấn tồn hiện tại; backend đếm số mã phân biệt có vị trí tồn trong phạm vi được cấp, đồng thời trả lượng hàng. Mã có tồn bằng 0 vẫn là một vị trí; số này không đồng nghĩa toàn bộ danh sách sản phẩm chưa từng có vị trí tồn.
+Backend chọn các nguồn dữ liệu qua công cụ chỉ đọc và kiểm quyền trước. Qwen local nhận câu hỏi, Knowledge phù hợp vai trò và phần dữ liệu đã lọc để tạo lời giải thích riêng. Ví dụ câu “hiện tại có bao nhiêu sản phẩm” được nhận diện thành truy vấn tồn hiện tại; backend đếm số mã phân biệt có vị trí tồn trong phạm vi được cấp, đồng thời trả lượng hàng. Mã có tồn bằng 0 vẫn là một vị trí; số này không đồng nghĩa toàn bộ danh sách sản phẩm chưa từng có vị trí tồn.
 
 Các nhóm câu hỏi đang hỗ trợ: tồn/giá trị hiện tại; thiếu/dư/bổ sung; nhập-xuất-tồn và so sánh kỳ; so sánh kho/nhóm; top xuất; lịch sử mã sản phẩm/giá nhập; hàng chậm/không luân chuyển; khái niệm đã có trong bộ tri thức. Nêu rõ mã và kỳ khi cần, ví dụ “Giá nhập SP001 tháng 11/2026”.
 
-App có Qwen3.5-0.8B chạy local, nhưng kết quả đánh giá chưa đủ để giao quyền lập kế hoạch hoặc diễn giải số liệu tự do. Vì vậy hai chế độ này đang tắt. Đây không phải một chatbot tự do trả lời mọi chủ đề. Công cụ không sửa tồn, duyệt phiếu, chạy SQL tùy ý hoặc cung cấp mật khẩu.
+App dùng Qwen3.5-0.8B chạy local để diễn giải có ngữ cảnh. Model không có quyền thực thi công cụ. Số liệu được hiển thị riêng từ backend; phần AI giải thích không được tự thêm con số, mã hoặc ngày. Nếu model lỗi, quá thời gian hoặc đầu ra không phù hợp, app ghi rõ fallback và vẫn giữ số liệu đã xác thực. Đây không phải một chatbot tự do trả lời mọi chủ đề. Công cụ không sửa tồn, duyệt phiếu, chạy SQL tùy ý hoặc cung cấp mật khẩu.
+
+Knowledge gồm định nghĩa/hướng dẫn đã duyệt theo vai trò và dữ liệu sống đọc từ database theo quyền kho. Kịch bản toàn hệ thống không được trả cho MANAGER/STAFF. Quyền và phạm vi được kiểm lại trước khi gửi ngữ cảnh và trước khi trả lời; AI không nhận mật khẩu, token hoặc dữ liệu kho ngoài phạm vi.
+
+Container AI không có đường Internet, không mở cổng host. Backend chỉ gọi inference local và không theo HTTP redirect. Trợ lý không có công cụ web, SQL tùy ý, file hoặc shell. Tắt dịch vụ model vẫn có số liệu hệ thống; lúc đó app báo chưa tạo được phần giải thích AI.
 
 Đợt đánh giá model 0.2.0 giữ nguyên 133 kết quả thất bại; ứng dụng trả lời đúng bằng quy tắc không làm những kết quả đó trở thành model đúng. Xem báo cáo đánh giá nếu cần phân biệt chất lượng model với độ đúng của backend.
 
@@ -92,7 +96,7 @@ Luồng đọc dữ liệu: React hiển thị màn hình trong cửa sổ Tauri
 
 Luồng ghi dữ liệu: form tạo phiếu gọi API; backend kiểm tra dữ liệu và quyền, lưu phiếu chờ duyệt. Khi ghi sổ, hàm post_stock trong PostgreSQL cập nhật tồn, giá vốn, ledger và audit trong cùng transaction. Vì vậy việc tính tồn không nằm trong JavaScript của giao diện.
 
-Luồng trợ lý: câu hỏi và bộ lọc được kiểm tra, các mã/kỳ được giải quyết, kế hoạch chỉ gồm công cụ trong registry đã duyệt. Mỗi công cụ kiểm lại quyền trước khi đọc. Kết quả nguồn được dựng thành câu trả lời; trace giúp biết công cụ nào đã chạy, không cấp quyền mới cho công cụ.
+Luồng trợ lý: câu hỏi và bộ lọc được kiểm tra, các mã/kỳ được giải quyết, nguồn dữ liệu chỉ lấy qua registry đã duyệt. Sau khi lọc quyền, backend gửi phần ngữ cảnh cần thiết tới model local để tạo lời giải thích. Mỗi công cụ kiểm lại quyền trước khi đọc. Kết quả nguồn được dựng thành câu trả lời; trace giúp biết công cụ nào đã chạy, không cấp quyền mới cho công cụ.
 
 | Muốn tìm phần nào | Đọc file nào trước |
 |---|---|
@@ -168,7 +172,7 @@ Lỗi “hiện tại có bao nhiêu sản phẩm” là lỗi nhận diện câ
 
 Chưa có quy trình nghiệp vụ hoàn chỉnh cho kiểm kê/điều chỉnh, đảo phiếu đã ghi sổ, chuyển kho, xuất Excel hoặc backup/restore trong giao diện. Không có dự báo, doanh thu/lợi nhuận hay định giá tiền lịch sử tùy ý. Installer chưa ký số; không xem một lần mở app thành bằng chứng mọi tình huống nâng cấp/gỡ cài đặt đều đạt.
 
-Các báo cáo 0.1/0.2.0 là lịch sử với phạm vi kiểm tra riêng. Bản 0.2.1 sửa lỗi câu hỏi đếm sản phẩm, zoom bằng con lăn và cách giải thích giao diện/tài liệu; kết quả chạy mới được ghi trong báo cáo follow-up, không sửa các số đo model cũ.
+Các báo cáo 0.1/0.2.0 là lịch sử với phạm vi kiểm tra riêng. Bản 0.2.2 bật AI local diễn giải từ dữ liệu nội bộ và cho STAFF dùng trợ lý trong quyền/kho đã cấp. Kết quả model cũ được giữ nguyên; bật tính năng không có nghĩa mọi câu trả lời model đều đúng.
 
 ## 14. Đọc tiếp khi cần chi tiết
 

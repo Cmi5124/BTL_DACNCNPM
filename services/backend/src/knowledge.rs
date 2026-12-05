@@ -8,6 +8,11 @@ use std::collections::{HashMap, HashSet};
 pub const EMBEDDED: &str = include_str!("../../../knowledge/manifest.json");
 const SOURCE_TEXT: &[(&str, &str, &str)] = &[
     (
+        "owner-internal-ai",
+        "docs/requirements/INTERNAL_AI_POLICY_2026-12-05.md",
+        include_str!("../../../docs/requirements/INTERNAL_AI_POLICY_2026-12-05.md"),
+    ),
+    (
         "approved-master",
         "docs/requirements/MASTER_V020.md",
         include_str!("../../../docs/requirements/MASTER_V020.md"),
@@ -215,7 +220,7 @@ impl KnowledgeBase {
                 || e.applicable_scope.is_empty()
                 || e.applicable_scope
                     .iter()
-                    .any(|r| !["ADMIN", "MANAGER"].contains(&r.as_str()))
+                    .any(|r| !["ADMIN", "MANAGER", "STAFF"].contains(&r.as_str()))
             {
                 return Err("KNOWLEDGE_AUTHORITY_INVALID".into());
             }
@@ -269,7 +274,7 @@ impl KnowledgeBase {
     }
 
     pub fn retrieve(&self, query: &Query, role: &str, date: NaiveDate) -> Value {
-        if !["ADMIN", "MANAGER"].contains(&role) {
+        if !["ADMIN", "MANAGER", "STAFF"].contains(&role) {
             return json!({"status":"UNAUTHORIZED","entries":[]});
         }
         let inputs = [
@@ -424,14 +429,14 @@ mod tests {
     #[test]
     fn knowledge_content_retrieval_and_metadata() {
         let base = KnowledgeBase::parse(EMBEDDED).unwrap();
-        assert_eq!(base.entries.len(), 36);
+        assert_eq!(base.entries.len(), 37);
         for (query, id, content) in [
             ("SKU", "K1-SKU", "không phải mã hóa đơn"),
             ("tồn đầu kỳ", "K1-BALANCE", "Cuối kỳ = đầu kỳ"),
             ("giá vốn bình quân", "K1-WAC", "NUMERIC(24,6)"),
             ("thiếu hàng", "K4-LOW", "quantity < minimum_stock"),
             ("dead stock", "K4-DEAD", "end-90"),
-            ("quyền staff", "K2-ROLES", "bị từ chối AI Agent"),
+            ("quyền staff", "K2-ROLES", "tra cứu trợ lý trong kho được cấp"),
             ("chưa triển khai", "K2-UNSUPPORTED", "chưa được triển khai"),
             ("sự kiện giả định", "K3-EVENTS", "synthetic"),
             ("doanh thu", "K4-MONEY", "không phải doanh thu"),
@@ -473,7 +478,7 @@ mod tests {
                     keyword: Some("SKU".into()),
                     ..Query::default()
                 },
-                "STAFF",
+                "UNKNOWN",
                 now()
             )["status"],
             "UNAUTHORIZED"
@@ -519,6 +524,21 @@ mod tests {
             );
         }
         assert!(serde_json::from_value::<Query>(json!({"keyword":"SKU","role":"ADMIN"})).is_err());
+    }
+    #[test]
+    fn current_role_filters_general_help_and_global_scenario() {
+        let base=KnowledgeBase::parse(EMBEDDED).unwrap();
+        for role in ["STAFF","MANAGER"] {
+            let q=Query{knowledge_id:Some("K1-SKU".into()),..Query::default()};
+            assert_eq!(base.retrieve(&q,role,now())["status"],"FOUND");
+            let hidden=Query{knowledge_id:Some("K3-WAREHOUSES".into()),..Query::default()};
+            assert!(base.retrieve(&hidden,role,now())["entries"].as_array().unwrap().is_empty());
+        }
+        let staff=Query{knowledge_id:Some("K2-STAFF".into()),..Query::default()};
+        assert_eq!(base.retrieve(&staff,"STAFF",now())["status"],"FOUND");
+        assert!(base.retrieve(&staff,"MANAGER",now())["entries"].as_array().unwrap().is_empty());
+        let admin=Query{knowledge_id:Some("K3-WAREHOUSES".into()),..Query::default()};
+        assert_eq!(base.retrieve(&admin,"ADMIN",now())["status"],"FOUND");
     }
     #[test]
     fn knowledge_boundaries_staleness_and_authority() {
