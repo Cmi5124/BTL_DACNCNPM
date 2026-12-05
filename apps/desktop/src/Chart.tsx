@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart } from 'echarts/charts';
-import { GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, type DataZoomComponentOption } from 'echarts/components';
+import { GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, type DataZoomComponentOption, type TooltipComponentOption } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([BarChart, PieChart, LineChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, CanvasRenderer]);
 export type Viewport = { start: number; end: number };
@@ -26,6 +26,16 @@ export default function Chart({ option, label, height = 304, resetKey = '', zoom
     if (!chart) return;
     const previous = ((chart.getOption() ?? {}) as { dataZoom?: Viewport[] }).dataZoom?.[0];
     const next: echarts.EChartsCoreOption & { dataZoom?: DataZoomComponentOption[] } = { textStyle: { fontFamily: 'Segoe UI, Arial, sans-serif', color: '#65776c' }, animation: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, ...option };
+    const tooltip = next.tooltip as TooltipComponentOption | undefined;
+    if (tooltip && !Array.isArray(tooltip) && tooltip.renderMode === 'html') {
+      next.tooltip = { ...tooltip, appendTo: 'body', confine: false, position: (point, _params, _dom, _rect, size) => {
+        const bounds = ref.current?.getBoundingClientRect();
+        if (!bounds) return point;
+        const x = Math.max(12, Math.min(bounds.left + point[0] + 12, window.innerWidth - size.contentSize[0] - 12));
+        const y = Math.max(12, Math.min(bounds.top + point[1] + 12, window.innerHeight - size.contentSize[1] - 12));
+        return [x - bounds.left, y - bounds.top];
+      } } satisfies TooltipComponentOption;
+    }
     if (previous && Array.isArray(next.dataZoom)) next.dataZoom = next.dataZoom.map(item => ({ ...item, start: previous.start, end: previous.end }));
     chart.setOption(next, { notMerge: true });
   }, [option, resetKey]);

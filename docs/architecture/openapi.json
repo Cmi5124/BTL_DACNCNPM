@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TechSupply",
-    "version": "0.2.3",
+    "version": "0.2.4",
     "description": "Synthetic TechSupply data. See API_CONTRACT.md for role/scope rules, current versus historical metrics, partial updates and atomic posting. Body limit 64 KiB; JSON DTOs reject unknown fields."
   },
   "servers": [

@@ -1,9 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { donutSeriesData, movementOption, topOutboundOption } from './analyticsCharts';
+import { donutSeriesData, donutTooltipContent, movementOption, topOutboundOption } from './analyticsCharts';
 import { businessInstant, bucketLabel, periodPreset, vietnamDateTime } from './dates';
 import { pageNumbers } from '../Pagination';
 
 describe('Chart and reporting behavior', () => {
+  it('escapes source names and renders complete exact monetary values', () => {
+    const text=donutTooltipContent({ name: '<script>alert(1)</script>', value: 1, data: { exact: '33248487540.600000' } },true);
+    expect(text).toContain('&lt;script&gt;');expect(text).not.toContain('<script>');expect(text).toContain('33.248.487.541');
+    expect(donutTooltipContent({ name: 'Thiếu hàng', value: 5 },false)).toContain('5 vị trí');
+  });
+  it('preserves exact monetary data in donut points for full-value tooltips', () => {
+    const points=donutSeriesData([{ name: 'Thiết bị văn phòng', value: 33248487540.6, exact: '33248487540.600000' }], ['green']);
+    expect(points[0]).toHaveProperty('exact','33248487540.600000');
+  });
   it('omits zero sectors while retaining status colors from the legend', () => {
     const rows = [{ name: 'Normal', value: 0 }, { name: 'Low', value: 0 }, { name: 'Over', value: 32 }];
     expect(donutSeriesData(rows, ['green', 'red', 'amber'])).toEqual([{ name: 'Over', value: 32, itemStyle: { color: 'amber' } }]);

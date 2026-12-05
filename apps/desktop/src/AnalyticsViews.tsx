@@ -4,7 +4,7 @@ import Chart, { type Viewport } from './Chart';
 import HistoricalInsights from './HistoricalInsights';
 import Pagination from './Pagination';
 import { Button } from './components/ui/button';
-import { movementOption, topOutboundOption, categoryPalette, donutSeriesData } from './lib/analyticsCharts';
+import { movementOption, topOutboundOption, categoryPalette, donutSeriesData, donutTooltipContent } from './lib/analyticsCharts';
 import { bucketLabel, type Granularity } from './lib/dates';
 import { display, qty, vnd } from './lib/utils';
 
@@ -33,7 +33,7 @@ export function MovementChart({ data, group, drillDown, auto = false, queryKey =
 }
 function Donut({ rows, centerValue, centerLabel, monetary = false, colors = categoryPalette, label }: { rows: { name: string; value: number; exact?: unknown }[]; centerValue: string; centerLabel: string; monetary?: boolean; colors?: string[]; label: string }) {
   const total = rows.reduce((sum, row) => sum + row.value, 0);
-  const option = useMemo(() => ({ color: colors, tooltip: { trigger: 'item', renderMode: 'richText', confine: true, valueFormatter: monetary ? vnd : qty }, series: [{ type: 'pie', radius: ['68%', '86%'], center: ['50%', '50%'], padAngle: 2, minAngle: 0, stillShowZeroSum: false, itemStyle: { borderRadius: 5, borderColor: '#fff', borderWidth: 2 }, label: { show: false }, emphasis: { scaleSize: 4 }, data: donutSeriesData(rows, colors) }] }), [colors, monetary, rows]);
+  const option = useMemo(() => ({ color: colors, tooltip: { trigger: 'item', renderMode: 'html', className: 'donut-tooltip', confine: false, appendTo: 'body', backgroundColor: '#fff', borderColor: '#dce4df', padding: 12, formatter: (raw: unknown) => donutTooltipContent(raw, monetary) }, series: [{ type: 'pie', radius: ['68%', '86%'], center: ['50%', '50%'], padAngle: 2, minAngle: 0, stillShowZeroSum: false, itemStyle: { borderRadius: 5, borderColor: '#fff', borderWidth: 2 }, label: { show: false }, emphasis: { scaleSize: 4 }, data: donutSeriesData(rows, colors) }] }), [colors, monetary, rows]);
   return <div className="donut-content"><div className="donut-graphic"><Chart option={option} label={label} height={236}/><div className="donut-center"><strong>{centerValue}</strong><span>{centerLabel}</span></div></div><ul className="donut-legend">{rows.map((row, index) => <li key={row.name}><span className="legend-dot" style={{ background: colors[index % colors.length] }}/><div><span>{row.name}</span><small>{monetary ? vnd(row.exact ?? row.value) : `${qty(row.value)} vị trí`}</small></div><b>{new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(total ? row.value / total * 100 : 0)}<small>%</small></b></li>)}</ul>{total === 0 && <p className="empty-chart">Chưa có số liệu trong phạm vi này</p>}</div>;
 }
 function Kpis({ data, reporting = false }: { data: Analytics; reporting?: boolean }) {

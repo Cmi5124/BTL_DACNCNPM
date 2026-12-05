@@ -124,8 +124,11 @@ fn stock_write_target(query: &str) -> Option<&'static str> {
     if (!inbound && !outbound)
         || ["cach", "huong dan", "lam the nao", "quy trinh"].iter().any(|term| phrase(&q, term))
     { return None; }
-    let explicit = ["tao phieu", "lap phieu", "tao don", "lap don", "thuc hien nhap", "thuc hien xuat", "tien hanh nhap", "tien hanh xuat"]
-        .iter().any(|term| phrase(&q, term));
+    let document = ["phieu", "ban", "don"].iter().any(|term|phrase(&q,term));
+    let create = ["tao", "lap", "soan", "chuan bi"].iter().any(|term|phrase(&q,term));
+    let reporting = ["bao cao", "thong ke", "bieu do"].iter().any(|term|phrase(&q,term));
+    let explicit = !reporting && ((document && create)
+        || ["thuc hien nhap", "thuc hien xuat", "tien hanh nhap", "tien hanh xuat"].iter().any(|term|phrase(&q,term)));
     let mut command = q.as_str();
     for prefix in ["ban co the ", "vui long ", "lam on ", "giup toi ", "giup minh ", "toi muon ", "minh muon ", "ban ", "hay "] {
         if let Some(rest) = command.strip_prefix(prefix) { command = rest; }
@@ -146,6 +149,24 @@ fn stock_write_target(query: &str) -> Option<&'static str> {
         (false, true) => "Xuất kho",
         _ => "Nhập kho hoặc Xuất kho",
     })
+}
+
+fn requested_record_limit(query: &str) -> Result<Option<u32>> {
+    let raw=query.split_whitespace().collect::<Vec<_>>();
+    let mut limits=Vec::new();
+    for (index,word) in raw.iter().enumerate() {
+        let following=raw.get(index+1).map(|next|knowledge::normalized(next)).unwrap_or_default();
+        let previous=index.checked_sub(1).and_then(|i|raw.get(i)).map(|word|knowledge::normalized(word)).unwrap_or_default();
+        let noun=["vi", "mat", "san", "ma", "dong", "ket"].contains(&following.as_str());
+        if (noun || previous=="top") && word.chars().any(|c|c.is_ascii_digit()) {
+            let parsed=word.trim_end_matches([',',';',':']).parse::<u32>().map_err(|_|ApiError::bad("Số kết quả phải là số nguyên từ 1 đến 20"))?;
+            if !(1..=20).contains(&parsed) {return Err(ApiError::bad("Mỗi lượt hiển thị từ 1 đến 20 kết quả"));}
+            limits.push(parsed);
+        }
+    }
+    limits.sort();limits.dedup();
+    if limits.len()>1 {return Err(ApiError::bad("Có nhiều số lượng kết quả khác nhau; hãy chọn một giới hạn rõ ràng"));}
+    Ok(limits.first().copied())
 }
 
 fn month(year: i32, month: u32) -> Option<(NaiveDate, NaiveDate)> {
@@ -679,6 +700,15 @@ pub fn grounded_answer(results: &[ToolResult]) -> String {
                 }
             }
             parts.push(values.join("; "));
+            if result.tool == "get_inventory_alerts" {
+                let positions=&result.data["positions"];
+                parts.push(format!("Đang hiển thị {} trong {} vị trí phù hợp:",positions["returned"],positions["total"]));
+                if let Some(records)=positions["records"].as_array() {
+                    for row in records {
+                        parts.push(format!("• {} · {}: tồn {} / tối thiểu {}; đề xuất bổ sung {}.",row["sku"].as_str().unwrap_or("—"),row["warehouse_code"].as_str().unwrap_or("—"),row["quantity"],row["minimum_stock"],row["recommended_quantity"]));
+                    }
+                }
+            }
         } else if result.tool == "get_knowledge" && !live_facts {
             if let Some(entries) = result.data["entries"].as_array() {
                 for entry in entries {
@@ -695,7 +725,7 @@ pub fn grounded_answer(results: &[ToolResult]) -> String {
             parts.push("Hỗ trợ đọc tồn kho, cảnh báo, bổ sung theo ngưỡng, báo cáo kỳ, so sánh, lịch sử SKU/giá nhập và tri thức đã duyệt. Không thực hiện thay đổi dữ liệu hoặc truy cập thông tin đăng nhập.".into());
         }
         if result.partial {
-            parts.push("Kết quả danh sách có giới hạn 20 bản ghi mỗi trang; xem total/page/truncated trong nguồn.".into());
+            parts.push("Đây là một phần danh sách phù hợp; xem thông tin phân trang trong nguồn dữ liệu.".into());
         }
     }
     if parts.is_empty() {
@@ -716,6 +746,10 @@ async fn resolve(
         actor.scope(&state.pool, id).await?;
     }
     let normalized = knowledge::normalized(&input.query);
+    if let Some(limit)=requested_record_limit(&input.query)? {
+        if input.limit.is_some_and(|chosen|chosen!=limit) {return Err(ApiError::bad("Giới hạn trong câu hỏi khác giới hạn đang chọn"));}
+        args.limit=Some(limit);
+    }
     let warehouses: Vec<(Uuid, String, String)> =
         sqlx::query_as("SELECT id,code,name FROM warehouses ORDER BY code")
             .fetch_all(&state.pool)
@@ -882,10 +916,10 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
     let calls = match plan(&input.query, &args, &ranges) {
         Ok(calls) => calls,
         Err("OUT_OF_DOMAIN") if state.agent_llm_enabled && interpretation::internal_question(&input.query) => {
-            let mut calls=vec![ToolCall::GetInventorySummary(args.clone())];
-            if args.start.is_some() && args.end.is_some() { calls.push(ToolCall::GetPeriodSummary(args.clone())); }
-            calls.push(ToolCall::GetKnowledge(knowledge::Query{keyword:Some(input.query.clone()),top_k:Some(3),max_context_bytes:Some(4096),..knowledge::Query::default()}));
-            calls
+            trace.outcome="NEEDS_CLARIFICATION".into();
+            let mut response=classification("NEEDS_CLARIFICATION",trace);
+            response["answer"]=json!("Mình chưa xác định được yêu cầu cụ thể. Bạn muốn xem tồn kho, danh sách thiếu hàng, hay chuẩn bị phiếu nhập/xuất? Hãy ghi thêm kho, mã hàng hoặc số lượng cần xem.");
+            return Ok(Json(response));
         }
         Err(status) => {
             trace.outcome = status.into();

@@ -122,3 +122,35 @@ async fn agent_stock_proposal_is_scoped_and_does_not_write(pool: PgPool) {
     assert_eq!(denied,StatusCode::FORBIDDEN);
     let after:(i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM stock_transactions),(SELECT count(*) FROM stock_movements)").fetch_one(&pool).await.unwrap();assert_eq!(before,after);
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn agent_colloquial_requests_remain_typed_and_scoped(pool: PgPool) {
+    let (_,client)=setup(&pool).await;let mut state=AppState::new(pool.clone());state.agent_llm_enabled=true;state.ai_url="http://127.0.0.1:1".into();
+    let listener=tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();let address=listener.local_addr().unwrap();
+    tokio::spawn(async move{axum::serve(listener,router(state).into_make_service_with_connect_info::<std::net::SocketAddr>()).await.unwrap()});
+    let url=format!("http://{address}/api/v1");let admin=token(&client,&url,"admin").await;let staff=token(&client,&url,"staff").await;
+    for _ in 0..7 {
+        let p=product(&pool).await;
+        sqlx::query("INSERT INTO inventory(warehouse_id,product_id,quantity,minimum_stock,target_stock,maximum_stock) VALUES($1,$2,2,10,20,30)").bind(id("WH001")).bind(p).execute(&pool).await.unwrap();
+    }
+    let before:(i64,i64)=sqlx::query_as("SELECT (SELECT count(*) FROM stock_transactions),(SELECT count(*) FROM stock_movements)").fetch_one(&pool).await.unwrap();
+    for query in ["tạo 1 bản xuất kho","lập cho tôi một phiếu xuất kho","soạn giúp t một phiếu nhập kho"] {
+        let (code,r)=request(&client,&url,&admin,reqwest::Method::POST,"/agent/query",json!({"query":query})).await;
+        assert_eq!(code,StatusCode::OK);assert_eq!(r["status"],"NEEDS_CLARIFICATION","{query}");
+        assert!(r["data"].as_array().unwrap().is_empty());assert_eq!(r["trace"]["llm_attempts"],0);assert!(r["answer"].as_str().unwrap().contains("kho"));
+    }
+    let count:i64=sqlx::query_scalar("SELECT count(*) FROM inventory WHERE warehouse_id=$1 AND quantity<minimum_stock").bind(id("WH001")).fetch_one(&pool).await.unwrap();
+    for query in ["cho t 5 vị trí thiếu đầu tiên","liệt kê 5 mặt hàng thiếu hàng","xem 5 vị trí tồn thấp"] {
+        let (code,r)=request(&client,&url,&staff,reqwest::Method::POST,"/agent/query",json!({"query":query})).await;
+        assert_eq!(code,StatusCode::OK);assert_eq!(r["trace"]["executed_tools"],json!(["get_inventory_alerts"]),"{query}");
+        let positions=&r["data"][0]["data"]["positions"];assert_eq!(positions["returned"],5);assert_eq!(positions["total"],count);
+        assert!(positions["records"].as_array().unwrap().iter().all(|row|row["warehouse_id"]==json!(id("WH001")) && row["stock_status"]=="LOW_STOCK"));
+        assert!(r["answer"].as_str().unwrap().contains("SP") || r["answer"].as_str().unwrap().contains(" · WH001"));
+    }
+    for query in ["cho t 0 vị trí thiếu","cho t 21 vị trí thiếu","cho t 1.5 vị trí thiếu"] {
+        assert_eq!(request(&client,&url,&staff,reqwest::Method::POST,"/agent/query",json!({"query":query})).await.0,StatusCode::BAD_REQUEST);
+    }
+    let (_,unknown)=request(&client,&url,&staff,reqwest::Method::POST,"/agent/query",json!({"query":"giúp t xử lý cái này trong kho"})).await;
+    assert!(unknown["data"].as_array().unwrap().is_empty());assert_eq!(unknown["status"],"NEEDS_CLARIFICATION");
+    assert_eq!(sqlx::query_as::<_,(i64,i64)>("SELECT (SELECT count(*) FROM stock_transactions),(SELECT count(*) FROM stock_movements)").fetch_one(&pool).await.unwrap(),before);
+}

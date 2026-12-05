@@ -1,9 +1,9 @@
 # Explicit non-destructive replacement fixture; original named volumes remain.
 services:
   migrate:
-    image: ai-ims-backend:0.2.3
+    image: ai-ims-backend:0.2.4
   backend:
-    image: ai-ims-backend:0.2.3
+    image: ai-ims-backend:0.2.4
 volumes:
   postgres_data:
     name: ${REGRESSION_VOLUME:?Set the validated v020 regression volume name}

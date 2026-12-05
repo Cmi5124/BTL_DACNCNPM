@@ -2,8 +2,8 @@
 # Default API port 18082 keeps the old desktop/API available until validation.
 services:
   migrate:
-    image: ai-ims-backend:0.2.3
+    image: ai-ims-backend:0.2.4
   backend:
-    image: ai-ims-backend:0.2.3
+    image: ai-ims-backend:0.2.4
     environment:
       AGENT_LLM_ENABLED: "true"

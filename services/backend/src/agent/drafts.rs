@@ -43,7 +43,7 @@ pub async fn prepare(state: &AppState, actor: &Actor, input: &Input, target: &st
     let warehouse=if let Some(id)=selected {
         warehouses.iter().find(|w|w["id"]==json!(id))
     } else if warehouses.len()==1 {warehouses.first()} else {None};
-    let Some(warehouse)=warehouse else { return Ok(clarification("Hãy chọn Kho ở bộ lọc hoặc ghi mã kho (ví dụ WH001) trong câu hỏi. Mình chưa tự chọn kho cho phiếu.")); };
+    let Some(warehouse)=warehouse else { return Ok(clarification(&format!("Để chuẩn bị phiếu {}, cần kho, mã sản phẩm và số lượng. Hãy chọn Kho ở bộ lọc hoặc ghi mã kho (ví dụ WH001) trong câu hỏi; mình chưa tự chọn kho hay tạo phiếu.",if kind=="OUT" {"xuất"}else{"nhập"}))); };
     let warehouse_id:Uuid=serde_json::from_value(warehouse["id"].clone()).map_err(|_|ApiError::bad("Kho không hợp lệ"))?;
 
     let mut sku_tokens=words.iter().filter(|w|code_token(w,"sp")).map(|w|w.to_uppercase()).collect::<Vec<_>>();

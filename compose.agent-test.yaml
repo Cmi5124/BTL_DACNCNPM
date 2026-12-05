@@ -1,9 +1,9 @@
 # Explicit isolated evaluation project; never use this override with ai-ims.
 services:
   migrate:
-    image: ai-ims-backend:0.2.3
+    image: ai-ims-backend:0.2.4
   backend:
-    image: ai-ims-backend:0.2.3
+    image: ai-ims-backend:0.2.4
     environment:
       AI_URL: http://127.0.0.1:1
 networks:

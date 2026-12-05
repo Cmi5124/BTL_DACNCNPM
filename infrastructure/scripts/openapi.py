@@ -108,7 +108,7 @@ for path,methods in doc['paths'].items():
    if path in ['/api/v1/'+resource,'/api/v1/'+resource+'/{id}'] and method in ['post','put']:
     schema=ref(name) if method=='post' else {**schemas[name],'required':[]};body(operation,schema);success(operation,ref('Identifier'))
 doc['info']['title']='TechSupply'
-doc['info']['version']='0.2.3'
+doc['info']['version']='0.2.4'
 doc['info']['description']='Synthetic TechSupply data. See API_CONTRACT.md for role/scope rules, current versus historical metrics, partial updates and atomic posting. Body limit 64 KiB; JSON DTOs reject unknown fields.'
 TARGET.write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
 assert len(doc['paths'])>=25

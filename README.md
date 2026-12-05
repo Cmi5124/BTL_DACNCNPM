@@ -1,4 +1,4 @@
-# TechSupply v0.2.3
+# TechSupply v0.2.4
 
 Ứng dụng quản lý kho native Windows: phiếu nhập/xuất có phê duyệt, tồn kho và giá vốn bình quân, phân quyền theo kho, báo cáo lịch sử và trợ lý tra cứu/chuẩn bị phiếu có xác nhận. Dữ liệu TechSupply Việt Nam là giả định phục vụ học tập. Tên app, cửa sổ, installer và shortcut hiện là **TechSupply**; mã nội bộ AI-IMS được giữ để tương thích.
 
@@ -11,6 +11,8 @@ Bản 0.2.1 sửa câu hỏi đếm sản phẩm của Agent, bật zoom biểu 
 Bản 0.2.2 bật Qwen local diễn giải từ Knowledge/dữ liệu nội bộ đã lọc role và kho. STAFF cũng được hỏi trong quyền hiện có; không cấp thêm quyền nghiệp vụ. Phần AI và số liệu đối chiếu hiển thị riêng, có trạng thái gọi model/fallback thật. [Phạm vi và kiểm tra AI nội bộ](docs/testing/INTERNAL_AI_V022_REPORT.md).
 
 Bản 0.2.3 hỗ trợ chuẩn bị phiếu nhập/xuất trong chat: nhập mã/số lượng/kho → **Kiểm tra phiếu** → xem/sửa form → **Tạo và gửi phê duyệt**. Chỉ xác nhận form mới tạo phiếu; tồn kho đổi khi ADMIN/MANAGER đúng kho duyệt. Enter gửi câu hỏi, Shift+Enter xuống dòng. [Phạm vi, ví dụ và kiểm chứng](docs/testing/AGENT_DOCUMENTS_V023_REPORT.md).
+
+Bản 0.2.4 sửa nhận diện câu tạo phiếu có từ xen giữa, liệt kê đúng số vị trí thiếu được yêu cầu và hiển thị đủ tooltip biểu đồ tròn. Các yêu cầu nội bộ chưa rõ sẽ hỏi lại. [Kiểm tra và giới hạn 0.2.4](docs/testing/AGENT_ROUTING_TOOLTIP_V024_REPORT.md).
 
 ## Kết quả nền 0.2.0 được giữ nguyên
 
@@ -42,7 +44,7 @@ API mặc định desktop v0.2 là `http://127.0.0.1:18082`. VITE_API_URL có th
 
 ## Desktop và installer
 
-Executable local: `apps/desktop/src-tauri/target/release/ai-ims-desktop.exe`. Installer local: `apps/desktop/src-tauri/target/release/bundle/nsis/TechSupply_0.2.3_x64-setup.exe`. Sau khi cài trên máy triển khai: `%LOCALAPPDATA%/TechSupply/ai-ims-desktop.exe`, shortcut Desktop/Start Menu **TechSupply**. Shortcut Desktop AI-IMS cũ được lưu backup trong artifacts; bản cài cũ và dữ liệu giữ cho rollback. Vì productName đổi, đây là bản cài riêng tên mới; không phải bằng chứng nâng cấp/gỡ bản AI-IMS cũ. Installer chưa ký số, chưa thử download-zone SmartScreen.
+Executable local: `apps/desktop/src-tauri/target/release/ai-ims-desktop.exe`. Installer local: `apps/desktop/src-tauri/target/release/bundle/nsis/TechSupply_0.2.4_x64-setup.exe`. Sau khi cài trên máy triển khai: `%LOCALAPPDATA%/TechSupply/ai-ims-desktop.exe`, shortcut Desktop/Start Menu **TechSupply**. Shortcut Desktop AI-IMS cũ được lưu backup trong artifacts; bản cài cũ và dữ liệu giữ cho rollback. Vì productName đổi, đây là bản cài riêng tên mới; không phải bằng chứng nâng cấp/gỡ bản AI-IMS cũ. Installer chưa ký số, chưa thử download-zone SmartScreen.
 
 ```powershell
 $env:PATH = "$env:USERPROFILE\.cargo\bin;" + $env:PATH

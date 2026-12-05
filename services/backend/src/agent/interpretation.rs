@@ -7,7 +7,7 @@ const SYSTEM: &str = "Bạn là trợ lý nội bộ TechSupply, trả lời ng�
 
 pub fn internal_question(query: &str) -> bool {
     let q = knowledge::normalized(query);
-    ["kho", "san pham", "mat hang", "nhap", "xuat", "sku", "phieu", "bao cao", "ton", "gia von", "dinh muc", "quyen", "vai tro", "staff", "manager", "techsupply", "he thong"]
+    ["kho", "san pham", "mat hang", "hang", "vi tri", "nhap", "xuat", "sku", "phieu", "bao cao", "ton", "gia von", "dinh muc", "quyen", "vai tro", "staff", "manager", "techsupply", "he thong"]
         .iter().any(|term| super::phrase(&q,term))
 }
 

@@ -1,11 +1,17 @@
 import type { EChartsCoreOption } from 'echarts/core';
 import type { Row } from '../api';
 import { bucketLabel, type Granularity } from './dates';
-import { qty } from './utils';
+import { qty, vnd } from './utils';
 
 export const categoryPalette = ['#17695b', '#6b9c8a', '#789cb2', '#c29c59', '#ad8270', '#777e9f', '#92a37b', '#b09ba8'];
-export function donutSeriesData(rows: { name: string; value: number }[], colors: string[]) {
-  return rows.map((row, index) => ({ name: row.name, value: row.value, itemStyle: { color: colors[index % colors.length] } })).filter(row => row.value > 0);
+export function donutSeriesData(rows: { name: string; value: number; exact?: unknown }[], colors: string[]) {
+  return rows.map((row, index) => ({ name: row.name, value: row.value, ...(row.exact !== undefined ? { exact: row.exact } : {}), itemStyle: { color: colors[index % colors.length] } })).filter(row => row.value > 0);
+}
+export function donutTooltipContent(raw: unknown, monetary: boolean): string {
+  const point = (Array.isArray(raw) ? raw[0] : raw) as { name?: unknown; value?: unknown; data?: { exact?: unknown } } | null;
+  const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const value = monetary ? vnd(point?.data?.exact ?? point?.value) : `${qty(point?.value)} vị trí`;
+  return `<div class="donut-tooltip-name">${escape(point?.name)}</div><strong class="donut-tooltip-value">${escape(value)}</strong>`;
 }
 export function movementOption(rows: Row[], granularity: Granularity): EChartsCoreOption {
   const zoom = rows.length > 1;
