@@ -17,6 +17,7 @@ const tools: Record<string, string> = {
 };
 
 export default function AgentAnswer({ question, result }: { question: string; result: AgentResponse }) {
+  const executed = Array.isArray(result.trace.executed_tools) ? result.trace.executed_tools.filter((name): name is string => typeof name === 'string') : [];
   return <article className="message">
     <b>{question}</b><p className="agent-answer">{result.answer}</p>
     <small className="muted">{outcomes[result.status] || result.status} · {result.planner === 'deterministic' ? 'Truy vấn theo quy tắc' : result.planner}</small>
@@ -25,6 +26,10 @@ export default function AgentAnswer({ question, result }: { question: string; re
       <p className="muted small">{source.source}{source.as_of ? ` · ${new Date(source.as_of).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}` : ''}</p>
       <div className="agent-source-data"><p>Phạm vi đã xác thực</p><pre>{JSON.stringify(source.scope, null, 2)}</pre><p>Kết quả nguồn</p><pre>{JSON.stringify(source.data, null, 2)}</pre></div>
     </details>)}
-    <details className="agent-source"><summary>Xem quá trình tra cứu</summary><pre>{JSON.stringify(result.trace, null, 2)}</pre></details>
+    <details className="agent-source"><summary>Xem quá trình tra cứu</summary>
+      <p>{executed.length ? `Đã tra cứu: ${executed.map(name => tools[name] || name).join(', ')}.` : 'Không chạy công cụ tra cứu cho yêu cầu này.'}</p>
+      <p>Kết quả: {outcomes[result.status] || result.status}. Số lần gọi mô hình: {Number(result.trace.llm_calls) || 0}.</p>
+      <details><summary>Chi tiết kỹ thuật (JSON)</summary><pre>{JSON.stringify(result.trace, null, 2)}</pre></details>
+    </details>
   </article>;
 }

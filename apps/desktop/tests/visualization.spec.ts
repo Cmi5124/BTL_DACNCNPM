@@ -51,6 +51,45 @@ async function option(page: Page, selector = '.movement-panel .chart') {
 function save(info: TestInfo, ids: string[], detail: unknown) {
   writeFileSync(info.outputPath('VIS-evidence.json'), JSON.stringify({ status: 'PASS', ids, detail, mockedRoutes: 0, businessMutations: 0 }, null, 2));
 }
+
+test('wheel zoom keeps daily data and KPI, resets viewport and explains product groups', async ({ page }, info) => {
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  await login(page, 'manager');
+  await change(page, { start: '2023-12-01', end: '2026-11-30' }, () => page.getByLabel('Khoảng thời gian', { exact: true }).selectOption('historical'));
+  const data = await change(page, { granularity: 'day' }, () => page.getByLabel('Nhóm theo', { exact: true }).selectOption('day'));
+  const before = await option(page);
+  const kpi = await page.getByTestId('kpi-outbound').innerText();
+  const panel = page.locator('.movement-panel'); const chart = panel.locator('.chart');
+  await chart.scrollIntoViewIfNeeded();
+  const bounds = await chart.boundingBox(); expect(bounds).not.toBeNull();
+  let requests = 0; page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/reports')) requests++; });
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(bounds!.x + bounds!.width * .6, bounds!.y + bounds!.height * .45);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -260);
+  await expect.poll(async () => (await option(page)).zoom[0].end - (await option(page)).zoom[0].start).toBeLessThan(85);
+  const after = await option(page);
+  expect(after.series[0].data).toEqual(data.timeline.map((row: any) => row.inbound));
+  expect(after.series[1].data).toEqual(data.timeline.map((row: any) => row.outbound));
+  expect(after.labels).toHaveLength(1096); expect(after.instance).toBe(before.instance);
+  await expect(page.getByTestId('kpi-outbound')).toHaveText(kpi);
+  expect(requests).toBe(0); expect(Math.abs(await page.evaluate(() => window.scrollY) - scrollBefore)).toBeLessThan(3);
+  await expect(panel.locator('.chart-viewport')).toContainText('Khung biểu đồ:');
+  await page.screenshot({ path: info.outputPath('wheel-daily.png'), fullPage: false });
+  await page.getByRole('button', { name: 'Toàn khoảng trên biểu đồ', exact: true }).click();
+  await expect.poll(async () => (await option(page)).zoom[0]).toEqual({ start: 0, end: 100 });
+  await page.getByRole('button', { name: 'Nhóm sản phẩm', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Nhóm sản phẩm', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Lọc theo kho', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.page-title')).toContainText('Phân loại sản phẩm thành nhóm');
+  await expect(page.getByLabel('Tìm kiếm', { exact: true })).toHaveAttribute('placeholder', 'Tìm mã hoặc tên nhóm');
+  await page.getByRole('button', { name: 'Nhập kho', exact: true }).click();
+  await page.getByRole('button', { name: 'Lập phiếu', exact: true }).click();
+  await expect(page.getByRole('dialog').locator('form')).toHaveAttribute('autocomplete', 'off');
+  await expect(page.getByRole('dialog').locator('input[name="notes"]')).toHaveAttribute('autocomplete', 'off');
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  expect(errors).toEqual([]);
+  save(info, ['FOLLOWUP-WHEEL', 'FOLLOWUP-GROUPS', 'FOLLOWUP-AUTOFILL'], { beforeZoom: before.zoom, afterZoom: after.zoom, reportRequestsDuringWheel: requests, sourcePoints: after.labels.length, kpi, errors });
+});
 test.beforeEach(async ({}, info) => {
   test.skip(!info.config.configFile?.includes('historical'), 'Explicit historical stack only');
 });

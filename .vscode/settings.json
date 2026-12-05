@@ -9,7 +9,7 @@
       "database": "ai_ims_demo_v3",
       "username": "ai_ims_inspector",
       "askForPassword": true,
-      "connectionTimeout": 5,
+      "connectionTimeout": 30,
       "previewLimit": 50,
       "pgOptions": {
         "ssl": false

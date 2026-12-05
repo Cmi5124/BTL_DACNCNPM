@@ -12,6 +12,9 @@ test('login remains compact and usable at minimum, standard and 150 percent desk
     const button = page.getByRole('button', { name: 'Đăng nhập', exact: true });
     await expect(input).toBeVisible();
     await expect(button).toBeVisible();
+    await expect(page.locator('.login-story h1')).toHaveText('TechSupply');
+    await expect(page.locator('.login-story>p')).toHaveText('Quản lý nhập, xuất và tồn kho.');
+    await expect(page.getByText('TECHSUPPLY VIỆT NAM', { exact: true })).toHaveCount(0);
     const geometry = await page.evaluate(() => {
       const form = document.querySelector('.login-form>div')!;
       const heading = document.querySelector('.login-story h1')!;

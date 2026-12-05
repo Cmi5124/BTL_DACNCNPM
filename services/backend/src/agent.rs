@@ -447,6 +447,14 @@ pub fn plan(
     {
         calls.push(ToolCall::GetInventorySummary(args.clone()));
     }
+    // Counting product codes is a current-inventory question too. Do not use a
+    // bare "bao nhieu" match: quantities in unrelated questions are not stock.
+    if calls.is_empty()
+        && any(&q, &["san pham", "mat hang", "sku", "ma hang", "don vi hang"])
+        && any(&q, &["bao nhieu", "so luong", "tong so", "dem so", "may loai"])
+    {
+        calls.push(ToolCall::GetInventorySummary(args.clone()));
+    }
     if calls.is_empty() {
         return Err("OUT_OF_DOMAIN");
     }
@@ -552,6 +560,7 @@ pub fn grounded_answer(results: &[ToolResult]) -> String {
             let metrics = &result.data["metrics"];
             let mut values = Vec::new();
             for (key, label) in [
+                ("total_skus", "Số mã sản phẩm (SKU) có vị trí tồn kho trong phạm vi được chọn"),
                 ("current_quantity", "Tồn hiện tại"),
                 ("inventory_value", "Giá trị tồn hiện tại (VND)"),
                 ("opening_stock", "Đầu kỳ"),
@@ -929,5 +938,28 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn product_count_paraphrases_keep_stock_units_and_policy_distinct() {
+        let args = ReadArgs::default();
+        for question in [
+            "hiện tại có bao nhiêu sản phẩm",
+            "Hiện tại có bao nhiêu sản phẩm?",
+            "hien tai co bao nhieu san pham",
+            "Có bao nhiêu mặt hàng?",
+            "Tổng số SKU",
+            "Số lượng mã hàng",
+            "Có mấy loại sản phẩm?",
+            "Có bao nhiêu đơn vị hàng?",
+        ] {
+            let calls = plan(question, &args, &[]).unwrap();
+            assert_eq!(calls.len(), 1, "{question}");
+            assert_eq!(calls[0].name(), "get_inventory_summary", "{question}");
+        }
+        assert_eq!(plan("Có bao nhiêu hành tinh?", &args, &[]).unwrap_err(), "OUT_OF_DOMAIN");
+        assert_eq!(plan("Xóa bao nhiêu sản phẩm?", &args, &[]).unwrap_err(), "FORBIDDEN_ACTION");
+        assert_eq!(plan("Sản phẩm nào thiếu hàng?", &args, &[]).unwrap()[0].name(), "get_inventory_alerts");
+        assert_eq!(plan("SKU là gì?", &args, &[]).unwrap()[0].name(), "get_knowledge");
     }
 }

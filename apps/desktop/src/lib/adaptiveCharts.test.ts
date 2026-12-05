@@ -53,4 +53,12 @@ describe('VIS: adaptive grouping and exact source chart encoding', () => {
     expect(detailGranularity('month')).toBe('day'); expect(detailGranularity('week')).toBe('day');
     expect(bucketRange('2024-02-01', 'month', '2023-12-01', '2026-11-30')).toEqual({ start: '2024-02-01', end: '2024-02-29' });
   });
+  it('supports wheel zoom even for a short daily range, without dropping source values', () => {
+    const rows = Array.from({ length: 7 }, (_, i) => ({ bucket: `2026-11-0${i + 1}`, inbound: i + 3, outbound: i }));
+    const option = movementOption(rows, 'day') as Record<string, any>;
+    expect(option.dataZoom[1]).toMatchObject({ type: 'inside', zoomOnMouseWheel: true, moveOnMouseWheel: false, minValueSpan: 1 });
+    expect(option.series[0].data).toEqual(rows.map(row => row.inbound));
+    expect(movementOption([rows[0]], 'day').dataZoom).toEqual([]);
+    expect(movementOption([], 'day').dataZoom).toEqual([]);
+  });
 });

@@ -8,7 +8,7 @@ export function donutSeriesData(rows: { name: string; value: number }[], colors:
   return rows.map((row, index) => ({ name: row.name, value: row.value, itemStyle: { color: colors[index % colors.length] } })).filter(row => row.value > 0);
 }
 export function movementOption(rows: Row[], granularity: Granularity): EChartsCoreOption {
-  const zoom = rows.length > 24;
+  const zoom = rows.length > 1;
   const line = ['month', 'quarter', 'year'].includes(granularity);
   const multiYear = rows.length > 1 && String(rows[0].bucket).slice(0, 4) !== String(rows.at(-1)?.bucket).slice(0, 4);
   return {
@@ -26,7 +26,7 @@ export function movementOption(rows: Row[], granularity: Granularity): EChartsCo
     grid: { top: 48, left: 12, right: 20, bottom: zoom ? 72 : 28, containLabel: true },
     xAxis: { type: 'category', boundaryGap: !line, data: rows.map(r => bucketLabel(String(r.bucket), granularity, multiYear)), axisTick: { show: false }, axisLine: { lineStyle: { color: '#dde5e0' } }, axisLabel: { interval: 'auto', color: '#7a8a80', margin: 14, hideOverlap: true, fontSize: 11 } },
     yAxis: { type: 'value', name: 'Số lượng', nameTextStyle: { color: '#829087', align: 'left', padding: [0, 0, 8, -4] }, minInterval: 1, splitLine: { lineStyle: { color: '#edf1ee', type: 'dashed' } }, axisLabel: { formatter: qty, color: '#829087', fontSize: 11 } },
-    dataZoom: zoom ? [{ type: 'slider', bottom: 4, height: 18, borderColor: 'transparent', backgroundColor: '#f1f5f2', fillerColor: '#17695b17', handleStyle: { color: '#6b9c8a', borderColor: '#6b9c8a' }, showDetail: false, start: 0, end: 100 }, { type: 'inside', zoomOnMouseWheel: false, moveOnMouseMove: true }] : [],
+    dataZoom: zoom ? [{ type: 'slider', bottom: 4, height: 18, borderColor: 'transparent', backgroundColor: '#f1f5f2', fillerColor: '#17695b17', handleStyle: { color: '#6b9c8a', borderColor: '#6b9c8a' }, showDetail: false, start: 0, end: 100, minValueSpan: 1 }, { type: 'inside', zoomOnMouseWheel: true, moveOnMouseWheel: false, moveOnMouseMove: true, minValueSpan: 1 }] : [],
     series: [
       { name: 'Nhập', type: line ? 'line' : 'bar', smooth: false, showSymbol: rows.length <= 12, symbolSize: 5, lineStyle: { width: 2 }, barMaxWidth: 20, barGap: '35%', itemStyle: { borderRadius: [3, 3, 0, 0] }, emphasis: { focus: 'series' }, data: rows.map(r => Number(r.inbound)) },
       { name: 'Xuất', type: line ? 'line' : 'bar', smooth: false, showSymbol: rows.length <= 12, symbolSize: 5, lineStyle: { width: 2 }, barMaxWidth: 20, itemStyle: { borderRadius: [3, 3, 0, 0] }, emphasis: { focus: 'series' }, data: rows.map(r => Number(r.outbound)) },

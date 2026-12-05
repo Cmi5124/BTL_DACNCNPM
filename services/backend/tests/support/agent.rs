@@ -27,6 +27,42 @@ async fn business_hash(pool: &PgPool) -> String {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn agent_product_counts_are_live_scoped_distinct_and_read_only(pool: PgPool) {
+    let (url, client) = setup(&pool).await;
+    let admin = token(&client, &url, "admin").await;
+    let manager = token(&client, &url, "manager").await;
+    let staff = token(&client, &url, "staff").await;
+    let before = business_hash(&pool).await;
+    for (session, is_admin, warehouse, category) in [
+        (&admin, true, None, None),
+        (&manager, false, None, None),
+        (&manager, false, Some(id("WH001")), None),
+        (&admin, true, None, Some(Uuid::new_v4())),
+    ] {
+        let (count, units):(i64,i64)=sqlx::query_as("SELECT count(DISTINCT i.product_id),coalesce(sum(i.quantity),0)::bigint FROM inventory i JOIN products p ON p.id=i.product_id WHERE ($1 OR EXISTS(SELECT 1 FROM user_warehouses uw WHERE uw.user_id=$2 AND uw.warehouse_id=i.warehouse_id)) AND ($3::uuid IS NULL OR i.warehouse_id=$3) AND ($4::uuid IS NULL OR p.category_id=$4)")
+            .bind(is_admin).bind(if is_admin {id("admin")} else {id("manager")}).bind(warehouse).bind(category).fetch_one(&pool).await.unwrap();
+        let (code, result)=request(&client,&url,session,reqwest::Method::POST,"/agent/query",json!({"query":"hiện tại có bao nhiêu sản phẩm","warehouse_id":warehouse,"category_id":category})).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(result["status"], "SUPPORTED");
+        assert_eq!(result["trace"]["executed_tools"], json!(["get_inventory_summary"]));
+        assert_eq!(result["trace"]["llm_calls"], 0);
+        assert_eq!(result["data"][0]["data"]["metrics"]["total_skus"], count);
+        assert_eq!(result["data"][0]["data"]["metrics"]["current_quantity"], units);
+        assert!(result["answer"].as_str().unwrap().contains(&format!("Số mã sản phẩm (SKU) có vị trí tồn kho trong phạm vi được chọn: {count}")));
+        assert!(result["answer"].as_str().unwrap().contains(&format!("Tồn hiện tại: {units}")));
+    }
+    for (session, body, expected) in [
+        (&staff,json!({"query":"hiện tại có bao nhiêu sản phẩm"}),StatusCode::FORBIDDEN),
+        (&manager,json!({"query":"Có bao nhiêu sản phẩm WH002?"}),StatusCode::FORBIDDEN),
+        (&admin,json!({"query":"Có bao nhiêu sản phẩm WH999?"}),StatusCode::BAD_REQUEST),
+        (&admin,json!({"query":""}),StatusCode::BAD_REQUEST),
+    ] {
+        assert_eq!(request(&client,&url,session,reqwest::Method::POST,"/agent/query",body).await.0,expected);
+    }
+    assert_eq!(business_hash(&pool).await, before);
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn agent_real_fifteen_tools_scope_and_live_facts(pool: PgPool) {
     let (url, client) = setup(&pool).await;
     let admin_token = token(&client, &url, "admin").await;
