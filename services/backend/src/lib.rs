@@ -1,0 +1,132 @@
+pub mod ai;
+pub mod analytics;
+pub mod auth;
+pub mod error;
+pub mod master;
+pub mod seed;
+pub mod transactions;
+pub mod users;
+
+use axum::{
+    Json, Router,
+    extract::DefaultBodyLimit,
+    http::{HeaderValue, Method},
+    routing::{get, post, put},
+};
+use serde_json::json;
+use sqlx::{PgPool, postgres::PgPoolOptions};
+use std::{
+    collections::HashMap,
+    net::IpAddr,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant},
+};
+use tower_http::{
+    cors::CorsLayer,
+    request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
+    trace::TraceLayer,
+};
+use uuid::Uuid;
+
+#[derive(Clone)]
+pub struct AppState {
+    pub pool: PgPool,
+    pub ai_client: reqwest::Client,
+    pub ai_url: String,
+    pub ai_slots: Arc<tokio::sync::Semaphore>,
+    pub login_attempts: Arc<Mutex<HashMap<IpAddr, (Instant, u32)>>>,
+    pub dummy_password: String,
+}
+impl AppState {
+    pub fn new(pool: PgPool) -> Self {
+        Self {
+            pool,
+            ai_client: reqwest::Client::builder()
+                .timeout(Duration::from_secs(25))
+                .build()
+                .expect("HTTP client configuration"),
+            ai_url: std::env::var("AI_URL").unwrap_or_else(|_| "http://ai:8081".into()),
+            ai_slots: Arc::new(tokio::sync::Semaphore::new(1)),
+            login_attempts: Arc::new(Mutex::new(HashMap::new())),
+            dummy_password: auth::hash_password(&Uuid::new_v4().to_string())
+                .expect("Argon2 configuration"),
+        }
+    }
+}
+pub async fn pool(url: &str) -> std::result::Result<PgPool, sqlx::Error> {
+    PgPoolOptions::new()
+        .max_connections(12)
+        .acquire_timeout(Duration::from_secs(3))
+        .after_connect(|connection, _| {
+            Box::pin(async move {
+                sqlx::query("SET statement_timeout='10s'")
+                    .execute(connection)
+                    .await?;
+                Ok(())
+            })
+        })
+        .connect(url)
+        .await
+}
+pub fn router(state: AppState) -> Router {
+    let origins = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+        "tauri://localhost",
+    ]
+    .into_iter()
+    .map(|s| s.parse::<HeaderValue>().expect("constant origin"))
+    .collect::<Vec<_>>();
+    let api = Router::new()
+        .route("/auth/login", post(auth::login))
+        .route("/auth/me", get(auth::me))
+        .route("/auth/logout", post(auth::logout))
+        .route("/users", get(users::list).post(users::create))
+        .route("/users/{id}", put(users::update))
+        .route("/roles", get(users::roles))
+        .route("/inventory", get(analytics::inventory))
+        .route(
+            "/inventory/{warehouse}/{product}/thresholds",
+            put(master::thresholds),
+        )
+        .route(
+            "/transactions",
+            get(transactions::list).post(transactions::create),
+        )
+        .route(
+            "/transactions/{id}",
+            get(transactions::detail).put(transactions::edit),
+        )
+        .route(
+            "/transactions/{id}/{action}",
+            post(transactions::transition),
+        )
+        .route("/analytics", get(analytics::dashboard))
+        .route("/reports", get(analytics::dashboard))
+        .route("/audit", get(analytics::audit))
+        .route("/ai/query", post(ai::query))
+        .route("/{resource}", get(master::list).post(master::create))
+        .route(
+            "/{resource}/{id}",
+            put(master::update).delete(master::deactivate),
+        );
+    Router::new().route("/health",get(||async{Json(json!({"status":"ok","version":"0.1.0"}))}))
+        .route("/ready",get(|axum::extract::State(s):axum::extract::State<AppState>|async move {
+            sqlx::query("SELECT 1").execute(&s.pool).await.map(|_|Json(json!({"status":"ready"}))).map_err(error::ApiError::from)
+        }))
+        .route("/openapi.json",get(||async{( [(axum::http::header::CONTENT_TYPE,"application/json")],include_str!("../../../docs/architecture/openapi.json"))}))
+        .nest("/api/v1",api).with_state(state)
+        .layer(DefaultBodyLimit::max(65536))
+        .layer(CorsLayer::new().allow_origin(origins).allow_methods([Method::GET,Method::POST,Method::PUT,Method::DELETE]).allow_headers([axum::http::header::AUTHORIZATION,axum::http::header::CONTENT_TYPE]))
+        .layer(tower_http::timeout::TimeoutLayer::new(Duration::from_secs(35)))
+        .layer(axum::middleware::map_response(|response:axum::response::Response| async move {
+            if response.status().is_client_error() && !response.headers().get(axum::http::header::CONTENT_TYPE).is_some_and(|v|v.as_bytes().starts_with(b"application/json")) {
+                let (mut parts,_)=response.into_parts();
+                parts.headers.insert(axum::http::header::CONTENT_TYPE,HeaderValue::from_static("application/json"));
+                axum::response::Response::from_parts(parts,axum::body::Body::from(json!({"error":{"code":"INVALID_REQUEST","message":"Yêu cầu, dữ liệu hoặc thời gian chờ không hợp lệ"}}).to_string()))
+            } else {response}
+        }))
+        .layer(TraceLayer::new_for_http()).layer(PropagateRequestIdLayer::x_request_id()).layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))
+}

@@ -1,0 +1,9 @@
+**/target
+**/node_modules
+models
+.secrets
+.env*
+artifacts
+.git
+apps
+tests

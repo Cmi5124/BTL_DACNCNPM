@@ -1,0 +1,15 @@
+{
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "gguf_repository": "ggml-org/Qwen3.5-0.8B-GGUF",
+  "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
+  "filename": "Qwen3.5-0.8B-Q4_0.gguf",
+  "quantization": "Q4_0",
+  "sha256": "57d1997790d1744fba5b40a7317df71ea5e2acee28c47e78f0cce39c0703f8cf",
+  "bytes": 563036064,
+  "license": "Apache-2.0",
+  "llama_cpp_commit": "1579b02545274244eb159d204218d8dfab37baf0",
+  "llama_cpp_image_digest": "sha256:274fd90110965ee3c3bf519894745d139eb537c2ea045225c86a9fec8601a21c",
+  "baseline": "CPU, 4 threads, context 4096, one slot, embedded GGUF chat template with Jinja, thinking disabled",
+  "verification": "Downloaded with hf CLI at pinned revision; local SHA256 matches publisher metadata; actual inference through llama.cpp verified.",
+  "quantization_decision": "Q4_K_M absent in the verified official GGUF repository; Q4_0 is an available artifact of the same required model."
+}

@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({ testDir: './tests', timeout: 150000, workers: 1, retries: 0, use: { baseURL: 'http://127.0.0.1:5173', viewport: { width: 1440, height: 1000 }, trace: 'off', screenshot: 'only-on-failure' }, reporter: [['list'], ['json', { outputFile: '../../artifacts/test-results/playwright.json' }]], webServer: { command: 'npm run dev', url: 'http://127.0.0.1:5173', reuseExistingServer: false, env: { VITE_API_URL: 'http://127.0.0.1:18080' } }, outputDir: '../../artifacts/test-results/browser' });

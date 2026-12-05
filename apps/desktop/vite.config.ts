@@ -1,0 +1,4 @@
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+export default defineConfig({ plugins: [react(), tailwindcss()], server: { port: 5173, strictPort: true, watch: { ignored: ['**/src-tauri/**'] } }, test: { include: ['src/**/*.test.ts'], reporters: ['default', 'json'], outputFile: '../../artifacts/test-results/vitest.json' } });

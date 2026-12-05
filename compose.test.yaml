@@ -1,0 +1,7 @@
+# Only the explicitly isolated ai-ims-test project may use this override.
+services:
+  postgres:
+    ports: ["127.0.0.1:${TEST_DB_PORT:-15432}:5432"]
+    networks: [private, test_access]
+networks:
+  test_access:

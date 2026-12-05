@@ -1,0 +1,725 @@
+{
+  "scope": "Source/configuration/documentation; excludes credentials, generated dist, model/binary/dependency directories and test artifacts",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 74,
+      "sha256": "6e23c4874881c038ac097ec3a0deea274b8447f9fe4b5b58ec84e12a864e222d"
+    },
+    {
+      "path": ".env.example",
+      "bytes": 389,
+      "sha256": "1b9da301ba7d34b3b96d52716433fefe9c8aa4e3e04fecd49f8713805bdcb216"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 192,
+      "sha256": "0133b930bf62fb2c5133468d17a6f381573f0e598b8bc230d7f354716ec86606"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1232,
+      "sha256": "c5ad782654f76cc6d80d19db4ed5030d2c2579545b515a4e9d11025798e67aa7"
+    },
+    {
+      "path": "apps/desktop/components.json",
+      "bytes": 273,
+      "sha256": "5b3be100baea8049410536d6ad710a88ee0335cbbb17281cf3f5250c6e062b65"
+    },
+    {
+      "path": "apps/desktop/index.html",
+      "bytes": 309,
+      "sha256": "d187bf7b67b1b6428e86e71bc8f245599ef478e89dde2e0cc67c2074400ad518"
+    },
+    {
+      "path": "apps/desktop/package-lock.json",
+      "bytes": 79074,
+      "sha256": "2458b1ec9b959812cc29a6cfe8594cd1e94dc27405d50ecf09cb8080cb7ad703"
+    },
+    {
+      "path": "apps/desktop/package.json",
+      "bytes": 842,
+      "sha256": "75fcd06d47f29635c3ea822f52929712404f06cddec7166556a24441cdc9cd71"
+    },
+    {
+      "path": "apps/desktop/playwright.config.ts",
+      "bytes": 565,
+      "sha256": "5bd627a02930ec0385180de6d978173e683bd4b1e40f01863b789a3020749a3e"
+    },
+    {
+      "path": "apps/desktop/src/AnalyticsViews.tsx",
+      "bytes": 10369,
+      "sha256": "dc8c8d3e66c6d8d477c64592dcedcaf318fa605f0ff6ec716b7d2f9682c2b1ac"
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "bytes": 1667,
+      "sha256": "4b4bea5579dee3ca039998d885241b68c4f48674a8d39279b211ea26b384da85"
+    },
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "bytes": 28214,
+      "sha256": "5e74fecbbfa5827d918be70fffbcb39ed06c91bf12ffbcb647c0af198c832ba6"
+    },
+    {
+      "path": "apps/desktop/src/Chart.tsx",
+      "bytes": 1124,
+      "sha256": "70297917bdc810cafa9589d6c724cde9283de7b872eb86c67e8cab608955e19f"
+    },
+    {
+      "path": "apps/desktop/src/components/ui/button.tsx",
+      "bytes": 837,
+      "sha256": "f0ffc119d312388d5e18e7e1b3874d94d18db376a7ff3070f1b5acb7b2d78be9"
+    },
+    {
+      "path": "apps/desktop/src/lib/analyticsCharts.test.ts",
+      "bytes": 3263,
+      "sha256": "4f53ab1f73d89eb979e5b77e809301f376b4f34ffe96db69d221d146f77ceb4e"
+    },
+    {
+      "path": "apps/desktop/src/lib/analyticsCharts.ts",
+      "bytes": 3521,
+      "sha256": "e983eff68c9c7f55c9739775a1e2f17887624222353257eddd45ac1485d0e631"
+    },
+    {
+      "path": "apps/desktop/src/lib/dates.ts",
+      "bytes": 1529,
+      "sha256": "03d7634b95f85075e17f1a64a924668f2ba842ee7f074cd5bb67c0e101ebec8b"
+    },
+    {
+      "path": "apps/desktop/src/lib/utils.test.ts",
+      "bytes": 705,
+      "sha256": "93340686868f15c1afeb61562443fbb07d80bfc8999ce1c7fd84762ef7c28b67"
+    },
+    {
+      "path": "apps/desktop/src/lib/utils.ts",
+      "bytes": 938,
+      "sha256": "b654c2ac13a483c1abbd9d1f7c93ebec2a37ed4f8d7eb18adbd5786df8769425"
+    },
+    {
+      "path": "apps/desktop/src/main.tsx",
+      "bytes": 285,
+      "sha256": "7b5af96865515e2b0eefdbf556ca294fb25ec3212c535095ba04de3fb1a5c6e8"
+    },
+    {
+      "path": "apps/desktop/src/Pagination.tsx",
+      "bytes": 3101,
+      "sha256": "8bdc0b48e2916defbf48882e9a58361950f57d376f942c787cd5c77f03ca846e"
+    },
+    {
+      "path": "apps/desktop/src/style.css",
+      "bytes": 14025,
+      "sha256": "a326db61c8342ae9a5e88921ca0de6a4bc738b31f1ae9e6e837e6d2d9d03eb43"
+    },
+    {
+      "path": "apps/desktop/src/WindowTitlebar.tsx",
+      "bytes": 2601,
+      "sha256": "0c7abf2776b4d3cee42b2a8b1ba19c1e9d8c25e1af0433bbdf255d7ac31d2d6e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/build.rs",
+      "bytes": 35,
+      "sha256": "8af41c0062014fc594e4bb9899e60ee9930ab57d4cf0c73041ff557d6ec736e6"
+    },
+    {
+      "path": "apps/desktop/src-tauri/capabilities/default.json",
+      "bytes": 417,
+      "sha256": "88ddefa822194ac5ea5218c621b4a3b0785efbe64aaa0d7c264b6a3a99e6285f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/Cargo.lock",
+      "bytes": 103196,
+      "sha256": "6d44834ae93716580af1152f6ba6cb391c267982f20c39db49bb1ce0b8d9dd58"
+    },
+    {
+      "path": "apps/desktop/src-tauri/Cargo.toml",
+      "bytes": 228,
+      "sha256": "526b48bf76a293c21e010e58d0adc5f2d34d45fcda22100be7322c7c0b2089d6"
+    },
+    {
+      "path": "apps/desktop/src-tauri/gen/schemas/acl-manifests.json",
+      "bytes": 69826,
+      "sha256": "24ed7f2dc30dd184de34c4a542317eb9a610a04ff4c545f3b7e2e6df1d8410a0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/gen/schemas/capabilities.json",
+      "bytes": 324,
+      "sha256": "fe1ca537318ed816792183db7d91e134be39066c5387a323ce2e33f1a96aa525"
+    },
+    {
+      "path": "apps/desktop/src-tauri/gen/schemas/desktop-schema.json",
+      "bytes": 121966,
+      "sha256": "22a59fe7bec70a30c0c1f20bd5bf5f0bf0ad48ab8b9d69247284fa3ec2b0b106"
+    },
+    {
+      "path": "apps/desktop/src-tauri/gen/schemas/windows-schema.json",
+      "bytes": 121966,
+      "sha256": "22a59fe7bec70a30c0c1f20bd5bf5f0bf0ad48ab8b9d69247284fa3ec2b0b106"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icon.svg",
+      "bytes": 315,
+      "sha256": "6ad7e999a3797d4000fad57135adcd2f07ebf35c3e25b8521d2209ce8b7ca549"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/128x128.png",
+      "bytes": 1764,
+      "sha256": "c18a82dd87363f89f1509f8fb0716b8f8057dd0cb5cdf5c1c5d888f2d5becede"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/128x128@2x.png",
+      "bytes": 3085,
+      "sha256": "97a18ca19328656952c92af26cad9c48839420365fa9cd77c0289dcb556553f3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/32x32.png",
+      "bytes": 683,
+      "sha256": "9a9ceaee50c1a7805c5b5059b5a033b2dc7ec7b5996378399e6c396b2a0d6831"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/64x64.png",
+      "bytes": 1033,
+      "sha256": "0d41755b602238346ce7956f1527eb45dca39506226d152a9c2ef18dc0e2c46c"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 261,
+      "sha256": "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-hdpi/ic_launcher.png",
+      "bytes": 2937,
+      "sha256": "2ab9c3ada6d437f277b3f3b47d1c64bc0a4f8fe1de453d9ec18b56cc42a8ecb6"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png",
+      "bytes": 2229,
+      "sha256": "8476d9450a89744c2ad159c2dc95336e1b3c7274749aecaa7bdbc7e818e01fab"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 2752,
+      "sha256": "af6a4ba4d21f6b0e92ca34ac8e51681f502a86dde2726bdb2003f5bcbb7a0609"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-mdpi/ic_launcher.png",
+      "bytes": 2009,
+      "sha256": "7b30e6af00092594d1a0808eff2e9ec4c85b2019e49bd4b5b21582bc202a1a79"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png",
+      "bytes": 1634,
+      "sha256": "b7c9281ad51b863fbd10f4ff743c1dd627be937ab39b9ce1ab4a41ebef49d964"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 1743,
+      "sha256": "07e76b08edb9799e42ed33433d47ed43f882d1e2fcdf7208888c4108efb80855"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 3509,
+      "sha256": "3cc6d68c1c7eef7e77a817c58ce648b368788065025136e477798216b049b24d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png",
+      "bytes": 2782,
+      "sha256": "c289c910c86f3c49d5f6889582f21df7ce7ff11cae11af673e97f0e234017adc"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 3609,
+      "sha256": "45e94bf081d19b3e9cb7d8690033cf499a3fc8289f88767cf0a440e03ea41d93"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 4875,
+      "sha256": "048a4bfba5f0d60fdfa839fdec4f54297070950835212a17a68d7044cd1bc5e4"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "bytes": 3869,
+      "sha256": "44a86fd0976d046539b3a0f8ed5a6de99b501685257da00bb64605efce63f112"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 5003,
+      "sha256": "5e18bd18c37e0e9c3ac1ff92d6790a516f3d0cb5a143939b13a8c6bdda324eba"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 5865,
+      "sha256": "288990af34e6088db00e96be0683c957c94708e9be3c94e7e91c3b8740d091fc"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "bytes": 5306,
+      "sha256": "6149072879599630dc852449802d62b18f0a9b0ff4006661b102e9783e17be6f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 5482,
+      "sha256": "a2d734d313bd554ae39adc8a7f82dd3785864402a7f357a506e9cde30754a673"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml",
+      "bytes": 118,
+      "sha256": "b1c42868a1777ed1cf61108b506ffc91d0a826318d8516e36cf8f76fab8c4ced"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/icon.icns",
+      "bytes": 39062,
+      "sha256": "f4661fe9df48ebe70eea99c2778f68cbe62e7e143734aa7f045d159fd80064fc"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/icon.ico",
+      "bytes": 9249,
+      "sha256": "bfef0d838fe9bf6f18003e9ff270d2e32c825f22d1dac42cf9a835ac01dc5570"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/icon.png",
+      "bytes": 6117,
+      "sha256": "d6324580f1bd4ca400063fba8d22fe5c3b489d2d0d18f7d26f65cf7d79789984"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-20x20@1x.png",
+      "bytes": 528,
+      "sha256": "e2f8ea54e4b5af4884724435fd144b953f2e974dc110c7bc1a13977d41c0c175"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-20x20@2x-1.png",
+      "bytes": 811,
+      "sha256": "97335aed78ed11c1db1cebb6daba278dd4ad7a4a7bbcbe285e89c1645ea0a0e3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-20x20@2x.png",
+      "bytes": 811,
+      "sha256": "97335aed78ed11c1db1cebb6daba278dd4ad7a4a7bbcbe285e89c1645ea0a0e3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-20x20@3x.png",
+      "bytes": 1079,
+      "sha256": "2a218e3cfedd90d4ed03c29a91053b4dafc8d8ba436c43599ad38f4cd922defd"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-29x29@1x.png",
+      "bytes": 719,
+      "sha256": "97285664369240712e885d35c988f76db95bdde3f9b452905878aa18a6e90c52"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-29x29@2x-1.png",
+      "bytes": 1016,
+      "sha256": "9847164d35f2e5f9f9f15fe937a0707a747b570a1520d340fa8383a37236b110"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-29x29@2x.png",
+      "bytes": 1016,
+      "sha256": "9847164d35f2e5f9f9f15fe937a0707a747b570a1520d340fa8383a37236b110"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-29x29@3x.png",
+      "bytes": 1389,
+      "sha256": "7cc2cef9ba58fd2ed4c7599996568106575a76bf4bf16df8a8cd600894480bd5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-40x40@1x.png",
+      "bytes": 811,
+      "sha256": "97335aed78ed11c1db1cebb6daba278dd4ad7a4a7bbcbe285e89c1645ea0a0e3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-40x40@2x-1.png",
+      "bytes": 1269,
+      "sha256": "42e2c1ef38cffac371d9197a5a3520f6a47e6ae761e55f04826b63d7229946e8"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-40x40@2x.png",
+      "bytes": 1269,
+      "sha256": "42e2c1ef38cffac371d9197a5a3520f6a47e6ae761e55f04826b63d7229946e8"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-40x40@3x.png",
+      "bytes": 1707,
+      "sha256": "1d03a2ab5a18d663f36f1f349db53fb6a55ad99814ada73dfdc0b0cb0dfdf3d3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-512@2x.png",
+      "bytes": 14553,
+      "sha256": "52c9212b1e2468ee727caddd1a19f3b8ce1093d934207e91ad2e538e94593b20"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-60x60@2x.png",
+      "bytes": 1707,
+      "sha256": "1d03a2ab5a18d663f36f1f349db53fb6a55ad99814ada73dfdc0b0cb0dfdf3d3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-60x60@3x.png",
+      "bytes": 2339,
+      "sha256": "6c4c50cc5cbd504420e6b625ab79dae08f7be799f2cb99407653b9526e131744"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-76x76@1x.png",
+      "bytes": 1261,
+      "sha256": "441a9248a3f085567c101fcf0197392457dbf2e8109e51549552b51fc05421e6"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-76x76@2x.png",
+      "bytes": 2182,
+      "sha256": "49d0e2480d54b2838b70fdc7fd7871c102c7624f1ac86772c9163b28945b9693"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png",
+      "bytes": 2276,
+      "sha256": "ec09850716d8a303f3c02c4a327d465fd4a2d7cc44af702ffb734744186c1f44"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square107x107Logo.png",
+      "bytes": 1653,
+      "sha256": "bd827bcb23f929d306b7299cca4c8acaf4e3ba5d13223f9788d84eda60411c4e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square142x142Logo.png",
+      "bytes": 2101,
+      "sha256": "14d895da0de0d5ef2db8343884a56057eeb5d072679403a50fc1aeba9b1491cd"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square150x150Logo.png",
+      "bytes": 2093,
+      "sha256": "f5919397e528eee349238b8a429f2fe590eb9db966fcea1d34874ce2f34a6b21"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square284x284Logo.png",
+      "bytes": 3496,
+      "sha256": "aa5f84fc164488d8db7257d71b206fccf0ab8d79f2947d169409cee9fbc389f1"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square30x30Logo.png",
+      "bytes": 646,
+      "sha256": "88e94df263c4a7f1ea60d14d64bf5a30565b2188ffce62d1119be357131938e7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square310x310Logo.png",
+      "bytes": 3810,
+      "sha256": "967e8477dce518f5d9008600eff8bd4be4ccf13b4f601d8b7dc366d1b7fe1e5a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square44x44Logo.png",
+      "bytes": 880,
+      "sha256": "7bd0142cd4b8a9dead8cca7d9439c08586c3a63b20ba797b944ce3d7c37aa9b0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square71x71Logo.png",
+      "bytes": 1197,
+      "sha256": "551400c22853d1a5dd7ebc563220c0b32044931efac63fdbf430219972a7a581"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/Square89x89Logo.png",
+      "bytes": 1529,
+      "sha256": "778a47b2d717c3f02f0cf81deceac81a7698d1196b3d301a9f1b1ea17e5204e0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/icons/StoreLogo.png",
+      "bytes": 938,
+      "sha256": "9628e81b813acfad5cc334be9ba0cab3fb3a73ab06cf4559c7ee1e0888da7489"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/main.rs",
+      "bytes": 185,
+      "sha256": "ac50c56629ee4543bbce44b0972754a47092d449b7f1a5c86f3b338d0b37680c"
+    },
+    {
+      "path": "apps/desktop/src-tauri/tauri.conf.json",
+      "bytes": 1515,
+      "sha256": "4f26a79d6abcc4c4decdbfced4583cd64e6e7763ce91f31c2e956519695045a5"
+    },
+    {
+      "path": "apps/desktop/tests/diagnose.mjs",
+      "bytes": 1401,
+      "sha256": "38e657787fb84bd989ddd2957eacfb134b10835af74d61b1f95b076727839e4e"
+    },
+    {
+      "path": "apps/desktop/tests/login_density.spec.ts",
+      "bytes": 2777,
+      "sha256": "c88db4a2f30fd0b7d38b765c5866f217e5e0e94a45eb5301796ef54ed7cc3696"
+    },
+    {
+      "path": "apps/desktop/tests/workflows.spec.ts",
+      "bytes": 7664,
+      "sha256": "60ca7630cd89ca4e363daac78963054963e79ca2e84f7254e4cc90c436c3d99f"
+    },
+    {
+      "path": "apps/desktop/tests/zz_ui_refresh.spec.ts",
+      "bytes": 7570,
+      "sha256": "ac75c833a07f0eab9c8bcb09164a50209594709c56d7bc7b0d17839f6512fe29"
+    },
+    {
+      "path": "apps/desktop/tsconfig.json",
+      "bytes": 290,
+      "sha256": "6e7956ceded8b0dba0c457d2de7e3e150b0138db94da484640b2630d57cf1756"
+    },
+    {
+      "path": "apps/desktop/vite.config.ts",
+      "bytes": 413,
+      "sha256": "4f4e44ec35b6eb8656f6759d5bec98416394c3bf143c2603b0256d573fc893b0"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "bytes": 9156,
+      "sha256": "203a4ea65d7c41a4bc4a7926eb71e1a826f3813695fd0db0a259dcacf5b54162"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 2693,
+      "sha256": "9da6f0252f7a1a1368e92e00e117fd15bf02df1c8295dc45630f4c4da461b4d7"
+    },
+    {
+      "path": "compose.test.yaml",
+      "bytes": 211,
+      "sha256": "cfa437d077ab9c7d57e6b0ddb547ff4fc3475915931f714f228f3c4c6576dbe5"
+    },
+    {
+      "path": "compose.yaml",
+      "bytes": 2446,
+      "sha256": "39ea75ca421a2c59d5902811bf00e49342b02d092f1c8657e1807dd25aed1750"
+    },
+    {
+      "path": "DECISIONS.md",
+      "bytes": 4779,
+      "sha256": "6a6fb2e3842ca6ed671cb5dc69fc123921687c8ca571e506cca02c3747ce3400"
+    },
+    {
+      "path": "docs/architecture/API_CONTRACT.md",
+      "bytes": 4451,
+      "sha256": "6cd829470542f9f4aba5a74dcf86b8aba7262560b02c6b992da2100ab3a02d4f"
+    },
+    {
+      "path": "docs/architecture/openapi.json",
+      "bytes": 144377,
+      "sha256": "2b0d682afb731f370a024339f2615a0034fa35e5ad1d874b8315ade30e9ff7bc"
+    },
+    {
+      "path": "docs/architecture/UI_REFRESH.md",
+      "bytes": 3413,
+      "sha256": "8311ab63b59fc91d88c8fc318c8cff886883851e14a8c27a729b720d3fc98f9d"
+    },
+    {
+      "path": "docs/FINAL_DELIVERY_REPORT.md",
+      "bytes": 12059,
+      "sha256": "06ae2860fc10644e51511f8e6afae39576a27a473249082cd012c2ace1bbd527"
+    },
+    {
+      "path": "docs/SOURCE_REQUIREMENTS.md",
+      "bytes": 58106,
+      "sha256": "7b3eb55c5a9afd31eeb47acf9f97ba8f418f075329578fdc33e13effb8e64ba5"
+    },
+    {
+      "path": "docs/testing/ALGORITHM_PROOF.md",
+      "bytes": 3208,
+      "sha256": "8583abbafaa30198d616b3295074a4733342c6745da6af4f7b5f6df277dfdce8"
+    },
+    {
+      "path": "docs/testing/cases.json",
+      "bytes": 111368,
+      "sha256": "f3978c569e2c8fe88e2b12dea127b0362867d7a9d9dfdac27e336b6b25d13cc6"
+    },
+    {
+      "path": "docs/testing/NATIVE_INSTALL_REPORT.md",
+      "bytes": 4118,
+      "sha256": "e6d5f9e78e3e9348418350759169bd2cc12128672a7a921e709590fb8c89e7e4"
+    },
+    {
+      "path": "docs/testing/SECURITY_REVIEW.md",
+      "bytes": 5737,
+      "sha256": "bfdacc278abb4399ff215d0c779d2431925c4615b5db6b4986dfdbe2892aa4b6"
+    },
+    {
+      "path": "docs/testing/TEST_MATRIX.md",
+      "bytes": 57952,
+      "sha256": "74a7f6bcf41c01682964bd309f4e191f632f4abbd0157810e51a76bd0f2eec4b"
+    },
+    {
+      "path": "docs/testing/TEST_REPORT.md",
+      "bytes": 6605,
+      "sha256": "cb98ed5e680872de5448e98f29b017212e426436eca251d5ba1121c6d61c124a"
+    },
+    {
+      "path": "IMPLEMENTATION_PLAN.md",
+      "bytes": 4000,
+      "sha256": "8eb62fa8316adbfe7c61aee1825c750406516e19239edc096bb0752e7905cbe4"
+    },
+    {
+      "path": "infrastructure/ai/model.json",
+      "bytes": 920,
+      "sha256": "49e67f2e44bae3c4816ae195328573ce12298e9bbb902a50e66097c621527451"
+    },
+    {
+      "path": "infrastructure/postgres/init-runtime.sh",
+      "bytes": 346,
+      "sha256": "51ad79c854f5555c8004b0bad8009d40a2aef8cefd4bfef63bb0032930d92399"
+    },
+    {
+      "path": "infrastructure/scripts/model.ps1",
+      "bytes": 707,
+      "sha256": "696d723b7f26a4b0027d6318a70b5ccb88cd34ec6cf9ff699c5601ca483a3ba7"
+    },
+    {
+      "path": "infrastructure/scripts/openapi.py",
+      "bytes": 10629,
+      "sha256": "c7628d851c4d83f994c113909f335d2203dceb7c22636a8e6da6c47fe7206964"
+    },
+    {
+      "path": "infrastructure/scripts/refresh-demo.ps1",
+      "bytes": 2844,
+      "sha256": "84c747da265a9a56c82ccd2269accd54c0b80c7c45d660665fa6abf797d428d2"
+    },
+    {
+      "path": "infrastructure/scripts/reset-test.ps1",
+      "bytes": 1137,
+      "sha256": "24fd2f668f8eeea527cf8635ec00ff685dbc8a7feb374a67a32fc59375b859bd"
+    },
+    {
+      "path": "infrastructure/scripts/setup.ps1",
+      "bytes": 1443,
+      "sha256": "3250d7a9436b84adb82497105e32a82a65057b2a01cd7b8544a2740918741554"
+    },
+    {
+      "path": "infrastructure/scripts/start.ps1",
+      "bytes": 645,
+      "sha256": "a0e1c9c43253afe198548733f4a231d4940edd8556b7643e3bc48580967d0934"
+    },
+    {
+      "path": "infrastructure/scripts/test.ps1",
+      "bytes": 974,
+      "sha256": "22a48607aec47f67e4c2b6b97478e4d981b59c4fe93cf6e3e6ce8f3ccf04e65d"
+    },
+    {
+      "path": "KNOWN_ISSUES.md",
+      "bytes": 5061,
+      "sha256": "09a7f07426e94ae23a8996bd07c074eb604ad19df0072e543ee57656dbede2fd"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9682,
+      "sha256": "725ac686d470de5ec02b3411059f666e5ed3d11f64ced4ccd37ef3f06d60b0c2"
+    },
+    {
+      "path": "services/backend/Cargo.lock",
+      "bytes": 69724,
+      "sha256": "8b4c82db4fbb2211e02e32fb0913e2e9581947a29cb0a50a45f2626663192ec1"
+    },
+    {
+      "path": "services/backend/Cargo.toml",
+      "bytes": 996,
+      "sha256": "be6acf3464db5f6294587514c3e522a33556d50e8d8f3be7f690ac8e8a3b7799"
+    },
+    {
+      "path": "services/backend/Dockerfile",
+      "bytes": 1031,
+      "sha256": "dbcbcd8fa706157a6db7e35a17bbaac26bb06c3277fd4adb32ec2cf9adc43386"
+    },
+    {
+      "path": "services/backend/migrations/0001_core.sql",
+      "bytes": 10172,
+      "sha256": "91fad821c8bb1e77e1b8c99bab7b392c9f75a27d9c02ffc542f9578095cfaea8"
+    },
+    {
+      "path": "services/backend/src/ai.rs",
+      "bytes": 15262,
+      "sha256": "ff4c92037a4fecb3575610190d126096f4a776262e9c2843e0a1d8cde2cca972"
+    },
+    {
+      "path": "services/backend/src/analytics.rs",
+      "bytes": 4222,
+      "sha256": "8e367e313fd4d2506dd60e521506370886646feb9f3430e7b0cd64aff6c01fec"
+    },
+    {
+      "path": "services/backend/src/analytics.sql",
+      "bytes": 6863,
+      "sha256": "ea1bbbfd06cd524ec7d17156fd8791c0b48dbe41136b46d10b14a043fa28006b"
+    },
+    {
+      "path": "services/backend/src/auth.rs",
+      "bytes": 6348,
+      "sha256": "0617c194d7175d9a44124f2c904996b14eb7a19e5e70d075bd22b31ee5357585"
+    },
+    {
+      "path": "services/backend/src/error.rs",
+      "bytes": 2845,
+      "sha256": "c9d4edfb67a9cd401052ba68f7d547f72c2ca12f06e86456817a0d2a7caf554b"
+    },
+    {
+      "path": "services/backend/src/lib.rs",
+      "bytes": 5290,
+      "sha256": "9b0f60bd4d1f0d07887b3dfab1dc72c121e2ba25ac7b882ecfa1321255171db1"
+    },
+    {
+      "path": "services/backend/src/main.rs",
+      "bytes": 2229,
+      "sha256": "700edd427a846ba5703365bc9a76b95258d763d6f44ffb13a2519e40fd686feb"
+    },
+    {
+      "path": "services/backend/src/master.rs",
+      "bytes": 11791,
+      "sha256": "1da8b86a68a35a2a76b979f7b65f664b9b45b468c765daaec88ec184c4831344"
+    },
+    {
+      "path": "services/backend/src/seed.rs",
+      "bytes": 16586,
+      "sha256": "aa76d1161137741d3baaeaf2e650fd9e60cbca66d539dfdd2c0b40c43d39be8f"
+    },
+    {
+      "path": "services/backend/src/transactions.rs",
+      "bytes": 11701,
+      "sha256": "85263cdb67bb84cdbc7e0009a0c084f822aaddaf070468d3ef8ab2d5691f99d5"
+    },
+    {
+      "path": "services/backend/src/users.rs",
+      "bytes": 4993,
+      "sha256": "f01e812e7f1f1731bc9bb73a74454f80dd57d3ac9076efaf7b7e63465f7f2f28"
+    },
+    {
+      "path": "services/backend/tests/postgres.rs",
+      "bytes": 33845,
+      "sha256": "07a23a33163aee9f5baaae86cec1c1da0000d445524c5295a1e58335b2334f77"
+    },
+    {
+      "path": "tests/algorithm_proof.py",
+      "bytes": 11592,
+      "sha256": "3a8b5de1ac2868272ba7b592a855e879465f41d9819f10e36a014d0f1b359067"
+    },
+    {
+      "path": "tests/delivery_check.py",
+      "bytes": 4289,
+      "sha256": "c7573fa48f87d0edaac108c51b39f22643598229acef5f0b56f2f77c94abdc08"
+    },
+    {
+      "path": "tests/finalize_native.py",
+      "bytes": 8652,
+      "sha256": "f5aa5e8d714963ddf28534a8ae7161798ebcbfa26dae29c51bc8b5e1766bc94f"
+    },
+    {
+      "path": "tests/inference_overlap.py",
+      "bytes": 2996,
+      "sha256": "30a872b7faad201ce998407fe310aa04fa9ad8dddd8d242993e9774047a0e1b9"
+    },
+    {
+      "path": "tests/native_verify.py",
+      "bytes": 3137,
+      "sha256": "df1e82adf0d69421c5479d0292a9acec9c705f7a4ff7838d0cc82176f16ef385"
+    },
+    {
+      "path": "tests/report_benchmark.py",
+      "bytes": 3048,
+      "sha256": "6fd1d676fbd715df5d8b29b8090fb98cd5b8c6e31b1b8072daa184747eb85cc6"
+    },
+    {
+      "path": "tests/verify.py",
+      "bytes": 20505,
+      "sha256": "f2ed7f2a84c368e1b8d9741dc7b6baab218557d17c0b5230face8c5c5c9e5407"
+    },
+    {
+      "path": "tests/write_report.py",
+      "bytes": 20143,
+      "sha256": "ed17f2fb6e6016c01222418bebeb6318347838d0a79f04cc8eac320b20b930c3"
+    }
+  ]
+}

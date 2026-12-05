@@ -1,0 +1,17 @@
+# Dashboard and reporting correction — 2026-12-04
+
+Scope authorized by owner screenshots and follow-ups: chart legend overlap; day/month/year grouping and custom ranges; transaction business date/time; improved pie charts and pagination; distinct reporting screen; realistic synthetic demo; remove top synthetic-data badge and two specified login lines; enlarge the native titlebar slightly. Existing architecture, stack, role/scope, exact money and posting invariants are retained. No dependency added.
+
+VERIFIED: current legend overlaps the x-axis; reports renders the same component as dashboard; list endpoints omit totals except inventory; transaction occurred_at exists but is not accepted in the DTO/form; seed cycles through product blocks with identical quantities; native titlebar is OS-decorated.
+
+Direction (polish mode, existing brand retained): inventory operations for warehouse staff; precise, calm, practical; warehouse documents and movement ledgers; a readable movement chart and restrained circular share charts; consistent SKU + warehouse references. Unslop guidance by Damir Sokolovsky, https://heydamir.design/unslop (CC BY 4.0). No decorative imagery or animation added.
+
+Decisions: grouping is a validated day/month/year parameter with zero-filled period buckets, preserving the existing daily array. Reports use period totals, timeline and product/warehouse opening/in/out/closing rows; dashboard retains current valuation, alerts and overview charts. Paged APIs add total with the same SQL filters and scope; UI supports numbered pages, first/last, page size and direct jump. Business occurred_at is optional for backward compatibility, defaults now; draft dates may be edited, posted dates remain immutable. Explicit dates must be from 2000 through current time (5-minute clock skew tolerated); UI uses Vietnam time and serializes an explicit UTC offset. Posting-time weighted average policy is unchanged; backdating does not recompute old money.
+
+Native titlebar: 32px high, 14px title and 20px existing icon, using installed Tauri APIs/capabilities only; retain native drag/minimize/maximize/close. Browser mode has no desktop window controls.
+
+Owner approved a new demo, and subsequently allowed changing current synthetic data. Generate reproducible, uneven product/day/category demand with fixed seed, preserving 500 products/5,000 documents/25,000 items and ledger consistency. Use a fresh demo database and switch the existing stack to it, retaining the original database for rollback. Never distort chart values to simulate variation. Golden fixture remains unchanged.
+
+Verification: backend test totals/scoping/out-of-range pages, daily/monthly/yearly sums/timezone boundaries, invalid range/group/date, document date persistence/editing/posted guard; unit tests for pagination/date/chart options; browser actual workflows/visuals at desktop sizes, different report layout and removed copy; native build and titlebar controls; migration/build/typecheck/clippy and targeted regression. Keep actual evidence and failures; no Git history actions.
+
+Owner density correction (2026-12-05): reduced titlebar from 44 to 32 CSS pixels; reduced login headline from 52 to 40, form heading from 27 to 22, form width 360 to 320 and controls 45/44 to 38 pixels. This targets the supplied login screenshot at Windows 150% scaling; application-wide font size is unchanged.
