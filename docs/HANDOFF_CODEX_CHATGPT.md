@@ -2,7 +2,7 @@
 
 Entries are append-only; a new entry supersedes conclusions explicitly rather than erasing earlier observations. No password/token/database dump/raw sensitive trace belongs in this file. Local working changes are not automatically available on GitHub. Owner must transfer a sanitized snapshot or separately authorize publication. Reviewer must read the source revision actually accessible and distinguish VERIFIED_BY_YOU from REPORTED_PREVIOUSLY, INFERRED, ASSUMED and NOT_VERIFIED.
 
-Current entry: **HO-20261205-010**, at the end of this file. Owner authorized completion-time commit/push; earlier Git NONE/pending observations retain their historical meaning. Review the `codex/techsupply-v020-historical-agent` branch and its own commit, not the older local baseline or a presumed updated `main`.
+Current entry: **HO-20261205-011**, at the end of this file. Owner authorized completion-time commit/push; earlier Git NONE/pending observations retain their historical meaning. Review the `codex/techsupply-v020-historical-agent` branch and its own commit, not the older local baseline or a presumed updated `main`.
 
 ## HO-20261205-001 — baseline and ACTIVE HANDOFF integration
 
@@ -143,3 +143,8 @@ Current entry: **HO-20261205-010**, at the end of this file. Owner authorized co
 - All role/warehouse memberships and inspector attributes unchanged. Historical business counts/full-row hash unchanged (500products/20287docs/101435movements/123813units; c1a5d4b89572e654656ce06471bb200e). Thirteen technical/environment files unchanged; other retained demo/test/performance environments untouched. Private backup is retained, rollback not exercised.
 - configure-inspection.py now accepts a bounded SQL-literal-safe alphanumeric password format and reads an ignored current-login override when regenerating the private README; initial strong random generation/API password validation remain unchanged. Syntax/format/invalid SQL-literal/wrong database/project checks PASS. Original SEED_PASSWORD remains a bootstrap credential, not the post-rotation current account password. Details docs/testing/LOCAL_CREDENTIAL_ROTATION_2026-12-05.md. No full app build/regression rerun for this local operation.
 - Owner additionally asked about low stock and hot-item replenishment and explicitly requested no premature implementation. Source inspection confirms threshold alerts, target-minus-current restock suggestions and separate top-outbound ranking; no demand/lead-time/heat forecast drives restock. No algorithm change authorized or made. Publication of tooling/docs excludes all credentials, private helpers and evidence.
+
+## HO-20261205-011 — assistant reply presentation cleanup
+
+- Owner asked to remove the technical reply labels in the screenshot and explicitly limited testing to1–2cases. AgentAnswer.tsx removes the two labels and moves runtime status into the existing collapsed trace. Both model and backend reply text, failure notice, source details and backend permissions remain intact.
+- Exactly2browser cases PASS against real historical API: STAFF SKU explanation SUPPORTED with actual Qwen model_status=used; approval request FORBIDDEN_ACTION with no inference. Labels absent/status collapsed/content visible, no mocked routes; screenshot inspected. No full regression rerun or new product dependency. Report docs/testing/AGENT_UI_LABELS_2026-12-05.md; native build/install outcome is recorded there only after execution. Private evidence/payload backups and credentials stay local.

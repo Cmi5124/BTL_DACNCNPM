@@ -20,16 +20,16 @@ export default function AgentAnswer({ question, result }: { question: string; re
   const executed = Array.isArray(result.trace.executed_tools) ? result.trace.executed_tools.filter((name): name is string => typeof name === 'string') : [];
   return <article className="message">
     <b>{question}</b>
-    {result.model_answer && <div className="agent-model"><small>AI local giải thích</small><p>{result.model_answer}</p></div>}
+    {result.model_answer && <div className="agent-model"><p>{result.model_answer}</p></div>}
     {result.model_status === 'degraded' && <p className="muted small">AI chưa tạo được phần giải thích cho lượt này. Số liệu đã xác thực vẫn hiển thị bên dưới.</p>}
-    <small>Số liệu / nội dung đối chiếu từ hệ thống</small><p className="agent-answer">{result.answer}</p>
-    <small className="muted">{outcomes[result.status] || result.status} · {result.model_status === 'used' ? 'Đã gọi Qwen local' : result.model_status === 'degraded' ? `AI fallback: ${result.fallback_reason || 'không khả dụng'}` : 'Chưa gọi mô hình cho yêu cầu này'}</small>
+    <p className="agent-answer">{result.answer}</p>
     {result.data.map((source, index) => <details className="agent-source" key={`${source.tool}-${index}`}>
       <summary>{tools[source.tool] || source.tool} · {source.authority === 'LIVE_DATABASE' ? 'Dữ liệu từ PostgreSQL' : 'Nguồn đã duyệt'}{source.partial ? ' · Danh sách có giới hạn' : ''}</summary>
       <p className="muted small">{source.source}{source.as_of ? ` · ${new Date(source.as_of).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}` : ''}</p>
       <div className="agent-source-data"><p>Phạm vi đã xác thực</p><pre>{JSON.stringify(source.scope, null, 2)}</pre><p>Kết quả nguồn</p><pre>{JSON.stringify(source.data, null, 2)}</pre></div>
     </details>)}
     <details className="agent-source"><summary>Xem quá trình tra cứu</summary>
+      <p className="muted small">{outcomes[result.status] || result.status} · {result.model_status === 'used' ? 'Đã gọi Qwen local' : result.model_status === 'degraded' ? `AI fallback: ${result.fallback_reason || 'không khả dụng'}` : 'Chưa gọi mô hình cho yêu cầu này'}</p>
       <p>{executed.length ? `Đã tra cứu: ${executed.map(name => tools[name] || name).join(', ')}.` : 'Không chạy công cụ tra cứu cho yêu cầu này.'}</p>
       <p>Kết quả: {outcomes[result.status] || result.status}. Yêu cầu AI: {Number(result.trace.llm_attempts) || 0}; phản hồi mô hình đã nhận: {Number(result.trace.llm_calls) || 0}.</p>
       <details><summary>Chi tiết kỹ thuật (JSON)</summary><pre>{JSON.stringify(result.trace, null, 2)}</pre></details>
