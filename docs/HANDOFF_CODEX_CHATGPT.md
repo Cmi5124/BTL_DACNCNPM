@@ -2,7 +2,7 @@
 
 Entries are append-only; a new entry supersedes conclusions explicitly rather than erasing earlier observations. No password/token/database dump/raw sensitive trace belongs in this file. Local working changes are not automatically available on GitHub. Owner must transfer a sanitized snapshot or separately authorize publication. Reviewer must read the source revision actually accessible and distinguish VERIFIED_BY_YOU from REPORTED_PREVIOUSLY, INFERRED, ASSUMED and NOT_VERIFIED.
 
-Current entry: **HO-20261205-011**, at the end of this file. Owner authorized completion-time commit/push; earlier Git NONE/pending observations retain their historical meaning. Review the `codex/techsupply-v020-historical-agent` branch and its own commit, not the older local baseline or a presumed updated `main`.
+Current entry: **HO-20261205-012**, at the end of this file. Owner authorized completion-time commit/push; earlier Git NONE/pending observations retain their historical meaning. Review the `codex/techsupply-v020-historical-agent` branch and its own commit, not the older local baseline or a presumed updated `main`.
 
 ## HO-20261205-001 — baseline and ACTIVE HANDOFF integration
 
@@ -148,3 +148,9 @@ Current entry: **HO-20261205-011**, at the end of this file. Owner authorized co
 
 - Owner asked to remove the technical reply labels in the screenshot and explicitly limited testing to1–2cases. AgentAnswer.tsx removes the two labels and moves runtime status into the existing collapsed trace. Both model and backend reply text, failure notice, source details and backend permissions remain intact.
 - Exactly2browser cases PASS against real historical API: STAFF SKU explanation SUPPORTED with actual Qwen model_status=used; approval request FORBIDDEN_ACTION with no inference. Labels absent/status collapsed/content visible, no mocked routes; screenshot inspected. No full regression rerun or new product dependency. Report docs/testing/AGENT_UI_LABELS_2026-12-05.md; native build/install outcome is recorded there only after execution. Private evidence/payload backups and credentials stay local.
+
+## HO-20261205-012 — approval/rejection UI terminology and verification
+
+- Owner reported no apparent stock change and requested Ghi so→Duyet and Huy→Tu choi. App.tsx now uses the requested actions plus readable pending/approved/rejected badges, explicit successful inventory-update feedback and approval-date labels. Existing workflow selectors updated; API post/cancel, persisted POSTED/CANCELLED and business rights unchanged.
+- Owner receipt was PENDING/no movements at read. Runtime-role post_stock probe returned POSTED/two movements inside an entirely rolled-back transaction, then confirmed the real receipt remained pending; no approval was performed on Owner's document. Original UI-click cause NOT_VERIFIED; no proven backend defect or fix is claimed. Clarification of the prior visible notification was requested.
+- Exactly2real browser scenarios PASS on verified ai-ims-agent-test/ai_ims_test, no reset/mock: receipt approval +7 units (40→47) confirmed SQL and rendered inventory; insufficient issue409 stays pending, then rejection CANCELLED/zero movements retains47. Scope/report docs/testing/APPROVAL_UI_2026-12-05.md. Private raw evidence/screenshots and payload backups remain local. No full regression or native authenticated case inferred.
