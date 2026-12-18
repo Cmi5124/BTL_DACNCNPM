@@ -11,6 +11,8 @@ mod agent_tests;
 mod llm_tests;
 #[path = "support/internal_ai.rs"]
 mod internal_ai_tests;
+#[path = "support/locations.rs"]
+mod location_tests;
 
 fn id(key: &str) -> Uuid {
     Uuid::new_v5(&Uuid::NAMESPACE_OID, key.as_bytes())

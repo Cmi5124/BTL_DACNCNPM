@@ -1,0 +1,21 @@
+{
+  "version": "locations-1.0.0",
+  "synthetic": true,
+  "warehouses": ["WH001", "WH002"],
+  "aisles_per_zone": 4,
+  "racks_per_aisle": 5,
+  "tiers_per_rack": 4,
+  "bins_per_tier": 4,
+  "near_full_percent": 80,
+  "opening_fill_percent": [35, 54],
+  "zones": [
+    {"code": "A", "category": "Linh kiện", "storage_class": "MEDIUM", "units": 2, "bin_capacity": 360, "fragile": true},
+    {"code": "B", "category": "Phụ kiện", "storage_class": "SMALL", "units": 1, "bin_capacity": 240, "fragile": false},
+    {"code": "C", "category": "Lưu trữ", "storage_class": "SMALL", "units": 2, "bin_capacity": 360, "fragile": true},
+    {"code": "D", "category": "Màn hình", "storage_class": "LARGE", "units": 8, "bin_capacity": 1280, "fragile": true},
+    {"code": "E", "category": "Mạng", "storage_class": "MEDIUM", "units": 3, "bin_capacity": 520, "fragile": false},
+    {"code": "F", "category": "Âm thanh", "storage_class": "MEDIUM", "units": 3, "bin_capacity": 520, "fragile": true},
+    {"code": "G", "category": "Thiết bị văn phòng", "storage_class": "MEDIUM", "units": 4, "bin_capacity": 720, "fragile": true},
+    {"code": "H", "category": "Nguồn điện", "storage_class": "LARGE", "units": 5, "bin_capacity": 880, "fragile": false}
+  ]
+}

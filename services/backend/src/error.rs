@@ -62,7 +62,39 @@ impl From<sqlx::Error> for ApiError {
                     return Self::bad("Dữ liệu hoặc liên kết không hợp lệ");
                 }
                 "P0001" => {
+                    if db.message() == "LOCATION_FORBIDDEN" {
+                        return Self::forbidden();
+                    }
                     return Self::conflict(match db.message() {
+                        "ALLOCATION_SUM_MISMATCH" => {
+                            "Tổng phân bổ vị trí phải bằng số lượng từng dòng hàng"
+                        }
+                        "INSUFFICIENT_LOCATION_STOCK" => {
+                            "Ô nguồn không đủ tồn; hãy kiểm tra lại phân bổ"
+                        }
+                        "LOCATION_CAPACITY_EXCEEDED" | "OCCUPIED_LOCATION_OR_CAPACITY" => {
+                            "Sức chứa không đủ hoặc ô đang có hàng; dữ liệu chưa được thay đổi"
+                        }
+                        "OCCUPIED_LAYOUT_PARENT" => {
+                            "Khu, dãy hoặc kệ còn hàng; không thể ngừng hoạt động"
+                        }
+                        "OCCUPIED_STORAGE_PROFILE" => {
+                            "Không đổi đơn vị sức chứa hoặc điều kiện lưu trữ khi mã hàng còn tồn"
+                        }
+                        "STALE_STOCKTAKE" => {
+                            "Tồn ở ô đã thay đổi từ lúc tạo kiểm kê; cần lập snapshot mới"
+                        }
+                        "STOCKTAKE_COUNT_REQUIRED" => "Cần ghi đủ số thực đếm trước khi gửi phê duyệt kiểm kê",
+                        "IMMUTABLE_STOCKTAKE_SNAPSHOT" => "Snapshot kiểm kê được giữ nguyên từ lúc bắt đầu",
+                        "IMMUTABLE_LOCATION_IDENTITY" | "IMMUTABLE_LAYOUT_IDENTITY" => "Mã định danh kho/vị trí được giữ nguyên khi đã có sơ đồ; có thể sửa tên hiển thị",
+                        "INACTIVE_LOCATION" | "INACTIVE_LAYOUT_PARENT" => {
+                            "Ô hoặc cấp chứa cha đã ngừng hoạt động"
+                        }
+                        "STORAGE_CONSTRAINT" => "Mã hàng không phù hợp điều kiện lưu trữ của ô",
+                        "LOCATION_SETUP_REQUIRED" => "Kho chưa hoàn tất thiết lập vị trí",
+                        "WAREHOUSE_LOCATION_RECONCILIATION" | "PHYSICAL_LEDGER_RECONCILIATION" => {
+                            "Đối soát vị trí chưa khớp; toàn bộ thao tác đã được rollback"
+                        }
                         "INSUFFICIENT_STOCK" => "Không đủ tồn kho",
                         "INACTIVE_PRODUCT" => "Sản phẩm ngừng hoạt động",
                         "INACTIVE_WAREHOUSE" => "Kho ngừng hoạt động",

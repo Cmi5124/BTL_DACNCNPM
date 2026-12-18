@@ -1,0 +1,27 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { api, type Row } from './api';
+import { Button } from './components/ui/button';
+import { display } from './lib/utils';
+
+type Preview = (title: string, description: string, task: () => Promise<unknown>) => void;
+export function LayoutEditor({ warehouse, level, parent, close, preview }: { warehouse: string; level: string; parent: { zone_id?: string; aisle_id?: string; rack_id?: string }; close: () => void; preview: Preview }) {
+  const kind = level === 'ZONE' ? 'zone' : level === 'AISLE' ? 'aisle' : level === 'RACK' ? 'rack' : 'bin';
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const f = new FormData(event.currentTarget); const body: Row = { kind, warehouse_id: warehouse };
+    if (kind === 'zone') { body.code = String(f.get('code')); body.name = String(f.get('name')); }
+    if (kind === 'aisle') { body.zone_id = parent.zone_id; body.number = Number(f.get('number')); }
+    if (kind === 'rack') { body.aisle_id = parent.aisle_id; body.number = Number(f.get('number')); }
+    if (kind === 'bin') { body.rack_id = parent.rack_id; body.tier = Number(f.get('tier')); body.bin = Number(f.get('bin')); body.maximum_capacity = Number(f.get('capacity')); }
+    preview('Xác nhận thêm cấu trúc kho', 'Thêm vào đúng cấp đang xem. Backend tạo mã vị trí từ hierarchy; không đổi tồn hoặc gán lại lịch sử.', () => api('/storage/layout', 'POST', body).then(value => { close(); return value; }));
+  }
+  return <div className="modal-backdrop"><section className="dialog" role="dialog" aria-modal="true" aria-label="Thêm cấu trúc kho"><h2>Thêm {({ zone: 'khu', aisle: 'dãy', rack: 'kệ', bin: 'ô chứa' })[kind]}</h2><form className="edit-form" onSubmit={submit}>{kind === 'zone' ? <><label>Mã khu<select name="code">{'ABCDEFGH'.split('').map(c => <option key={c}>{c}</option>)}</select></label><label>Tên khu<input name="name" maxLength={160} required /></label></> : kind === 'bin' ? <><label>Tầng<input type="number" name="tier" min={1} max={99} required /></label><label>Số ô<input type="number" name="bin" min={1} max={99} required /></label><label>Sức chứa mô phỏng<input type="number" name="capacity" min={0} max="1000000000000" required step={1} /></label></> : <label>Số thứ tự<input type="number" name="number" min={1} max={99} required /></label>}<Button>Xem trước thay đổi</Button><Button type="button" variant="ghost" onClick={close}>Đóng thêm cấu trúc</Button></form></section></div>;
+}
+export function ProfileEditor({ products, preview }: { products: Row[]; preview: Preview }) {
+  const [product, setProduct] = useState(String(products[0]?.id || '')), [profile, setProfile] = useState<Row | null>(null), [notice, setNotice] = useState(''), [loading, setLoading] = useState(false);
+  useEffect(() => { if (!product) return; let active = true; const controller = new AbortController(); setLoading(true); setProfile(null); setNotice(''); api<Row>(`/storage/profiles/${product}`, 'GET', undefined, controller.signal).then(p => { if (active) setProfile(p); }).catch(e => { if (active) setNotice(`Chưa đọc được hồ sơ: ${e.message}. Có thể điền hồ sơ mới nếu mã hàng chưa được thiết lập.`); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; controller.abort(); }; }, [product]);
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const f = new FormData(event.currentTarget); const body = { preferred_zone: String(f.get('zone')), storage_class: String(f.get('class')), capacity_units_per_item: Number(f.get('units')), fragile: f.get('fragile') === 'true', demand_group: String(f.get('demand')) };
+    preview('Xác nhận hồ sơ lưu trữ', `${products.find(p => p.id === product)?.sku} · Hồ sơ dùng chung ở các kho. Không đổi units/class/fragile khi đang có hàng.`, () => api(`/storage/profiles/${product}`, 'PUT', body));
+  }
+  return <section className="panel"><h2>Hồ sơ lưu trữ sản phẩm</h2><p className="muted small">Chỉ ADMIN thay đổi hồ sơ dùng chung. Đơn vị sức chứa là mô phỏng, không phải kích thước vật lý được chứng nhận.</p><label>Mã hàng cần thiết lập<select aria-label="Mã hàng cần thiết lập" value={product} onChange={e => setProduct(e.target.value)}>{products.map(p => <option key={String(p.id)} value={String(p.id)}>{display(p.sku)} · {display(p.name)}</option>)}</select></label>{notice && <p role="status" className="muted small">{notice}</p>}{!loading && product && <form key={`${product}-${String(profile?.updated_at || 'new')}`} className="edit-form" onSubmit={submit}><label>Khu ưu tiên<select name="zone" defaultValue={String(profile?.preferred_zone || 'A')}>{'ABCDEFGH'.split('').map(c => <option key={c}>{c}</option>)}</select></label><label>Nhóm lưu trữ<select name="class" defaultValue={String(profile?.storage_class || 'SMALL')}>{[['SMALL', 'Nhỏ'], ['MEDIUM', 'Vừa'], ['LARGE', 'Lớn']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>Units mỗi sản phẩm<input type="number" name="units" min={1} max={1000000} step={1} required defaultValue={String(profile?.capacity_units_per_item || 1)} /></label><label>Dễ vỡ<select name="fragile" defaultValue={String(profile?.fragile ?? false)}><option value="false">Không</option><option value="true">Có</option></select></label><label>Nhóm nhu cầu<select name="demand" defaultValue={String(profile?.demand_group || 'C')}>{['A', 'B', 'C'].map(c => <option key={c}>{c}</option>)}</select></label><Button>Xem trước hồ sơ</Button></form>}</section>;
+}

@@ -79,6 +79,7 @@ async fn agent_real_fifteen_tools_scope_and_live_facts(pool: PgPool) {
         let args = match name {
             "get_knowledge" => json!({"keyword":"SKU"}),
             "get_supported_capabilities" => json!({}),
+            "get_storage" => json!({"warehouse_id":id("WH001"),"operation":"layout"}),
             "compare_periods" => {
                 json!({"current":common,"previous":{"warehouse_id":id("WH001"),"start":"2026-10-01","end":"2026-10-31","sku":"SP001"}})
             }
@@ -109,7 +110,7 @@ async fn agent_real_fifteen_tools_scope_and_live_facts(pool: PgPool) {
         }
         performed.push(result.tool);
     }
-    assert_eq!(performed.len(), 15);
+    assert_eq!(performed.len(), 16);
     assert_eq!(business_hash(&pool).await, before);
     let current = tools::execute(&state, &admin, &ToolCall::GetInventorySummary(scope(None)))
         .await

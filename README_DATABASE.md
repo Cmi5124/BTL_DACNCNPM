@@ -1,3 +1,36 @@
+# Database TechSupply 0.3 candidate
+
+Database chạy trong PostgreSQL/Docker, không phải file `.db` nằm trong repo. Candidate: `ai_ims_location_v030_ui_20261205` trên `ai-ims-test-postgres-1`, cổng loopback15432; API18086. SQLTools → **TechSupply 0.3 candidate (read only)** → Connect rồi nhập mật khẩu từ `.secrets/README_DATABASE.md`. Kết nối historical cũ ở15435 vẫn vào `ai_ims_demo_v3` schema0001, nên không thấy bảng vị trí. Không dùng runtime/migrator làm user SQLTools.
+
+Candidate hiện có31 bảng,1 view, gồm18 bảng baseline và13 bảng vị trí với105 cột/196 ràng buộc được lấy từ catalog thật. [Từ điển mới](docs/dev/LOCATION_DATABASE_DICTIONARY.md) và [hướng dẫn đầy đủ](docs/dev/WAREHOUSE_LOCATIONS.md) giải thích hierarchy, code, capacity, transaction, transfer, stocktake và migration. Eleven [SQL mẫu](docs/dev/location-readonly.sql) đã chạy thành công bằng inspector mới.
+
+```mermaid
+erDiagram
+  warehouses ||--o{ warehouse_zones : contains
+  warehouse_zones ||--o{ warehouse_aisles : contains
+  warehouse_aisles ||--o{ warehouse_racks : contains
+  warehouse_racks ||--o{ warehouse_locations : contains
+  products ||--o| product_storage_profiles : defines
+  warehouse_locations ||--o{ inventory_locations : holds
+  products ||--o{ inventory_locations : located
+  stock_transaction_items ||--o{ transaction_item_allocations : plans
+  warehouse_locations ||--o{ transaction_item_allocations : receives_or_issues
+  location_transfers ||--|{ location_transfer_items : contains
+  location_transfer_items ||--o{ location_movements : paired_events
+  location_stocktakes ||--o{ location_stocktake_items : snapshot_and_counts
+```
+
+Used capacity = SUM(quantity × capacity_units_per_item), NUMERIC; remaining = maximum - used. Không vượt cap, không âm, không dùng bin cap0. SUM vị trí phải bằng inventory theo warehouse/SKU khi commit. Duyệt nhập/xuất cập nhật cả hai tầng tồn/WAC/ledger/audit atomically. Transfer trong cùng kho chỉ có ledger vật lý, không làm tăng nhập-xuất hoặc đổi giá vốn. Kiểm kê chốt snapshot trước khi nhập số đếm; review không điều chỉnh tồn.
+
+Migrations0002–0007 additive,0001 giữ nguyên checksum. Cutover opening chỉ phân bổ tồn hiện có, không bịa ô cho lịch sử cũ. Migration0007 sửa deadlock giữa FK đọc và posting bằng NO KEY UPDATE cho bin có identity bất biến. Operational chưa được migrate; nguồn đã phát sinh thêm giao dịch sau backup, vì vậy phải backup/clone mới trước cutover thật. [Bằng chứng dữ liệu/restore](docs/testing/LOCATION_DATA_QUALITY_REPORT.md).
+
+Inspector mới SELECT đúng23 bảng nghiệp vụ + view capacity, không có users/sessions/audit, quyền ghi, tạo temp table hoặc EXECUTE posting.10 probes SCRAM/privileges đạt,11 SELECT mẫu đạt. Không thay inspector historical hoặc grants mặc định trên bảng tương lai. SQLTools settings chỉ có host/DB/user, hỏi password và timeout30s; kết nối GUI mới chưa được xác minh. Thiết lập bằng `python infrastructure/scripts/configure-location-inspection.py`, chỉ cho namespace UI clone đã xác minh; secrets vẫn local-only/ignored/ACL.
+
+Kiểm dữ liệu bằng `python tests/location_schema.py` và `python tests/location_validation.py`; test ứng dụng qua `python tests/run_location_checks.py test`. Restore chỉ vào tên clone mới chưa tồn tại, không drop/restore đè. Backup private đã kiểm hash và restore; không có destructive down-migration. Dừng candidate là quay lại0.2.5 còn nguyên, không phải downgrade một database đã có giao dịch mới.
+
+<details>
+<summary>Schema và SQLTools historical0.2.5 - thông tin baseline giữ riêng</summary>
+
 # TechSupply — database và SQLTools
 
 VERIFIED 2026-12-05: PostgreSQL 18.6, schema từ `services/backend/migrations/0001_core.sql`. Historical dataset có database/volume riêng; không thay thế hoặc xóa golden/demo cũ. Đây là tài liệu công khai đã bỏ secrets.
@@ -136,3 +169,5 @@ Rollback: giữ `.env` cũ, containers/volumes ai-ims/test/perf và database ai_
 | Knowledge báo source stale sau clone Windows | Pack 1.0.1 canonical hóa source UTF8/LF; migration SQL và shell có `.gitattributes` để giữ LF |
 | Windows PowerShell 5 chặn script / thiếu API .NET | Các script setup hiện được chạy trong PowerShell 7; không thay execution policy toàn máy |
 | Reporting query chậm trên 101k ledger | Xem benchmark và JIT per-connection; không sửa số liệu frontend hoặc thay ngưỡng kiểm thử |
+
+</details>

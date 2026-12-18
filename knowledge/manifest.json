@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
+  "version": "1.2.1",
   "source_hash_canonicalization": "UTF8_LF",
   "reviewed_on": "2026-12-05",
   "sources": [
@@ -24,7 +24,7 @@
     {
       "id": "authorization",
       "path": "services/backend/src/auth.rs",
-      "sha256": "0617c194d7175d9a44124f2c904996b14eb7a19e5e70d075bd22b31ee5357585",
+      "sha256": "715475b7a45d9654ce4de969e255524f351fd159f4507a1562909d1d64303c64",
       "authority": "SYSTEM"
     },
     {
@@ -38,6 +38,12 @@
       "path": "datasets/historical-v3.json",
       "sha256": "989747c6c530646b163b6108d5741602e228e867d8c26a7f00dddd8af7e19184",
       "authority": "SYNTHETIC"
+    },
+    {
+      "id": "owner-locations",
+      "path": "docs/requirements/MASTER_V030.md",
+      "sha256": "c36ce1603d6445195b5db685e618e65957ba38a8dc86f7e7b5ae36e1dd281690",
+      "authority": "APPROVED_RULE"
     }
   ],
   "entries": [
@@ -440,15 +446,15 @@
     },
     {
       "knowledge_id": "K2-UNSUPPORTED",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "title": "Chức năng chưa có",
       "category": "K2",
-      "content": "Kiểm kê/điều chỉnh, chuyển kho, Excel export, workflow backup/restore, sales accounting, forecasting engine và định giá tồn lịch sử chưa được triển khai trong P0. Không tạo menu hoặc kết quả giả cho chúng.",
+      "content": "Điều chỉnh tài chính sau kiểm kê, chuyển hàng giữa hai kho, Excel export, workflow backup/restore trên giao diện, sales accounting, forecasting engine và định giá tồn lịch sử chưa được triển khai. Di chuyển vị trí trong cùng kho và ghi nhận kiểm kê là module riêng khi đã thiết lập vị trí.",
       "aliases": [
         "chưa triển khai",
         "unsupported functionality"
       ],
-      "source": "approved-master",
+      "source": "owner-locations",
       "authority": "APPROVED_RULE",
       "verification_status": "VERIFIED_RULE",
       "effective_from": "2026-12-05",
@@ -1143,6 +1149,728 @@
         "agent_policy"
       ],
       "claim_key": "K2-STAFF"
+    },
+    {
+      "knowledge_id": "K2-LOC-WAREHOUSE",
+      "version": "1.2.0",
+      "title": "Kho vật lý",
+      "category": "K2",
+      "content": "Warehouse là kho đã được cấp quyền. Tồn theo ô là lớp con bên dưới inventory của kho; tổng lượng theo SKU ở các ô phải bằng tổng lượng SKU trong kho.",
+      "aliases": [
+        "kho vật lý",
+        "Kho vật lý",
+        "warehouse"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-ALLOCATION"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-WAREHOUSE"
+    },
+    {
+      "knowledge_id": "K2-LOC-ZONE",
+      "version": "1.2.0",
+      "title": "Khu lưu trữ",
+      "category": "K2",
+      "content": "Zone là khu trong một kho, có mã A đến H và nhóm sản phẩm ưu tiên. Nhóm ưu tiên là quy tắc mềm; điều kiện class, fragile và sức chứa mới là ràng buộc cứng.",
+      "aliases": [
+        "zone khu lưu trữ",
+        "Khu lưu trữ",
+        "zone"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-PROFILE"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-ZONE"
+    },
+    {
+      "knowledge_id": "K2-LOC-AISLE",
+      "version": "1.2.0",
+      "title": "Dãy hàng",
+      "category": "K2",
+      "content": "Aisle là dãy thuộc một khu. Số dãy được chuẩn hóa hai chữ số khi tạo mã ô. Dãy không được gắn sang một kho khác với khu cha.",
+      "aliases": [
+        "aisle dãy hàng",
+        "Dãy hàng",
+        "aisle"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-ZONE",
+        "K2-LOC-CODE"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-AISLE"
+    },
+    {
+      "knowledge_id": "K2-LOC-RACK",
+      "version": "1.2.0",
+      "title": "Kệ hàng",
+      "category": "K2",
+      "content": "Rack là kệ thuộc một dãy trong cùng kho. Không đổi định danh hierarchy làm mất nghĩa của lịch sử vị trí.",
+      "aliases": [
+        "rack kệ hàng",
+        "Kệ hàng",
+        "rack"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-AISLE",
+        "K2-LOC-CODE"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-RACK"
+    },
+    {
+      "knowledge_id": "K2-LOC-TIER",
+      "version": "1.2.0",
+      "title": "Tầng kệ",
+      "category": "K2",
+      "content": "Tier là tầng của kệ, là một thành phần số trong mã ô. Layout ban đầu có bốn tầng trên mỗi kệ; đó là giả định mô phỏng.",
+      "aliases": [
+        "tier tầng kệ",
+        "Tầng kệ",
+        "tier"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-RACK",
+        "K2-LOC-SYNTHETIC"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-TIER"
+    },
+    {
+      "knowledge_id": "K2-LOC-BIN",
+      "version": "1.2.0",
+      "title": "Ô chứa hàng",
+      "category": "K2",
+      "content": "Bin là đơn vị vị trí nhỏ nhất đang quản lý. Một ô có thể chứa nhiều SKU nếu thỏa điều kiện lưu trữ và tổng sức chứa; một SKU có thể nằm ở nhiều ô.",
+      "aliases": [
+        "bin ô chứa",
+        "Ô chứa hàng",
+        "bin"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-CODE",
+        "K2-LOC-CAPACITY"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-BIN"
+    },
+    {
+      "knowledge_id": "K2-LOC-CODE",
+      "version": "1.2.0",
+      "title": "Mã vị trí lưu trữ",
+      "category": "K2",
+      "content": "Location Code khác mã SKU. Ví dụ WH001-A-01-R02-T03-B04 xác định kho, khu, dãy, kệ, tầng và ô. Mã không tồn tại phải được báo lỗi; không thay bằng toàn kho.",
+      "aliases": [
+        "location code mã vị trí",
+        "Mã vị trí lưu trữ",
+        "location code"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-WAREHOUSE",
+        "K2-LOC-BIN"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-CODE"
+    },
+    {
+      "knowledge_id": "K2-LOC-CAPACITY",
+      "version": "1.2.0",
+      "title": "Sức chứa lưu trữ",
+      "category": "K2",
+      "content": "Sức chứa đã dùng bằng tổng số lượng nhân capacity_units_per_item của từng SKU. Còn trống bằng tối đa trừ đã dùng. Đây là capacity units mô phỏng, không phải thể tích thực. Ô sức chứa bằng không không được chứa hàng.",
+      "aliases": [
+        "storage capacity sức chứa",
+        "Sức chứa lưu trữ",
+        "storage capacity"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-PROFILE"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-CAPACITY"
+    },
+    {
+      "knowledge_id": "K2-LOC-OCCUPANCY",
+      "version": "1.2.0",
+      "title": "Tỷ lệ ô có hàng",
+      "category": "K2",
+      "content": "Occupancy rate bằng số ô có hàng chia số ô hoạt động nhân một trăm. Không dùng tỷ lệ này thay cho mức sử dụng sức chứa.",
+      "aliases": [
+        "occupancy rate tỷ lệ ô có hàng",
+        "Tỷ lệ ô có hàng",
+        "occupancy rate"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-UTILIZATION"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-OCCUPANCY"
+    },
+    {
+      "knowledge_id": "K2-LOC-UTILIZATION",
+      "version": "1.2.0",
+      "title": "Mức sử dụng sức chứa",
+      "category": "K2",
+      "content": "Capacity utilization bằng tổng capacity units đã dùng chia tổng capacity units tối đa nhân một trăm. Số ô trống và phần sức chứa còn lại là hai thông tin khác nhau.",
+      "aliases": [
+        "capacity utilization",
+        "Mức sử dụng sức chứa"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-CAPACITY",
+        "K2-LOC-OCCUPANCY"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-UTILIZATION"
+    },
+    {
+      "knowledge_id": "K2-LOC-PROFILE",
+      "version": "1.2.0",
+      "title": "Hồ sơ lưu trữ sản phẩm",
+      "category": "K2",
+      "content": "Product storage profile có khu ưu tiên, class, units mỗi sản phẩm, cờ dễ vỡ và nhóm nhu cầu. Giá trị sinh từ scenario là mô phỏng. Không đổi units/class/fragile khi đang có hàng nếu gây mất nghĩa sức chứa.",
+      "aliases": [
+        "product storage profile hồ sơ lưu trữ",
+        "Hồ sơ lưu trữ sản phẩm",
+        "storage profile"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-SYNTHETIC",
+        "K2-LOC-CAPACITY"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-PROFILE"
+    },
+    {
+      "knowledge_id": "K2-LOC-PUTAWAY",
+      "version": "1.2.0",
+      "title": "Đề xuất ô nhập",
+      "category": "K2",
+      "content": "Putaway tìm ô hoạt động cùng kho, đúng class/fragile, đủ sức chứa. Ưu tiên khu phù hợp, ô đang có cùng SKU, mức tiếp cận rồi mã ổn định. Kết quả chưa giữ chỗ, phải kiểm lại lúc duyệt.",
+      "aliases": [
+        "putaway đề xuất ô nhập",
+        "Đề xuất ô nhập",
+        "putaway"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-CAPACITY",
+        "K2-LOC-ALLOCATION"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-PUTAWAY"
+    },
+    {
+      "knowledge_id": "K2-LOC-PICKING",
+      "version": "1.2.0",
+      "title": "Đề xuất ô lấy hàng",
+      "category": "K2",
+      "content": "Picking phân bổ lượng lấy từ tồn thực của SKU theo ô. Ưu tiên ít ô, rồi mức tiếp cận và mã ổn định. Không gọi là FIFO hay FEFO vì chưa quản lý lô/hạn dùng. Thiếu hàng phải báo shortfall.",
+      "aliases": [
+        "picking đề xuất ô lấy",
+        "Đề xuất ô lấy hàng",
+        "picking"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-ALLOCATION"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-PICKING"
+    },
+    {
+      "knowledge_id": "K2-LOC-TRANSFER",
+      "version": "1.2.0",
+      "title": "Di chuyển vị trí nội bộ",
+      "category": "K2",
+      "content": "Di chuyển nội bộ chỉ giữa các ô cùng một kho. Khi duyệt, nguồn giảm và đích tăng trong cùng transaction với hai ledger events. Tổng lượng kho, giá vốn và lượng nhập/xuất kho không đổi.",
+      "aliases": [
+        "internal location transfer di chuyển nội bộ",
+        "Di chuyển vị trí nội bộ",
+        "internal transfer"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-AUTHORIZATION",
+        "K2-LOC-CAPACITY"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-TRANSFER"
+    },
+    {
+      "knowledge_id": "K2-LOC-ALLOCATION",
+      "version": "1.2.0",
+      "title": "Phân bổ vị trí cho dòng phiếu",
+      "category": "K2",
+      "content": "Một dòng SKU trên phiếu có thể phân bổ nhiều ô. Tổng allocation phải đúng bằng quantity dòng hàng. DRAFT/PENDING chỉ là kế hoạch, không giữ chỗ; lúc duyệt kiểm lại tồn và sức chứa, lỗi thì rollback toàn bộ.",
+      "aliases": [
+        "inventory allocation phân bổ vị trí",
+        "Phân bổ vị trí cho dòng phiếu",
+        "allocation"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-PUTAWAY",
+        "K2-LOC-PICKING",
+        "K2-LOC-CAPACITY"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-ALLOCATION"
+    },
+    {
+      "knowledge_id": "K2-LOC-OPENING",
+      "version": "1.2.0",
+      "title": "Phân bổ tồn đầu theo vị trí",
+      "category": "K2",
+      "content": "Opening location allocation lấy đúng tồn hiện tại tại thời điểm cutover, ghi batch và thời gian rõ ràng trong ledger vật lý. Không tạo phiếu IN/OUT giả hoặc gán vị trí cho lịch sử trước cutover.",
+      "aliases": [
+        "opening location allocation",
+        "Phân bổ tồn đầu theo vị trí",
+        "opening allocation"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-WAREHOUSE",
+        "K2-LOC-SYNTHETIC"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-OPENING"
+    },
+    {
+      "knowledge_id": "K2-LOC-STOCKTAKE",
+      "version": "1.2.0",
+      "title": "Kiểm kê theo ô",
+      "category": "K2",
+      "content": "Stocktake ghi snapshot quantity/version và số thực đếm không âm. Nếu tồn thay đổi trước khi xem xét thì báo stale snapshot. Người có quyền xem xét kết quả nhưng không tự điều chỉnh inventory hoặc giá vốn.",
+      "aliases": [
+        "stocktake kiểm kê vị trí",
+        "Kiểm kê theo ô",
+        "stocktake"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-DISCREPANCY",
+        "K2-LOC-AUTHORIZATION"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-STOCKTAKE"
+    },
+    {
+      "knowledge_id": "K2-LOC-DISCREPANCY",
+      "version": "1.2.0",
+      "title": "Chênh lệch kiểm kê",
+      "category": "K2",
+      "content": "Stock discrepancy bằng thực đếm trừ tồn snapshot. Số dương là đếm nhiều hơn và số âm là đếm ít hơn. Ghi nhận/xem xét chênh lệch chưa tạo điều chỉnh tài chính; cần quy trình xử lý riêng.",
+      "aliases": [
+        "stock discrepancy chênh lệch kiểm kê",
+        "Chênh lệch kiểm kê",
+        "stock discrepancy"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-STOCKTAKE"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-DISCREPANCY"
+    },
+    {
+      "knowledge_id": "K2-LOC-FRAGMENTATION",
+      "version": "1.2.0",
+      "title": "Hàng phân tán nhiều ô",
+      "category": "K2",
+      "content": "Fragmented SKU là một mã có lượng dương ở nhiều ô trong một kho. Đếm số ô có hàng, không cộng dòng có lượng bằng không. Gom vào ô đang có cùng SKU có thể giảm số ô của mã.",
+      "aliases": [
+        "fragmentation hàng phân tán",
+        "Hàng phân tán nhiều ô",
+        "fragmentation"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-OPTIMIZATION"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-FRAGMENTATION"
+    },
+    {
+      "knowledge_id": "K2-LOC-OPTIMIZATION",
+      "version": "1.2.0",
+      "title": "Gợi ý sắp xếp lưu trữ",
+      "category": "K2",
+      "content": "Storage optimization là thuật toán xác định để gom SKU, cải thiện khu ưu tiên hoặc tiếp cận cho nhóm nhu cầu cao. Chỉ trả phương án khả thi tại snapshot, không dự báo học máy và không tự thực thi.",
+      "aliases": [
+        "storage optimization sắp xếp kho",
+        "Gợi ý sắp xếp lưu trữ",
+        "storage optimization"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-TRANSFER",
+        "K2-LOC-FRAGMENTATION",
+        "K2-LOC-PUTAWAY"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-OPTIMIZATION"
+    },
+    {
+      "knowledge_id": "K2-LOC-AUTHORIZATION",
+      "version": "1.2.0",
+      "title": "Quyền quản lý vị trí",
+      "category": "K2",
+      "content": "Mọi role chỉ xem và chuẩn bị trong kho được cấp. STAFF lập/gửi phiếu của mình, không duyệt. MANAGER duyệt đúng kho và sửa sức chứa; ADMIN thêm/sửa layout. Lịch sử đã duyệt không được sửa. Model không tự duyệt di chuyển.",
+      "aliases": [
+        "location authorization quyền vị trí",
+        "Quyền quản lý vị trí",
+        "location authorization"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-TRANSFER",
+        "K2-LOC-STOCKTAKE"
+      ],
+      "features": [
+        "authorization"
+      ],
+      "claim_key": "K2-LOC-AUTHORIZATION"
+    },
+    {
+      "knowledge_id": "K2-LOC-SYNTHETIC",
+      "version": "1.2.0",
+      "title": "Giả định layout mô phỏng",
+      "category": "K2",
+      "content": "Layout ban đầu, class, capacity units và thứ tự tiếp cận là dữ liệu giả định có version/hash. Chúng không phải kích thước, thể tích hoặc chứng nhận hàng thật. Tồn ban đầu giữ đúng số liệu warehouse hiện hữu.",
+      "aliases": [
+        "synthetic layout assumptions",
+        "Giả định layout mô phỏng",
+        "synthetic layout"
+      ],
+      "source": "owner-locations",
+      "authority": "APPROVED_RULE",
+      "verification_status": "VERIFIED_RULE",
+      "effective_from": "2026-12-05",
+      "valid_until": "2027-06-01",
+      "applicable_scope": [
+        "ADMIN",
+        "MANAGER",
+        "STAFF"
+      ],
+      "related_metrics": [],
+      "related_intents": [],
+      "limitations": [
+        "Áp dụng khi module vị trí đã thiết lập; dữ liệu thực phải truy vấn theo quyền."
+      ],
+      "references": [
+        "K2-LOC-OPENING",
+        "K2-LOC-PROFILE"
+      ],
+      "features": [],
+      "claim_key": "K2-LOC-SYNTHETIC"
     }
   ],
   "limitations": [

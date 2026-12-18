@@ -1,3 +1,16 @@
+# Knowledge và Agent - candidate0.3
+
+Current pack1.2.1 có59 entry, gồm22 khái niệm vị trí và7 source fingerprints. ADMIN/MANAGER/STAFF đều có trợ lý trong role/kho được cấp; kịch bản toàn cục chỉ ADMIN. SHA nguồn authorization được cập nhật sau khi scope dùng lại connection transaction để tránh pool starvation, không đổi policy.
+
+Graph RAG hiện thực tại knowledge_graph.rs: approved-reference graph, lọc role/ngày/authority trước traversal, Unicode chunks320 ký tự/overlap40, tối đa một hop, BM25 k1=1.2/b=0.75 + graph/authority/stable ties. Top1–5, context chunks tối đa4096byte và Agent chọn2048byte. Có chunk/knowledge ID, version, source SHA256, graph_distance và rerank_score trong trace. Không learned reranker, embeddings, vector DB hoặc graph tất cả thực thể nghiệp vụ. Source data và prompt không cấp quyền mới.
+
+Registry16 công cụ chỉ đọc gồm15 cũ + get_storage với9 closed operations. Số liệu/bảng lấy từ backend; Qwen local chỉ diễn giải và phân loại ý định trong enum giới hạn khi cần. Owner đã cho phép riêng bounded intent classification, không bật unrestricted model-assisted planning. Chat nhập/xuất có state hỏi thông tin thiếu và preview/confirmation; API xác nhận vẫn kiểm quyền hiện tại. Storage transfer chỉ đề xuất và dùng form xác nhận, không autonomous mutation.
+
+Actual Qwen calls được đếm riêng trong browser/benchmark evidence. Có đầu ra chung chung hoặc nhắc khái niệm sai dù retrieval đúng, nên validator schema/số không chứng minh ngữ nghĩa.133 raw failures cũ được giữ; không đổi fallback thành model PASS. [Hướng dẫn/giới hạn hiện tại](WAREHOUSE_LOCATIONS.md) và [báo cáo](../testing/LOCATION_V030_REPORT.md).
+
+<details>
+<summary>Evaluation và policy baseline0.2 - giữ lịch sử, không áp mô tả disabled lên candidate hiện tại</summary>
+
 # Knowledge, năng lực mô hình và Agent chỉ đọc
 
 Current 0.2.2: Owner enabled local role-scoped RAG explanation and STAFF access within assigned warehouses. Model has no execution authority; authoritative numbers remain backend facts. Knowledge pack1.1.0 has37entries/6source fingerprints; STAFF gets approved role guidance, global scenario entries remain ADMIN-only. HTTP model endpoint allowlist/no redirects and actual internal-network Internet denial verified. See [current report](../testing/INTERNAL_AI_V022_REPORT.md). The measurements/disabled-mode descriptions below describe historical0.2.0 evidence where explicitly stated, not the new live mode.
@@ -60,3 +73,5 @@ Sanitized [checkpoint](EVALUATION_CHECKPOINT.json). Raw journal/model outputs ch
 
 
 Final policy corrections: explicit nonexistent WH codes return400 before dispatch, including mixed known/unknown codes and a selected UI warehouse. Shared20-row tool budget now spans every collection in product-history/warehouse-comparison results. Fixed per-collection quotas remain stable across pages (no skipped records), each preview reports its actual limit/total/truncated; budget0 for a collection means omitted_by_budget, never silently complete. A real daily-history query returned41 rows before correction and20 after; limit5/1 and page2 were also checked. Current corpus harness asserts the independent sum across collections for every successful query. Final12unit/15PostgreSQL functions, Agent160/ADV80 and Agent-browser proof passed; initial failures remain local evidence.
+
+</details>

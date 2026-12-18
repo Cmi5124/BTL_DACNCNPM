@@ -8,11 +8,11 @@ fn clarification(message: &str) -> Value {
     json!({"status":"NEEDS_CLARIFICATION","answer":message,"transaction_proposal":null})
 }
 
-fn code_token(token: &str, prefix: &str) -> bool {
+pub(super) fn code_token(token: &str, prefix: &str) -> bool {
     token.strip_prefix(prefix).is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
 }
 
-fn raw_after<'a>(query: &'a str, pattern: &[&str]) -> Option<&'a str> {
+pub(super) fn raw_after<'a>(query: &'a str, pattern: &[&str]) -> Option<&'a str> {
     let words=query.split_whitespace().collect::<Vec<_>>();
     words.windows(pattern.len()+1).find(|part|part.iter().take(pattern.len()).zip(pattern).all(|(word,expected)|knowledge::normalized(word)==*expected))
         .map(|part|part[pattern.len()].trim_end_matches([',',';']))

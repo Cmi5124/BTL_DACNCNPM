@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 
 pub const EMBEDDED: &str = include_str!("../../../knowledge/manifest.json");
 const SOURCE_TEXT: &[(&str, &str, &str)] = &[
+    ("owner-locations", "docs/requirements/MASTER_V030.md", include_str!("../../../docs/requirements/MASTER_V030.md")),
     (
         "owner-internal-ai",
         "docs/requirements/INTERNAL_AI_POLICY_2026-12-05.md",
@@ -429,7 +430,7 @@ mod tests {
     #[test]
     fn knowledge_content_retrieval_and_metadata() {
         let base = KnowledgeBase::parse(EMBEDDED).unwrap();
-        assert_eq!(base.entries.len(), 37);
+        assert_eq!(base.entries.len(), 59);
         for (query, id, content) in [
             ("SKU", "K1-SKU", "không phải mã hóa đơn"),
             ("tồn đầu kỳ", "K1-BALANCE", "Cuối kỳ = đầu kỳ"),

@@ -42,8 +42,8 @@ impl Actor {
             Err(ApiError::forbidden())
         }
     }
-    pub async fn scope(&self, pool: &sqlx::PgPool, warehouse: Uuid) -> Result<()> {
-        let allowed:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM warehouses w WHERE w.id=$1 AND ($2 OR EXISTS(SELECT 1 FROM user_warehouses uw WHERE uw.user_id=$3 AND uw.warehouse_id=w.id)))").bind(warehouse).bind(self.role=="ADMIN").bind(self.id).fetch_one(pool).await?;
+    pub async fn scope<'e>(&self, executor: impl sqlx::Executor<'e, Database = sqlx::Postgres>, warehouse: Uuid) -> Result<()> {
+        let allowed:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM warehouses w WHERE w.id=$1 AND ($2 OR EXISTS(SELECT 1 FROM user_warehouses uw WHERE uw.user_id=$3 AND uw.warehouse_id=w.id)))").bind(warehouse).bind(self.role=="ADMIN").bind(self.id).fetch_one(executor).await?;
         if allowed {
             Ok(())
         } else {

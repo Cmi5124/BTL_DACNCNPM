@@ -1,0 +1,324 @@
+{
+  "captured_at_utc": "2026-12-08T09:57:47.334139+00:00",
+  "root_head": "684f0be1faed5174e187ab26fa065c5f9a9e39c6",
+  "dirty_worktree": true,
+  "new_commit_created": false,
+  "candidate_image_id": "sha256:7582e532d0d6533c142fdb45c2751a5c5ea44e5f9f67b7e40f1a32fce5d3fac4",
+  "file_count": 78,
+  "files": {
+    "apps/desktop/src-tauri/tauri.conf.json": {
+      "sha256": "50f1c37d0e164350ff7c326d5c7954294392b5a0f5ea149d4ac78b3ad3a68b46",
+      "bytes": 1553
+    },
+    "apps/desktop/src/AgentAnswer.tsx": {
+      "sha256": "653a5cce8d61b0d535db45d58e7fcc454fbad8349d33ed486038e096c96c5bce",
+      "bytes": 7048
+    },
+    "apps/desktop/src/AgentTables.tsx": {
+      "sha256": "f6641018764d7dff6906784e99005967efecf9dfa9974698cbc8f8c4d7e9266e",
+      "bytes": 1708
+    },
+    "apps/desktop/src/AnalyticsViews.tsx": {
+      "sha256": "3cd5ca5f52168fd9d84d6f2eef14523d704480960a30b077f3145974e986d82f",
+      "bytes": 14236
+    },
+    "apps/desktop/src/App.tsx": {
+      "sha256": "cdb7152aaf6934e584a3c9aabdf655c26e2b8a82978d7a0596def2a805389855",
+      "bytes": 41818
+    },
+    "apps/desktop/src/Chart.tsx": {
+      "sha256": "7f5393afc9ed7899fd369786f7d60ab19e7195a1f13c1ab83b67e7765a609a47",
+      "bytes": 3335
+    },
+    "apps/desktop/src/HistoricalInsights.tsx": {
+      "sha256": "b4933dec502fa15c64bda9096c3143b7c92722035970906af797c43135fe64a1",
+      "bytes": 9784
+    },
+    "apps/desktop/src/Pagination.tsx": {
+      "sha256": "8bdc0b48e2916defbf48882e9a58361950f57d376f942c787cd5c77f03ca846e",
+      "bytes": 3101
+    },
+    "apps/desktop/src/StorageAllocation.tsx": {
+      "sha256": "47df73e437597387b6a5ca650305778cd92c4085e5f327f4b3326abfe6e0dee6",
+      "bytes": 6405
+    },
+    "apps/desktop/src/StorageCharts.tsx": {
+      "sha256": "dcb6b7571d7f1165f9ae29347e250df2d058ab648d0bc95230aba6b4211a38e6",
+      "bytes": 3729
+    },
+    "apps/desktop/src/StorageSetup.tsx": {
+      "sha256": "b2d3caa3e36e5f61d4677e9f8bdb4ef6f4dbc772bfbf28c4a9b2439bc2d7745e",
+      "bytes": 5772
+    },
+    "apps/desktop/src/StorageTransferEditor.tsx": {
+      "sha256": "c8738f6a549553efa50018d2c0ad7d24b7186c5dc89905891518df57dbd0baeb",
+      "bytes": 5659
+    },
+    "apps/desktop/src/StorageView.tsx": {
+      "sha256": "4b92a73caab04d9c35dded016e65c2867610904a5af2a5f29fdc964ae74ac188",
+      "bytes": 29040
+    },
+    "apps/desktop/src/WindowTitlebar.tsx": {
+      "sha256": "80cee4ffa2a39b1a98464f9f20929db640f42c66aa6b1093f03e67e12e029d2b",
+      "bytes": 2543
+    },
+    "apps/desktop/src/api.ts": {
+      "sha256": "da31de3d1b602ef6b6f1d289bec4c973c3ff357efdb0869b81e7175bbc8916e3",
+      "bytes": 3703
+    },
+    "apps/desktop/src/components/ui/button.tsx": {
+      "sha256": "f0ffc119d312388d5e18e7e1b3874d94d18db376a7ff3070f1b5acb7b2d78be9",
+      "bytes": 837
+    },
+    "apps/desktop/src/lib/adaptiveCharts.test.ts": {
+      "sha256": "5f95b1fb7dc280ff3342627e533fa49a8ca2bfb8bfe8afe6699787f09f401312",
+      "bytes": 4777
+    },
+    "apps/desktop/src/lib/agentTables.test.ts": {
+      "sha256": "52533c201b899a2d720415d43fbc26a3237dc15278fde9877236e0593ba85e4c",
+      "bytes": 5100
+    },
+    "apps/desktop/src/lib/agentTables.ts": {
+      "sha256": "8407b80b692038417d8dff2e5210105fd60594844ade979b13c300334a59f0fa",
+      "bytes": 10076
+    },
+    "apps/desktop/src/lib/analyticsCharts.test.ts": {
+      "sha256": "36106cb82cb435b2f7b9ab9a8ca4da3f2e3415c44e2d9a6da35a6d0dd5568c8c",
+      "bytes": 4022
+    },
+    "apps/desktop/src/lib/analyticsCharts.ts": {
+      "sha256": "52ce6e03f2bbc600a75a52f88ecce1340df526166bd5d3d02be47a26dacc9ba9",
+      "bytes": 5288
+    },
+    "apps/desktop/src/lib/dates.ts": {
+      "sha256": "6524ecf9e167c06adc1188f505fb7ab703efc9d9e1425d831d0b5a0e58286995",
+      "bytes": 3990
+    },
+    "apps/desktop/src/lib/historicalDates.test.ts": {
+      "sha256": "80c5c25474f9692a9949f783b1af88a3721a50f64545a5ff11df6858f2196513",
+      "bytes": 2119
+    },
+    "apps/desktop/src/lib/utils.test.ts": {
+      "sha256": "93340686868f15c1afeb61562443fbb07d80bfc8999ce1c7fd84762ef7c28b67",
+      "bytes": 705
+    },
+    "apps/desktop/src/lib/utils.ts": {
+      "sha256": "b654c2ac13a483c1abbd9d1f7c93ebec2a37ed4f8d7eb18adbd5786df8769425",
+      "bytes": 938
+    },
+    "apps/desktop/src/main.tsx": {
+      "sha256": "7b5af96865515e2b0eefdbf556ca294fb25ec3212c535095ba04de3fb1a5c6e8",
+      "bytes": 285
+    },
+    "apps/desktop/src/style.css": {
+      "sha256": "a0458c6b5a5ac4f93b1249ef652be8d69aaccde2c5e47b932938aee5479aabc7",
+      "bytes": 22104
+    },
+    "compose.locations.yaml": {
+      "sha256": "00f31d513f7f12067ec26282ee84783579537374bc43a205faf2c27d9d76f64e",
+      "bytes": 1124
+    },
+    "datasets/locations-v1.json": {
+      "sha256": "4bbd074894fdc4b2ed1cada68d0649524238fc863c705f9ead0d4371dac5435f",
+      "bytes": 1258
+    },
+    "knowledge/manifest.json": {
+      "sha256": "83e4d45ee7dd4e148dbfd625f4ef0cf51ebaf6e08e21b3e5eae9c0c8b64ed4dc",
+      "bytes": 65315
+    },
+    "services/backend/migrations/0001_core.sql": {
+      "sha256": "91fad821c8bb1e77e1b8c99bab7b392c9f75a27d9c02ffc542f9578095cfaea8",
+      "bytes": 10172
+    },
+    "services/backend/migrations/0002_locations.sql": {
+      "sha256": "bf239abed36cdb8ae731ebc4060b427d14b3ab2dfd4f3571423bdbfaefd53e3f",
+      "bytes": 20788
+    },
+    "services/backend/migrations/0003_location_posting.sql": {
+      "sha256": "9ccbbe6bc92b420c16d8eae1b16a0496c4b3d5133886b7f88f0f1d764784b93d",
+      "bytes": 10977
+    },
+    "services/backend/migrations/0004_location_integrity.sql": {
+      "sha256": "d0a6b493ea164616db4bdb70b88a4763d53b0cb8d4b8fe2a6516252465f6b3ba",
+      "bytes": 4892
+    },
+    "services/backend/migrations/0005_stocktake_snapshot.sql": {
+      "sha256": "0618a82be8daa7d73477e08e9d922a3f2b01955d5fa8873a5a865083a42e294e",
+      "bytes": 1660
+    },
+    "services/backend/migrations/0006_location_identifiers.sql": {
+      "sha256": "e4109311a645ce1c8c99ba6b9b1c031de91414042e33b3802f9b75dd6d10be4e",
+      "bytes": 1275
+    },
+    "services/backend/migrations/0007_location_fk_locking.sql": {
+      "sha256": "c4ccf8ecfe2d7678015564661cc711204638966dd3ff8ea302f159858cc0ba46",
+      "bytes": 1384
+    },
+    "services/backend/src/agent.rs": {
+      "sha256": "b399df3a2fe931734b782a643794fc9e53e0b74d19177e7996c9560b94348005",
+      "bytes": 49904
+    },
+    "services/backend/src/agent/drafts.rs": {
+      "sha256": "0f1617d47952b06d2d0f95e7e670d7f8ff514a4bd79f093afe37f91a75b57607",
+      "bytes": 12340
+    },
+    "services/backend/src/agent/intent.rs": {
+      "sha256": "53e29bb5dde24442180c42d97dd2b88a701857919774a6513097650914e6e447",
+      "bytes": 7181
+    },
+    "services/backend/src/agent/interpretation.rs": {
+      "sha256": "c73096087fcd81cd12b8c5b7e469df03a947bd2e9d5719dfc1687cce2f0b0614",
+      "bytes": 9391
+    },
+    "services/backend/src/agent/storage.rs": {
+      "sha256": "489a936f3dc69fcccfac65334e274fbbac4c732042f6cb907e8d00997e02aa61",
+      "bytes": 8958
+    },
+    "services/backend/src/agent/tools.rs": {
+      "sha256": "97db476612a050dbb14d25ad28650086a5cdfffa8a6aa0e2e6808dd3c8aee772",
+      "bytes": 26228
+    },
+    "services/backend/src/agent/workflow.rs": {
+      "sha256": "0e694a855e8d3aebafa849456e0cbc0230ffce5738bed9f4a75e33a2785c1617",
+      "bytes": 19168
+    },
+    "services/backend/src/ai.rs": {
+      "sha256": "ff4c92037a4fecb3575610190d126096f4a776262e9c2843e0a1d8cde2cca972",
+      "bytes": 15262
+    },
+    "services/backend/src/analytics.rs": {
+      "sha256": "1b11bf9286825be0565a47e50ac89235ceb23f934a2e964d171b01cc0edc685c",
+      "bytes": 4637
+    },
+    "services/backend/src/analytics.sql": {
+      "sha256": "b47c85cdbbbcf17978d85b5d3097e9cb8faadf8c8b2679e68dbcecd7b5a1c17f",
+      "bytes": 16429
+    },
+    "services/backend/src/auth.rs": {
+      "sha256": "715475b7a45d9654ce4de969e255524f351fd159f4507a1562909d1d64303c64",
+      "bytes": 6397
+    },
+    "services/backend/src/error.rs": {
+      "sha256": "3e776f57419f138cf068e76c29f224aa0d67ae3e67b686a9a5ca0a889c7edfe6",
+      "bytes": 5264
+    },
+    "services/backend/src/knowledge.rs": {
+      "sha256": "4cd2dfb2464f7bafa6e447f9ed0076d710f17221be27b68709e9bdabc69a4c20",
+      "bytes": 21865
+    },
+    "services/backend/src/knowledge_graph.rs": {
+      "sha256": "1430ffb1a0bdd8df26725fd4d9412676453050ed0071996410b635f8dfa915b7",
+      "bytes": 15694
+    },
+    "services/backend/src/lib.rs": {
+      "sha256": "8743c6d3baa57bc5cc1b35967a03b68ae8280d1664fc6437f21870e8944418d0",
+      "bytes": 7791
+    },
+    "services/backend/src/llm.rs": {
+      "sha256": "5e6fa46654b83a65004d462ba45a587a91d045b1d443eec46d73b2352ac4da35",
+      "bytes": 6227
+    },
+    "services/backend/src/location_ops.rs": {
+      "sha256": "6fe046332544f94f162cbdf1b25ca6d94454d1e3a99d6ef55639f7e0e3e38d59",
+      "bytes": 24740
+    },
+    "services/backend/src/location_optimization.sql": {
+      "sha256": "a922df7bd8e966b921d45e1167e90972491a9191d165fc7701d95c92da1b4d23",
+      "bytes": 2433
+    },
+    "services/backend/src/location_seed.rs": {
+      "sha256": "5dc9bf11c281e8dfc58e5530bdaf9c289bb65ebb3c01afb16ff7c7c254fa342c",
+      "bytes": 10776
+    },
+    "services/backend/src/locations.rs": {
+      "sha256": "50ee60506ae544cc1f2190cbc148fd670bafe94dab272b0a407e4873b5fef4b2",
+      "bytes": 29450
+    },
+    "services/backend/src/main.rs": {
+      "sha256": "81cd2ea401918b8c2c76c6c0545cd1a4eb509860f9346466eb99465dde0c9bcc",
+      "bytes": 6266
+    },
+    "services/backend/src/master.rs": {
+      "sha256": "0babf0b21e77e1fd89de4f977ead890a67a43afdbdbc3beabf29ab3345ee831f",
+      "bytes": 11820
+    },
+    "services/backend/src/seed.rs": {
+      "sha256": "58b0e241e87d43d31d180103bf2b6692080f15d27c4b7d008b031c8b7dd8ee32",
+      "bytes": 16695
+    },
+    "services/backend/src/seed/historical.rs": {
+      "sha256": "542d495df61051a430449048eadd641b7834731b125a14479bca9ced1961f1e8",
+      "bytes": 32325
+    },
+    "services/backend/src/transactions.rs": {
+      "sha256": "5c355edb7f1710d94ebd10ed37754727d2c90f28546c108c980c9217cf6c1a59",
+      "bytes": 11881
+    },
+    "services/backend/src/users.rs": {
+      "sha256": "f01e812e7f1f1731bc9bb73a74454f80dd57d3ac9076efaf7b7e63465f7f2f28",
+      "bytes": 4993
+    },
+    "tests/location_delivery.py": {
+      "sha256": "a597161fff4d7ad6b902f42b6ed1cd430b7c3ea08caf2278c4cede16aee443dc",
+      "bytes": 18269
+    },
+    "docs/testing/LOCATION_NATIVE_SMOKE_2026-12-08.md": {
+      "sha256": "2b4728f032998bd0a31bc8fe5696b7d48e61fed98d8c38920a9fd9ff0ce1842e",
+      "bytes": 5006
+    },
+    "docs/testing/LOCATION_TEST_CHECKPOINT.json": {
+      "sha256": "1c1f5603e7200a2e7b61925519f457b2677f1c7c426e4ff3d365dbf5f7e8bf57",
+      "bytes": 54003
+    },
+    "docs/testing/LOCATION_TEST_MATRIX.md": {
+      "sha256": "23967269ce783eae1d485a03a9854db8099b9af29f3890fa8e0690b377b57438",
+      "bytes": 29405
+    },
+    "docs/testing/LOCATION_V030_REPORT.md": {
+      "sha256": "dc445a570cf221d49d6163f7b1ef2e45116273fb9f6daed30886709482f6939f",
+      "bytes": 15829
+    },
+    "README.md": {
+      "sha256": "f655524abdc99de640e420659be55adad1c4abd5fa240117acd8e5760d07c808",
+      "bytes": 14742
+    },
+    "DEV_DOC.md": {
+      "sha256": "6ec2d38b311e9a5780ca139ecb6aab0592fe88386bf2e2980832505cab86a0c4",
+      "bytes": 26129
+    },
+    "DEV_DOC.html": {
+      "sha256": "5f78088e801625934a743da577fd996c68d430a7fbf1be9ed6dd838000519f9d",
+      "bytes": 29650
+    },
+    "KNOWN_ISSUES.md": {
+      "sha256": "c1b4c2f885479bfe9e3fbf558baa77e31dfbf273300bbedf4e69b0ee86a7c995",
+      "bytes": 9651
+    },
+    "docs/FINAL_DELIVERY_REPORT.md": {
+      "sha256": "16d44d928476029baca82e4461f08afbe2b3290e6572956367227d8a581d4f7c",
+      "bytes": 27820
+    },
+    "docs/HANDOFF_CODEX_CHATGPT.md": {
+      "sha256": "f52f8439b1bc1cc1ccedf284ae340251cd5464ed1052eaa6dd23316e0b82fd1b",
+      "bytes": 74864
+    },
+    "docs/HANDOFF_V030_REVIEW.md": {
+      "sha256": "c989791b8c6cc1aa9fee6e279f1fe19735a3e482392fbd7424b8297b7cd99b1b",
+      "bytes": 7637
+    },
+    "docs/dev/IMPLEMENTATION_V030.md": {
+      "sha256": "42b54d5df76e5c49c9fb099acddcc81d45c523ae22664bf357215f28dcfc9342",
+      "bytes": 6193
+    },
+    "apps/desktop/tests/storage_locations.spec.ts": {
+      "sha256": "21bc826e5b88e052078d62e05e5b2587b8128a189ec4a83ac0612bf738607fed",
+      "bytes": 30600
+    },
+    "docs/testing/MODAL_SCROLL_2026-12-08.md": {
+      "sha256": "5f3af41bcfd7eebc2150a77615f1cf2f596071a3e0f40c091e6d78b11dfb8809",
+      "bytes": 6032
+    }
+  },
+  "note": "Current CSS scroll-fix snapshot:4browser/32frontend/build PASS; patched native wheel ADMIN PASS11named checks/15observations with SQL hashes unchanged. Prior137anchor/general native evidence retains its own revision. No all-native/model capability promotion or new Git revision.",
+  "native_smoke": "PASS_PATCHED_NATIVE_WHEEL_ADMIN"
+}

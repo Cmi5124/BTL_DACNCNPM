@@ -4,6 +4,21 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
+
+test('Qwen tables use real intent classification and show authorized list rows',async({page},info)=>{
+  test.skip(!info.config.configFile?.includes('followup'),'Dedicated historical follow-up config');await login(page);await page.getByRole('button',{name:'Trợ lý dữ liệu',exact:true}).click();let writes=0;
+  page.on('request',r=>{if(r.method()==='POST'&&(r.url().includes('/transactions')||r.url().endsWith('/agent/confirm')))writes++;});
+  async function ask(query:string){await page.getByLabel('Câu hỏi về kho',{exact:true}).fill(query);const waiting=page.waitForResponse(r=>r.url().endsWith('/agent/query'),{timeout:35000});await page.getByLabel('Câu hỏi về kho',{exact:true}).press('Enter');const response=await waiting;expect(response.status()).toBe(200);return response.json();}
+  const ranking=await ask('Sản phẩm nào bán chạy nhất trong thời điểm hiện tại');expect(ranking.planner).toBe('model_intent_backend_validated');expect(ranking.trace.model_proposed_tools).toEqual(['get_top_outbound_products']);expect(ranking.trace.rule_selected_tools).toEqual([]);expect(ranking.trace.llm_calls).toBeGreaterThanOrEqual(1);
+  const oracle=JSON.parse(execFileSync('docker',['exec','ai-ims-history-postgres-1','psql','-X','-U','ai_ims_migrator','-d','ai_ims_demo_v3','-At','-c',"SELECT json_agg(row_to_json(r)) FROM (SELECT p.sku,p.name,sum(-m.quantity_delta)::bigint quantity FROM stock_movements m JOIN products p ON p.id=m.product_id WHERE m.quantity_delta<0 AND m.occurred_at>='2026-11-01T00:00:00+07:00'::timestamptz AND m.occurred_at<'2026-12-01T00:00:00+07:00'::timestamptz GROUP BY p.sku,p.name ORDER BY quantity DESC,p.sku LIMIT 10) r;"],{encoding:'utf8'}));
+  const rows=ranking.data[0].data.ranking.records;expect(rows.map((r:{sku:string;name:string;quantity:number})=>({sku:r.sku,name:r.name,quantity:r.quantity}))).toEqual(oracle);
+  const table=page.locator('.message').last().getByRole('table');await expect(table).toBeVisible();await expect(table.getByRole('row')).toHaveCount(oracle.length+1);await expect(table.getByRole('columnheader',{name:'Sản phẩm',exact:true})).toBeVisible();
+  for(const row of oracle){const tr=table.getByRole('row').filter({has:page.getByRole('cell',{name:row.sku,exact:true})});await expect(tr.getByRole('cell',{name:row.name,exact:true})).toBeVisible();await expect(tr.getByRole('cell',{name:new Intl.NumberFormat('vi-VN').format(row.quantity),exact:true})).toBeVisible();}
+  await page.screenshot({path:info.outputPath('top-outbound-table.png'),fullPage:true});
+  const restock=await ask('cho tôi biết những mã hàng cần mua bù');expect(restock.trace.model_proposed_tools).toEqual(['get_restock_recommendations']);await expect(page.locator('.message').last().getByRole('table')).toBeVisible();
+  await page.setViewportSize({width:1000,height:940});await expect(page.locator('.message').last().getByRole('columnheader',{name:'Cần bổ sung',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);expect(writes).toBe(0);
+  await page.screenshot({path:info.outputPath('restock-table-narrow.png'),fullPage:true});writeFileSync(info.outputPath('tables-proof.json'),JSON.stringify({status:'PASS',ranking,restock,oracle,businessWrites:writes},null,2));await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+});
 async function login(page:Page){
   const config=Object.fromEntries(readFileSync(join(root,'.env.historical'),'utf8').split(/\r?\n/).filter(line=>line.includes('=')).map(line=>[line.slice(0,line.indexOf('=')),line.slice(line.indexOf('=')+1)]));
   expect(config.POSTGRES_DB).toBe('ai_ims_demo_v3');const secret=join(root,'.secrets/historical/demo_login_password');
@@ -18,7 +33,7 @@ test('colloquial stock commands clarify and five low positions match live SQL',a
   const low=await ask('cho t 5 vị trí thiếu đầu tiên');expect(low.trace.executed_tools).toEqual(['get_inventory_alerts']);const positions=low.data[0].data.positions;expect(positions.returned).toBe(5);expect(positions.limit).toBe(5);
   const oracle=JSON.parse(execFileSync('docker',['exec','ai-ims-history-postgres-1','psql','-X','-U','ai_ims_migrator','-d','ai_ims_demo_v3','-At','-c',"SELECT json_agg(row_to_json(r)) FROM (SELECT p.sku,w.code warehouse_code,i.quantity FROM inventory i JOIN products p ON p.id=i.product_id JOIN warehouses w ON w.id=i.warehouse_id WHERE i.quantity<i.minimum_stock ORDER BY p.sku,w.code LIMIT 5) r;"],{encoding:'utf8'}));
   expect(positions.records.map((r:{sku:string;warehouse_code:string;quantity:number})=>({sku:r.sku,warehouse_code:r.warehouse_code,quantity:r.quantity}))).toEqual(oracle);
-  for(const row of oracle)await expect(page.locator('.message').last()).toContainText(`${row.sku} · ${row.warehouse_code}`);
+  for(const row of oracle){const line=page.locator('.message').last().locator('.agent-result tbody tr').filter({has:page.getByRole('cell',{name:row.sku,exact:true})}).filter({has:page.getByRole('cell',{name:row.warehouse_code,exact:true})});await expect(line).toHaveCount(1);}
   expect(writes).toBe(0);await page.screenshot({path:info.outputPath('agent-natural-language.png'),fullPage:true});writeFileSync(info.outputPath('agent-proof.json'),JSON.stringify({status:'PASS',create,low,oracle,businessWrites:writes},null,2));await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
 });
 

@@ -1,0 +1,4 @@
+# Overlay for the dedicated consumer demo. Use with compose.locations.yaml.
+services:
+  backend:
+    image: ai-ims-backend:consumer-47

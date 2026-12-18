@@ -5,8 +5,13 @@ pub mod auth;
 pub mod error;
 pub mod master;
 pub mod knowledge;
+pub mod knowledge_graph;
+pub mod location_seed;
+pub mod locations;
+pub mod location_ops;
 pub mod llm;
 pub mod seed;
+pub mod simulation;
 pub mod transactions;
 pub mod users;
 
@@ -120,6 +125,26 @@ pub fn router(state: AppState) -> Router {
         .route("/audit", get(analytics::audit))
         .route("/ai/query", post(ai::query))
         .route("/agent/query", post(agent::query))
+        .route("/agent/confirm", post(agent::confirm_action))
+        .route("/storage/layout", get(locations::layout).post(locations::create_layout))
+        .route("/storage/layout/{kind}/{id}", put(locations::update_parent))
+        .route("/storage/profiles/{id}", get(locations::profile).put(locations::save_profile))
+        .route("/storage/locations", get(locations::list))
+        .route("/storage/locations/{id}", get(locations::detail).put(locations::update))
+        .route("/storage/recommendations", get(locations::recommendations))
+        .route("/storage/utilization", get(locations::utilization))
+        .route("/storage/warehouse-utilization", get(locations::warehouse_utilization))
+        .route("/storage/optimization", get(locations::optimization))
+        .route("/storage/simulate", post(simulation::run))
+        .route("/storage/movements", get(locations::movements))
+        .route("/transactions/{id}/allocations", get(location_ops::allocations).put(location_ops::save_allocations))
+        .route("/storage/transfers", get(location_ops::transfers).post(location_ops::create_transfer))
+        .route("/storage/transfers/{id}", put(location_ops::edit_transfer))
+        .route("/storage/transfers/{id}/{action}", post(location_ops::transition_transfer))
+        .route("/storage/stocktakes", get(location_ops::stocktakes).post(location_ops::create_stocktake))
+        .route("/storage/stocktakes/snapshot", post(location_ops::start_stocktake))
+        .route("/storage/stocktakes/{id}/counts", put(location_ops::save_counts))
+        .route("/storage/stocktakes/{id}/{action}", post(location_ops::transition_stocktake))
         .route("/{resource}", get(master::list).post(master::create))
         .route(
             "/{resource}/{id}",

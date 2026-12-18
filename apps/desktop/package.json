@@ -1,6 +1,8 @@
 {
-  "name": "ai-ims-desktop", "private": true, "version": "0.2.4", "type": "module", "license": "AGPL-3.0-only",
+  "name": "ai-ims-desktop", "private": true, "version": "0.3.0", "type": "module", "license": "AGPL-3.0-only",
   "scripts": {
+    "web": "vite --mode consumer --host 127.0.0.1 --port 5174 --strictPort",
+    "build:web": "tsc --noEmit && vite build --mode consumer --outDir ../../artifacts/consumer-web",
     "dev": "vite --host 127.0.0.1", "typecheck": "tsc --noEmit", "build": "tsc --noEmit && vite build",
     "test": "vitest run", "e2e": "playwright test", "tauri": "tauri"
   },

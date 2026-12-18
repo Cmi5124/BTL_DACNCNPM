@@ -127,7 +127,7 @@ pub async fn edit(
     .fetch_optional(&mut *tx)
     .await?
     .ok_or_else(ApiError::missing)?;
-    actor.scope(&state.pool, warehouse).await?;
+    actor.scope(&mut *tx, warehouse).await?;
     if actor.role == "STAFF" && creator != actor.id {
         return Err(ApiError::forbidden());
     }
@@ -135,6 +135,8 @@ pub async fn edit(
         return Err(ApiError::conflict("Chỉ sửa phiếu nháp trong cùng kho"));
     }
     sqlx::query("UPDATE stock_transactions SET supplier_id=$2,kind=$3,notes=$4,occurred_at=coalesce($5,occurred_at),updated_at=now() WHERE id=$1").bind(id).bind(input.supplier_id).bind(input.kind).bind(input.notes).bind(input.occurred_at).execute(&mut *tx).await?;
+    sqlx::query("DELETE FROM transaction_item_allocations WHERE item_id IN (SELECT id FROM stock_transaction_items WHERE transaction_id=$1)")
+        .bind(id).execute(&mut *tx).await?;
     sqlx::query("DELETE FROM stock_transaction_items WHERE transaction_id=$1")
         .bind(id)
         .execute(&mut *tx)
@@ -210,7 +212,7 @@ async fn transition_once(
     .fetch_optional(&mut *tx)
     .await?
     .ok_or_else(ApiError::missing)?;
-    actor.scope(&state.pool, warehouse).await?;
+    actor.scope(&mut *tx, warehouse).await?;
     if actor.role == "STAFF" && creator != actor.id {
         return Err(ApiError::forbidden().into());
     }

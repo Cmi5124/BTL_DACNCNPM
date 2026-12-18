@@ -1,0 +1,41 @@
+# Isolated candidate only. No migration, seed, reset or new database/AI volume is run here.
+services:
+  backend:
+    image: ai-ims-backend:0.3.0-candidate
+    build:
+      context: .
+      dockerfile: services/backend/Dockerfile
+    environment:
+      DATABASE_URL: ${LOCATION_DATABASE_URL:?Select the verified isolated clone runtime URL}
+      APP_ENV: test
+      BIND_ADDRESS: 0.0.0.0:8080
+      AI_URL: http://ai:8081
+      AGENT_LLM_ENABLED: "true"
+      RUST_LOG: ai_ims_backend=info,tower_http=warn
+    ports:
+      - "127.0.0.1:${LOCATION_API_PORT:-18086}:8080"
+    networks:
+      - database_access
+      - private_ai
+    cpus: 2
+    mem_limit: 1536m
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/app/ai-ims-backend", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+networks:
+  database_access:
+    external: true
+    name: ${LOCATION_DB_NETWORK:-ai-ims-test_test_access}
+  private_ai:
+    external: true
+    name: ${LOCATION_AI_NETWORK:-ai-ims-history_private}

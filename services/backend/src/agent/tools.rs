@@ -94,8 +94,9 @@ pub enum ToolCall {
     GetDeadStockProducts(ReadArgs),
     GetKnowledge(knowledge::Query),
     GetSupportedCapabilities(EmptyArgs),
+    GetStorage(super::storage::Args),
 }
-pub const REGISTRY: [(&str, &str); 15] = [
+pub const REGISTRY: [(&str, &str); 16] = [
     (
         "get_inventory_summary",
         "Tồn và giá trị hiện tại trong phạm vi được cấp",
@@ -153,6 +154,7 @@ pub const REGISTRY: [(&str, &str); 15] = [
         "get_supported_capabilities",
         "Registry và giới hạn thật của ứng dụng",
     ),
+    ("get_storage", "Đọc sơ đồ, ô chứa, SKU, sức chứa, đề xuất nhập/lấy, tối ưu và lịch sử di chuyển trong kho được cấp"),
 ];
 impl ToolCall {
     pub fn name(&self) -> &'static str {
@@ -172,6 +174,7 @@ impl ToolCall {
             Self::GetDeadStockProducts(_) => REGISTRY[12].0,
             Self::GetKnowledge(_) => REGISTRY[13].0,
             Self::GetSupportedCapabilities(_) => REGISTRY[14].0,
+            Self::GetStorage(_) => REGISTRY[15].0,
         }
     }
 }
@@ -278,13 +281,18 @@ pub fn capabilities() -> Value {
         "planner":"DETERMINISTIC","model_assisted_planning":"DISABLED_EXECUTION_AUTHORITY","model_interpretation":"DISABLED_BY_CONFIGURATION",
         "read_only":true,"maximum_steps":4,"maximum_tool_attempts":4,"maximum_llm_calls":2,"maximum_transient_retries":1,
         "maximum_records_per_tool":20,"maximum_context_entries":5,"overall_timeout_seconds":30,"tool_timeout_seconds":5,
-        "unsupported":["sales revenue/profit","historical monetary valuation","forecasting","inventory mutation","approval","role mutation","SQL","shell","filesystem","arbitrary network","credentials","background goals","knowledge self-update"]})
+        "human_confirmation_workflows":["prepare stock IN/OUT", "ADMIN/MANAGER approve or reject stock document", "storage allocation/transfer/stocktake through scoped business forms"],"unsupported":["sales revenue/profit","historical monetary valuation","forecasting","direct inventory mutation","autonomous approval","role mutation","SQL","shell","filesystem","arbitrary network","credentials","background goals","knowledge self-update"]})
 }
 
 pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Result<ToolResult> {
     let actor = authorized_actor(state, original).await?;
+    if let ToolCall::GetStorage(args)=call {
+        let data=super::storage::execute(state,&actor,args).await?;
+        let partial=data.as_object().is_some_and(|map|map.values().any(|v|v["truncated"]==true));
+        return Ok(ToolResult{tool:call.name().into(),authority:"LIVE_DATABASE".into(),source:"PostgreSQL physical storage since cutover".into(),as_of:json!(Utc::now()),scope:json!({"warehouse_id":args.warehouse_id}),data,partial});
+    }
     if let ToolCall::GetKnowledge(query) = call {
-        let data = knowledge::retrieve(query, &actor.role);
+        let data = crate::knowledge_graph::retrieve_augmented(query, &actor.role);
         if data["status"] == "INVALID_REQUEST" {
             return Err(ApiError::bad("Knowledge query vượt typed bounds"));
         }

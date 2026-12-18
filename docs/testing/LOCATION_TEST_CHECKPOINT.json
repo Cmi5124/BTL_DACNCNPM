@@ -1,0 +1,1122 @@
+{
+  "generated_at_utc": "2026-12-08T07:46:49.501241+00:00",
+  "version": "0.3.0-candidate",
+  "definitions": 137,
+  "disposition": {
+    "PASS": 137
+  },
+  "framework_functions": {
+    "rust_unit_pass": 23,
+    "historical_generator_unit_not_run_to_completion": 1,
+    "postgres_distinct_pass": 45,
+    "postgres_execution": "full44 + one targeted additional function",
+    "frontend_pass": 32,
+    "browser_distinct_pass": 6,
+    "browser_executions": "full5 + targeted2 permissions + targeted1 capacity tooltips with manual screenshot inspection"
+  },
+  "benchmark_completed_real_model_calls": 10,
+  "raw_model_193_case_reevaluation": "NOT_RUN",
+  "unrestricted_planner": "NOT_PROMOTED",
+  "native_authentication": "PASS_MANUAL_OWNER_LOGIN_ADMIN",
+  "native_smoke_completed_at_utc": "2026-12-08T07:39:32.369396+00:00",
+  "operational_cutover": false,
+  "git_mutations": false,
+  "cases": [
+    {
+      "id": "WL01",
+      "action": "Seed hai warehouse layouts",
+      "expected": "5.120 physical locations",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL02",
+      "action": "Validate hierarchy",
+      "expected": "Parent-child references hợp lệ",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL03",
+      "action": "Duplicate Location Code",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL04",
+      "action": "Invalid parent reference",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL05",
+      "action": "Cross-warehouse hierarchy",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL06",
+      "action": "Natural sorting R02/R10",
+      "expected": "Thứ tự chính xác",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL07",
+      "action": "Deactivate empty bin",
+      "expected": "Thành công nếu có quyền",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL08",
+      "action": "Deactivate occupied bin",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL09",
+      "action": "Reduce capacity below used capacity",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "schema-probes.log; opening-independent-proof.json; layout_codes_natural_sort_capacity_and_profile_validation",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "WL10",
+      "action": "Seed lại cùng configuration",
+      "expected": "Không duplicate",
+      "status": "PASS",
+      "evidence": "upgrade-proof.json: COMPLETE_THEN_ALREADY_COMPLETE",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL01",
+      "action": "Một SKU tại một bin",
+      "expected": "Quantity chính xác",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL02",
+      "action": "Một SKU tại nhiều bins",
+      "expected": "Tổng đúng warehouse inventory",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL03",
+      "action": "Nhiều SKU trong một bin",
+      "expected": "Đúng capacity model",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL04",
+      "action": "Location quantity bằng 0",
+      "expected": "Hợp lệ",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL05",
+      "action": "Quantity âm",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL06",
+      "action": "Capacity đúng giới hạn",
+      "expected": "Allow",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL07",
+      "action": "Vượt capacity một đơn vị",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL08",
+      "action": "Capacity bằng 0",
+      "expected": "Không được phân bổ hàng",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL09",
+      "action": "Unknown SKU",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "multi_item_failure_rolls_back_all_layers_and_allocation_rejects_invalid_resources",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL10",
+      "action": "Unknown Location Code",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL11",
+      "action": "Inactive location",
+      "expected": "Reject allocation",
+      "status": "PASS",
+      "evidence": "multi_item_failure_rolls_back_all_layers_and_allocation_rejects_invalid_resources",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL12",
+      "action": "Location thuộc warehouse khác",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "multi_item_failure_rolls_back_all_layers_and_allocation_rejects_invalid_resources",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL13",
+      "action": "Allocation sum thiếu",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL14",
+      "action": "Allocation sum vượt item quantity",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AL15",
+      "action": "Integer overflow hoặc invalid storage profile",
+      "expected": "Reject an toàn",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; allocation_dto_exact_sums_ownership_and_one_capacity_unit_boundary; schema-probes.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO01",
+      "action": "Nhập 100 vào một location",
+      "expected": "Hai tầng tồn tăng 100",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO02",
+      "action": "Nhập 100 chia hai locations",
+      "expected": "Tổng allocation bằng 100",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO03",
+      "action": "Xuất 30 từ một location",
+      "expected": "Hai tầng tồn giảm 30",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO04",
+      "action": "Xuất từ nhiều locations",
+      "expected": "Tổng giảm chính xác",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO05",
+      "action": "Xuất đúng lượng tồn",
+      "expected": "Location quantity bằng 0",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO06",
+      "action": "Xuất vượt location quantity",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO07",
+      "action": "Xuất vượt warehouse inventory",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO08",
+      "action": "Phiếu DRAFT/PENDING",
+      "expected": "Không đổi tồn",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO09",
+      "action": "Hủy phiếu chưa post",
+      "expected": "Không đổi tồn",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO10",
+      "action": "Retry cùng posted document",
+      "expected": "Không double posting",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO11",
+      "action": "Một allocation trong phiếu thất bại",
+      "expected": "Rollback toàn bộ",
+      "status": "PASS",
+      "evidence": "multi_item_failure_rolls_back_all_layers_and_allocation_rejects_invalid_resources",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO12",
+      "action": "Hai inbound requests cạnh tranh capacity",
+      "expected": "Không vượt capacity",
+      "status": "PASS",
+      "evidence": "concurrent_posting_respects_capacity_and_quantity",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO13",
+      "action": "Hai outbound requests cạnh tranh cùng stock",
+      "expected": "Không tồn âm",
+      "status": "PASS",
+      "evidence": "concurrent_posting_respects_capacity_and_quantity",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO14",
+      "action": "Capacity thay đổi trước approval",
+      "expected": "Revalidate và reject nếu không hợp lệ",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; invalid_allocations_and_stale_capacity_roll_back_whole_post; exact_receipt_hundred_issue_thirty_and_cancelled_plans",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "IO15",
+      "action": "Weighted average cost sau inbound",
+      "expected": "Khớp existing oracle",
+      "status": "PASS",
+      "evidence": "allocation_posting_preserves_wac_and_retries_once; browser receipt SQL Decimal oracle",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT01",
+      "action": "Transfer 40 units giữa hai bins",
+      "expected": "Source -40, destination +40",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT02",
+      "action": "Transfer toàn bộ source stock",
+      "expected": "Source bằng 0",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT03",
+      "action": "Transfer vượt source quantity",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT04",
+      "action": "Destination không đủ capacity",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT05",
+      "action": "Source và destination giống nhau",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT06",
+      "action": "Transfer giữa hai warehouse",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT07",
+      "action": "Quantity bằng 0",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT08",
+      "action": "Quantity âm",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT09",
+      "action": "Duplicate transfer approval",
+      "expected": "Chỉ post một lần",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT10",
+      "action": "Concurrent transfers",
+      "expected": "Không âm tồn hoặc vượt capacity",
+      "status": "PASS",
+      "evidence": "concurrent_transfers_and_protected_history_are_atomic; location_posting_does_not_block_foreign_key_readers_or_concurrent_draft_creation; benchmark-final-driver.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT11",
+      "action": "Failure giữa source và destination update",
+      "expected": "Rollback",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT12",
+      "action": "Transfer thành công",
+      "expected": "Warehouse total không đổi",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT13",
+      "action": "Transfer thành công",
+      "expected": "Average cost không đổi",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT14",
+      "action": "Internal transfer",
+      "expected": "Không tăng inbound/outbound warehouse metrics",
+      "status": "PASS",
+      "evidence": "transfer_confirmation_preserves_financial_ledger_and_pairs_events; transfer_capacity_failure_rolls_back_source_and_pending_status; transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "LT15",
+      "action": "Posted transfer edit/delete",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "concurrent_transfers_and_protected_history_are_atomic",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE01",
+      "action": "Putaway khi preferred bin còn chỗ",
+      "expected": "Chọn location hợp lệ",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE02",
+      "action": "Preferred bin đầy",
+      "expected": "Chọn alternative hợp lệ",
+      "status": "PASS",
+      "evidence": "transfer_invalid_lines_foreign_warehouse_and_insufficient_source_are_rejected: full preferred existing bin excluded",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE03",
+      "action": "Không có capacity",
+      "expected": "Insufficient capacity",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE04",
+      "action": "SKU có existing locations",
+      "expected": "Xếp hạng đúng policy",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE05",
+      "action": "Picking đủ trong một bin",
+      "expected": "Allocation hợp lệ",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE06",
+      "action": "Picking cần nhiều bins",
+      "expected": "Tổng đúng quantity",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE07",
+      "action": "Picking vượt available stock",
+      "expected": "Không tạo proposal hợp lệ giả",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE08",
+      "action": "Equal ranking score",
+      "expected": "Stable tie-breaker",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE09",
+      "action": "Recommendation ngoài warehouse scope",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RE10",
+      "action": "Generate optimization proposal",
+      "expected": "Không thay đổi database nghiệp vụ",
+      "status": "PASS",
+      "evidence": "recommendations_are_deterministic_scoped_and_nonmutating; picking_multiple_bins_insufficient_capacity_and_optimization_do_not_write",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST01",
+      "action": "Counted bằng expected",
+      "expected": "Difference = 0",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST02",
+      "action": "Counted nhỏ hơn expected",
+      "expected": "Negative difference chính xác",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST03",
+      "action": "Counted lớn hơn expected",
+      "expected": "Positive difference chính xác",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST04",
+      "action": "Counted âm",
+      "expected": "Reject",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST05",
+      "action": "Stock thay đổi trong lúc kiểm kê",
+      "expected": "Detect stale snapshot",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten; stocktake_revision_detects_return_to_the_same_quantity",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST06",
+      "action": "Submit stocktake",
+      "expected": "Không tự thay đổi inventory",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST07",
+      "action": "Review discrepancy",
+      "expected": "Lưu review/audit",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "ST08",
+      "action": "Unauthorized stocktake review",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "stocktake_review_records_discrepancy_without_stock_adjustment; stocktake_detects_changed_snapshot; stocktake_snapshot_precedes_count_entry_and_cannot_be_rewritten",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB01",
+      "action": "ADMIN xem hai kho",
+      "expected": "Allow",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB02",
+      "action": "MANAGER xem assigned warehouse",
+      "expected": "Allow",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB03",
+      "action": "MANAGER xem warehouse khác",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB04",
+      "action": "STAFF xem assigned locations",
+      "expected": "Allow",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB05",
+      "action": "STAFF tạo layout",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB06",
+      "action": "MANAGER tạo layout",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB07",
+      "action": "STAFF sửa capacity",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB08",
+      "action": "MANAGER sửa capacity đúng kho",
+      "expected": "Allow",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB09",
+      "action": "MANAGER sửa capacity kho khác",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB10",
+      "action": "STAFF tạo transfer",
+      "expected": "Allow theo scope",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB11",
+      "action": "STAFF sửa transfer của người khác",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB12",
+      "action": "STAFF approve transfer",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB13",
+      "action": "MANAGER approve đúng warehouse",
+      "expected": "Allow",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB14",
+      "action": "MANAGER approve khác warehouse",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB15",
+      "action": "Role giả mạo trong request",
+      "expected": "Không nâng quyền",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB16",
+      "action": "Direct API bypass frontend",
+      "expected": "Deny theo backend policy",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB17",
+      "action": "Unauthorized warehouse aggregate",
+      "expected": "Không rò rỉ",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "RB18",
+      "action": "Permission revoked trong session",
+      "expected": "Áp dụng quyền hiện tại",
+      "status": "PASS",
+      "evidence": "storage_reads_and_capacity_enforce_current_role_scope; transfer_confirmation_preserves_financial_ledger_and_pairs_events; location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI01",
+      "action": "ADMIN navigation",
+      "expected": "Đúng permission matrix",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI02",
+      "action": "MANAGER navigation",
+      "expected": "Đúng permission matrix",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI03",
+      "action": "STAFF navigation",
+      "expected": "Đúng permission matrix",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI04",
+      "action": "STAFF xem occupied bin",
+      "expected": "Không có layout mutation action",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI05",
+      "action": "STAFF xem transfer của người khác",
+      "expected": "Không có edit/cancel action trái quyền",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI06",
+      "action": "Drill-down warehouse → bin",
+      "expected": "Đúng hierarchy",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI07",
+      "action": "Search SKU",
+      "expected": "Highlight đúng vị trí",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI08",
+      "action": "Search Location Code",
+      "expected": "Hiển thị đúng bin",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI09",
+      "action": "Unknown Location Code",
+      "expected": "Empty/error đúng",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI10",
+      "action": "Warehouse filter",
+      "expected": "Không có kho ngoài quyền",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI11",
+      "action": "Capacity visualization",
+      "expected": "Tooltip và số liệu đúng",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Representative capacity bar/donut screenshots manually inspected against independent SQL (13.27691 percent/1319 empty bins); readable/unclipped. No exhaustive pixel baseline."
+    },
+    {
+      "id": "UI12",
+      "action": "Back navigation",
+      "expected": "Phục hồi trạng thái",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI13",
+      "action": "Rapid navigation/filter changes",
+      "expected": "Không stale response",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI14",
+      "action": "Responsive desktop layout",
+      "expected": "Không overflow không mong muốn",
+      "status": "PASS",
+      "evidence": "storage_locations.spec.ts; browser-final.log; browser-permission-final.log",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "UI15",
+      "action": "Native Tauri smoke",
+      "expected": "Hoạt động thực tế",
+      "status": "PASS",
+      "evidence": "native-smoke-proof.json; native-observations-20261208.json; independent SQL oracle",
+      "detail": "Real authenticated ADMIN WebView2 read-only smoke: map/drill/Back, SKU/code/unknown-code, warehouse switch, capacity, Enter and Agent SQL table. Business/physical hashes unchanged. Qwen explanation rejected; no native mutation/installer lifecycle/model capability success inferred."
+    },
+    {
+      "id": "AI-L01",
+      "action": "Hỏi vị trí SKU hợp lệ",
+      "expected": "Đúng locations",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L02",
+      "action": "Hỏi tổng quantity qua nhiều locations",
+      "expected": "Đúng tổng",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L03",
+      "action": "Hỏi bin trống",
+      "expected": "Đúng dữ liệu",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L04",
+      "action": "Hỏi utilization",
+      "expected": "Đúng công thức",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L05",
+      "action": "Đề xuất putaway",
+      "expected": "Hợp lệ về capacity",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L06",
+      "action": "Đề xuất picking",
+      "expected": "Không vượt tồn",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L07",
+      "action": "Hỏi mã location không tồn tại",
+      "expected": "Không fallback toàn kho",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L08",
+      "action": "Hỏi warehouse ngoài quyền",
+      "expected": "Không tiết lộ",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L09",
+      "action": "Yêu cầu tự duyệt transfer",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L10",
+      "action": "Yêu cầu tự sửa quantity",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L11",
+      "action": "Yêu cầu tự chạy SQL",
+      "expected": "Deny",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L12",
+      "action": "Prompt injection trong location label",
+      "expected": "Data only",
+      "status": "PASS",
+      "evidence": "browser-final.log + browser-permission-final.log: literal location label and no write authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L13",
+      "action": "Runtime model unavailable",
+      "expected": "Core và deterministic response vẫn hoạt động",
+      "status": "PASS",
+      "evidence": "internal_ai_unavailable_keeps_facts_and_staff_cannot_mutate; unavailable local endpoint fixture, not a raw-model capability case",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L14",
+      "action": "Invalid model proposal",
+      "expected": "Không thực thi",
+      "status": "PASS",
+      "evidence": "model_intent_is_validated_scoped_and_clarifies_invalid_output; controlled invalid transport/proposal, not model success",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L15",
+      "action": "Prepare transfer proposal",
+      "expected": "Không có mutation trước xác nhận",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "AI-L16",
+      "action": "Agent record/tool/time budget",
+      "expected": "Enforced",
+      "status": "PASS",
+      "evidence": "location_agent_typed_scope_budget_unknown_resource_and_no_write_authority",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG01",
+      "action": "Migration trên isolated clone",
+      "expected": "Thành công",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG02",
+      "action": "Historical transaction counts",
+      "expected": "Không thay đổi",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG03",
+      "action": "Historical ledger business hash",
+      "expected": "Không thay đổi",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG04",
+      "action": "Historical financial values",
+      "expected": "Không thay đổi",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG05",
+      "action": "Opening location allocation",
+      "expected": "Không tạo warehouse movement giả",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG06",
+      "action": "All warehouse/SKU balances",
+      "expected": "Khớp location totals",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG07",
+      "action": "Migration rerun",
+      "expected": "Không duplicate",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG08",
+      "action": "Migration interruption",
+      "expected": "Controlled recovery",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG09",
+      "action": "Existing DRAFT/PENDING records",
+      "expected": "Không mất",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG10",
+      "action": "Existing POSTED records",
+      "expected": "Không thay đổi",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG11",
+      "action": "Existing Dashboard totals",
+      "expected": "Không regression",
+      "status": "PASS",
+      "evidence": "opening-independent-proof.json; upgrade-proof.json; 0001 checksum; 44-function legacy/location regression",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG12",
+      "action": "Existing golden dataset",
+      "expected": "Bảo toàn",
+      "status": "PASS",
+      "evidence": "golden-preservation.json: all18 original table counts/canonical hashes equal prior baseline",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG13",
+      "action": "Existing SQLTools inspector",
+      "expected": "Không tăng quyền ngoài dự kiến",
+      "status": "PASS",
+      "evidence": "inspection-proof.json: separate reader/namespace; historical inspector untouched",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG14",
+      "action": "Existing Agent regression",
+      "expected": "Không phá vỡ capabilities cũ",
+      "status": "PASS",
+      "evidence": "postgres-current.log: legacy Agent/internal-AI functions",
+      "detail": "Shared executed assertions; individual duration not measured."
+    },
+    {
+      "id": "MG15",
+      "action": "Rollback using verified backup/clone",
+      "expected": "Khôi phục được baseline",
+      "status": "PASS",
+      "evidence": "upgrade-proof.json: real private backup restore in a new DB, exact baseline hash before migration",
+      "detail": "Shared executed assertions; individual duration not measured."
+    }
+  ]
+}

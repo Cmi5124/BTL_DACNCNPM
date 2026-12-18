@@ -31,6 +31,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         seed::run(&db, args.get(2).map(String::as_str).unwrap_or("golden")).await?;
         return Ok(());
     }
+    if command == "location-seed" {
+        if std::env::var("APP_ENV").unwrap_or_default() != "test" {
+            return Err("location-seed currently requires the isolated v0.3 test clone".into());
+        }
+        println!("{}", ai_ims_backend::location_seed::run(&db).await?);
+        return Ok(());
+    }
     // Owner-operated local evaluation command; never an Agent tool or API route.
     if command == "model-probe" {
         use std::io::Read;
