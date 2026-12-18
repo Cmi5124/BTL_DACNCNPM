@@ -13,7 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Preformatted, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[2]
-REMOTE = 'https://github.com/Cmi5124/BTL_DACNCNPM/blob/codex/techsupply-v020-historical-agent/'
+VERSION = json.loads((ROOT/'apps/desktop/package.json').read_text(encoding='utf-8'))['version']
 
 
 def inline(text, pdf=False):
@@ -22,7 +22,7 @@ def inline(text, pdf=False):
     def link(match):
         target = match[2]
         if pdf and not target.startswith(('http:', 'https:', '#')):
-            target = REMOTE + target
+            target = (ROOT/target).resolve().as_uri()
         return '<a href="' + html.escape(target, quote=True) + '">' + match[1] + '</a>'
     return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', link, value)
 
@@ -79,7 +79,7 @@ def main():
     for name, filename in [('Guide','arial.ttf'),('Guide-Bold','arialbd.ttf')]:
         pdfmetrics.registerFont(TTFont(name,str(Path('C:/Windows/Fonts')/filename)))
     pdfmetrics.registerFontFamily('Guide',normal='Guide',bold='Guide-Bold',italic='Guide',boldItalic='Guide-Bold')
-    body=ParagraphStyle('Body',fontName='Guide',fontSize=10.5,leading=16,spaceAfter=10,textColor=colors.HexColor('#243b32'),alignment=TA_LEFT)
+    body=ParagraphStyle('Body',fontName='Guide',fontSize=10.5,leading=16,spaceAfter=10,textColor=colors.HexColor('#243b32'),alignment=TA_LEFT,allowWidows=0,allowOrphans=0)
     heading=ParagraphStyle('Heading',parent=body,fontName='Guide-Bold',fontSize=16,leading=21,spaceBefore=19,spaceAfter=10,keepWithNext=True)
     cover=ParagraphStyle('Title',parent=heading,fontSize=25,leading=32,spaceAfter=22)
     cell=ParagraphStyle('Cell',parent=body,fontSize=9,leading=13,spaceAfter=0)
@@ -95,14 +95,14 @@ def main():
                 contents = Table(navigation_rows,colWidths=[252,253],hAlign='LEFT')
                 contents.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#eef5f0')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),10),('RIGHTPADDING',(0,0),(-1,-1),10),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
                 story.extend([contents,Spacer(1,18)])
-        elif kind=='code':story.append(Preformatted(html.escape(value),code,maxLineLength=92))
+        elif kind=='code':story.append(Preformatted(value,code,maxLineLength=92))
         elif kind=='table':
             table=Table([[Paragraph(inline(v,pdf=True),cell) for v in row] for row in value],colWidths=[175,330],repeatRows=1,hAlign='LEFT')
             table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#eef5f0')),('GRID',(0,0),(-1,-1),.4,colors.HexColor('#dce5df')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),9),('RIGHTPADDING',(0,0),(-1,-1),9),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]))
             story.extend([table,Spacer(1,12)])
     def footer(canvas,doc):
-        canvas.saveState();canvas.setFont('Guide',8);canvas.setFillColor(colors.HexColor('#64776c'));canvas.drawString(45,25,'TechSupply 0.2.3 | Hướng dẫn sử dụng và phát triển');canvas.drawRightString(A4[0]-45,25,f'Trang {doc.page}');canvas.restoreState()
-    output=ROOT/'artifacts/deliverables/TechSupply-DevDoc-0.2.3.pdf';output.parent.mkdir(parents=True,exist_ok=True)
+        canvas.saveState();canvas.setFont('Guide',8);canvas.setFillColor(colors.HexColor('#64776c'));canvas.drawString(45,25,f'TechSupply {VERSION} | Hướng dẫn sử dụng và phát triển');canvas.drawRightString(A4[0]-45,25,f'Trang {doc.page}');canvas.restoreState()
+    output=ROOT/f'artifacts/deliverables/TechSupply-DevDoc-{VERSION}.pdf';output.parent.mkdir(parents=True,exist_ok=True)
     SimpleDocTemplate(str(output),pagesize=A4,rightMargin=45,leftMargin=45,topMargin=42,bottomMargin=44,title=title,author='TechSupply').build(story,onFirstPage=footer,onLaterPages=footer)
     print(json.dumps({'html':str(html_path),'pdf':str(output),'sections':len(headings),'source':'DEV_DOC.md'},ensure_ascii=False))
 

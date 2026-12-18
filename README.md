@@ -1,4 +1,39 @@
-# TechSupply v0.2.4
+# TechSupply 0.3.0 - demo quản lý kho hàng tiêu dùng
+
+**Đề tài 47** · [Website quản lý kho hàng tiêu dùng và mô phỏng vận hành](docs/dev/CONSUMER_WEB.md). Bản demo chạy tại [127.0.0.1:5174](http://127.0.0.1:5174/) với cơ sở dữ liệu thử riêng. Chọn **Mô phỏng vận hành** để xem kho 2D/3D và thử 10 bài toán.
+
+Trên Windows, đọc [cách chuẩn bị máy mới](docs/dev/CONSUMER_WEB.md) rồi chạy các lệnh sau ở thư mục gốc. Nếu đã có môi trường demo thì chỉ cần lệnh cuối.
+
+```powershell
+npm.cmd ci --prefix apps/desktop
+pwsh -File infrastructure/scripts/setup-consumer.ps1
+python infrastructure/scripts/consumer-web.py --build
+```
+
+Web dùng cổng 5174, API dùng cổng 18087. Đăng nhập bằng `admin` và mật khẩu riêng trên máy theo hướng dẫn cài đặt. Thay đổi tham số mô phỏng chỉ tạo kết quả xem thử. Duyệt phiếu ở màn hình nghiệp vụ sẽ thay đổi tồn kho demo.
+
+- [Cách chạy và phân tích ca tải PF13](docs/testing/PF13.md)
+- [Sổ kiểm thử Excel với kịch bản và kết quả từng lượt](outputs/techsupply-47-20261218-145656/TechSupply-47-Kiem-thu.xlsx)
+
+## Bản desktop thử nghiệm
+
+TechSupply quản lý nhập, xuất và tồn kho. Bản 0.3 bổ sung vị trí khu, dãy, kệ, tầng và ô, phân bổ phiếu, chuyển ô trong cùng kho, kiểm kê ghi nhận chênh lệch và phân tích sức chứa. Bản thử desktop dùng bản sao PostgreSQL riêng ở API 18086. Bản 0.2.5 ở API 18082 và dữ liệu đang dùng vẫn được giữ riêng.
+
+- [Hướng dẫn người dùng/dev dễ đọc](DEV_DOC.html), [bản Markdown](DEV_DOC.md).
+- [Vị trí kho: quy trình, kiến trúc, quyền và rollback](docs/dev/WAREHOUSE_LOCATIONS.md).
+- [Database và SQLTools](README_DATABASE.md); mật khẩu chỉ ở `.secrets/README_DATABASE.md` trên máy local.
+- [Báo cáo hiện tại](docs/testing/LOCATION_V030_REPORT.md), [137 anchor](docs/testing/LOCATION_TEST_MATRIX.md), [hiệu năng đo thật](docs/testing/LOCATION_PERFORMANCE_REPORT.md).
+
+Trên máy bàn giao, clone và proof đã được chuẩn bị. Chạy candidate bằng `python tests/location_candidate.py start`; mở `artifacts/location-v030-20261205T102558Z/TechSupply-Candidate-0.3.0.exe`. Build lại bằng `python tests/location_candidate.py build` và `python tests/location_native.py`. Các helper kiểm namespace và từ chối database/proof khác. Đây chưa phải bootstrap tự động cho một máy trống.
+
+Muốn mở lại bản đang dùng, chạy `./infrastructure/scripts/start-historical.ps1 -RetainedRuntime -WithAI`. Script chỉ start các container đã xác minh, không build/migrate/seed bằng source0.3. Chế độ build historical cũ từ chối khi version source khác version runtime, tránh nâng cấp nhầm database đang dùng.
+
+Đã chạy SQL/API/browser, so dữ liệu độc lập, build native/NSIS. Native ADMIN smoke chỉ đọc đã chạy08/12/2026, đối chiếu SQL và giữ nguyên dữ liệu; [phạm vi đã kiểm](docs/testing/LOCATION_NATIVE_SMOKE_2026-12-08.md). Chưa suy mọi luồng ghi hoặc installer lifecycle đạt. Qwen local đang bật để diễn giải và hỗ trợ phân loại ý định giới hạn, backend giữ quyền thực thi. Graph RAG dùng tham chiếu entry + Unicode chunks + BM25 rerank; chưa có learned reranker. Chất lượng ngữ nghĩa Qwen còn hạn chế, các model FAIL cũ vẫn giữ nguyên. Source theo [AGPL-3.0-only](LICENSE).
+
+<details>
+<summary>Tài liệu và kết quả baseline trước0.3 - giữ để tra cứu lịch sử</summary>
+
+# TechSupply v0.2.5 local / v0.3.0 đang triển khai
 
 Ứng dụng quản lý kho native Windows: phiếu nhập/xuất có phê duyệt, tồn kho và giá vốn bình quân, phân quyền theo kho, báo cáo lịch sử và trợ lý tra cứu/chuẩn bị phiếu có xác nhận. Dữ liệu TechSupply Việt Nam là giả định phục vụ học tập. Tên app, cửa sổ, installer và shortcut hiện là **TechSupply**; mã nội bộ AI-IMS được giữ để tương thích.
 
@@ -13,6 +48,10 @@ Bản 0.2.2 bật Qwen local diễn giải từ Knowledge/dữ liệu nội bộ
 Bản 0.2.3 hỗ trợ chuẩn bị phiếu nhập/xuất trong chat: nhập mã/số lượng/kho → **Kiểm tra phiếu** → xem/sửa form → **Tạo và gửi phê duyệt**. Chỉ xác nhận form mới tạo phiếu; tồn kho đổi khi ADMIN/MANAGER đúng kho duyệt. Enter gửi câu hỏi, Shift+Enter xuống dòng. [Phạm vi, ví dụ và kiểm chứng](docs/testing/AGENT_DOCUMENTS_V023_REPORT.md).
 
 Bản 0.2.4 sửa nhận diện câu tạo phiếu có từ xen giữa, liệt kê đúng số vị trí thiếu được yêu cầu và hiển thị đủ tooltip biểu đồ tròn. Các yêu cầu nội bộ chưa rõ sẽ hỏi lại. [Kiểm tra và giới hạn 0.2.4](docs/testing/AGENT_ROUTING_TOOLTIP_V024_REPORT.md).
+
+Bản local 0.2.5 trình bày danh sách của trợ lý thành bảng, hỏi tiếp khi lập phiếu thiếu thông tin và cho người có quyền xem trước rồi xác nhận duyệt/từ chối trong chat. Qwen chỉ được phân loại một ý định trong danh sách đóng; backend kiểm tham số, phiên đăng nhập, role và kho. Knowledge có Graph RAG theo liên kết nguồn đã duyệt, chia đoạn Unicode và xếp hạng BM25. Đây chưa phải model lập kế hoạch tự do. [Bằng chứng và giới hạn](docs/testing/AGENT_CONVERSATION_GRAPH_V025_REPORT.md).
+
+Master 0.3.0 đang được thực hiện trên database clone có backup riêng. Lớp vị trí kho chưa được đưa vào database đang sử dụng; không coi source đang phát triển là bản phát hành hoàn tất. [Kế hoạch và cổng kiểm tra](docs/dev/IMPLEMENTATION_V030.md).
 
 ## Kết quả nền 0.2.0 được giữ nguyên
 
@@ -31,7 +70,7 @@ Windows 11; Docker Desktop Linux Engine/Compose; PowerShell 7 và Python; Node/n
 Chạy trong **PowerShell 7** tại root repo:
 
 ```powershell
-./infrastructure/scripts/start-historical.ps1 -WithAI
+./infrastructure/scripts/start-historical.ps1 -RetainedRuntime -WithAI
 docker compose --env-file .env.historical -p ai-ims-history -f compose.yaml -f compose.historical.yaml exec -T backend /app/ai-ims-backend seed historical
 Invoke-RestMethod http://127.0.0.1:18082/ready
 ```
@@ -40,7 +79,7 @@ Script tạo cấu hình/secrets ngẫu nhiên lần đầu, không ghi đè fil
 
 API mặc định desktop v0.2 là `http://127.0.0.1:18082`. VITE_API_URL có thể override lúc dev/build để chọn test/rollback. PostgreSQL và AI không publish host port mặc định. Inspection là opt-in loopback riêng.
 
-**Tài khoản/mật khẩu demo đầy đủ và mật khẩu SQLTools inspector thật nằm trong file local-only [`.secrets/README_DATABASE.md`](.secrets/README_DATABASE.md)**, không có trên GitHub. Xem [README_DATABASE](README_DATABASE.md) để tạo bản local, kết nối SQLTools và kiểm tra quyền. Không dùng credential runtime/migrator cho SQLTools. Tài khoản: admin; manager/staff của WH001; manager2/staff2–5 của WH002. Mật khẩu shared demo do setup sinh, không ghi cứng trong UI/tài liệu công khai.
+Tài khoản và mật khẩu của bản lịch sử cùng mật khẩu SQLTools chỉ nằm trên máy đã cấu hình, trong `.secrets/README_DATABASE.md`. Xem [README_DATABASE](README_DATABASE.md) để tạo tài liệu cục bộ, kết nối SQLTools và kiểm tra quyền. Không dùng tài khoản runtime hay migrator cho SQLTools. Bản lịch sử có admin, manager và staff ở WH001, manager2 cùng staff2 đến staff5 ở WH002.
 
 ## Desktop và installer
 
@@ -76,3 +115,5 @@ Rollback: đóng TechSupply, giữ nguyên `.env`/volume demo cũ, chạy lại 
 ## Giấy phép
 
 Copyright (C) 2026 Cmi5124. Mã nguồn/tài liệu gốc TechSupply (AI-IMS) theo **GNU Affero General Public License v3.0 only**, SPDX `AGPL-3.0-only`, xem [LICENSE](LICENSE). Không cấp phép kép Apache. Dependency/model giữ license của chúng; xem manifest, lockfiles và DECISIONS. Không đóng gói model/dependency cache vào repo.
+
+</details>
