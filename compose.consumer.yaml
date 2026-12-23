@@ -2,3 +2,7 @@
 services:
   backend:
     image: ai-ims-backend:consumer-47
+    environment:
+      TECHSUPPLY_WEB_AUTH_FILE: /run/web-auth/settings.json
+    volumes:
+      - ./.secrets/consumer-auth:/run/web-auth:ro

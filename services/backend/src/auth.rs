@@ -27,7 +27,44 @@ pub struct Actor {
     pub role: String,
     pub token_hash: String,
 }
+#[derive(Clone, Copy)]
+pub(crate) enum WebDuty {
+    Prepare,
+    Review,
+    ReviewStock,
+    Operations,
+    Administration,
+}
+
+impl WebDuty {
+    fn permits(self, role: &str) -> bool {
+        match self {
+            Self::Prepare => role == "STAFF",
+            Self::Review => role == "MANAGER",
+            Self::ReviewStock => matches!(role, "MANAGER" | "ADMIN"),
+            Self::Operations => matches!(role, "STAFF" | "MANAGER"),
+            Self::Administration => role == "ADMIN",
+        }
+    }
+}
+
 impl Actor {
+    pub(crate) fn web_duty(&self, state: &AppState, duty: WebDuty) -> Result<()> {
+        if state.web_auth.is_some() && !duty.permits(&self.role) {
+            return Err(ApiError::forbidden());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn document_action(&self, state: &AppState, action: &str) -> Result<()> {
+        let duty = match action {
+            "submit" => WebDuty::Prepare,
+            "post" | "review" | "cancel" => WebDuty::Review,
+            _ => return Err(ApiError::missing()),
+        };
+        self.web_duty(state, duty)
+    }
+
     pub fn admin(&self) -> Result<()> {
         if self.role == "ADMIN" {
             Ok(())
@@ -42,7 +79,11 @@ impl Actor {
             Err(ApiError::forbidden())
         }
     }
-    pub async fn scope<'e>(&self, executor: impl sqlx::Executor<'e, Database = sqlx::Postgres>, warehouse: Uuid) -> Result<()> {
+    pub async fn scope<'e>(
+        &self,
+        executor: impl sqlx::Executor<'e, Database = sqlx::Postgres>,
+        warehouse: Uuid,
+    ) -> Result<()> {
         let allowed:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM warehouses w WHERE w.id=$1 AND ($2 OR EXISTS(SELECT 1 FROM user_warehouses uw WHERE uw.user_id=$3 AND uw.warehouse_id=w.id)))").bind(warehouse).bind(self.role=="ADMIN").bind(self.id).fetch_one(executor).await?;
         if allowed {
             Ok(())
@@ -68,11 +109,17 @@ impl FromRequestParts<AppState> for Actor {
             .filter(|t| t.len() == 64)
             .ok_or_else(ApiError::unauthorized)?;
         sqlx::query_as::<_,Actor>("SELECT u.id,u.username,u.display_name,r.name role,s.token_hash FROM sessions s JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active")
-            .bind(hash_token(token)).fetch_optional(&state.pool).await?.ok_or_else(ApiError::unauthorized)
+            .bind(session_hash(state,token)).fetch_optional(&state.pool).await?.ok_or_else(ApiError::unauthorized)
     }
 }
 pub fn hash_token(token: &str) -> String {
     format!("{:x}", Sha256::digest(token.as_bytes()))
+}
+pub(crate) fn session_hash(state: &AppState, token: &str) -> String {
+    match &state.web_auth {
+        Some(web) => hash_token(&format!("web:{}:{token}", web.instance)),
+        None => hash_token(token),
+    }
 }
 pub fn hash_password(password: &str) -> Result<String> {
     let salt = SaltString::encode_b64(Uuid::new_v4().as_bytes())
@@ -100,9 +147,23 @@ pub async fn login(
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     Json(input): Json<Login>,
 ) -> Result<Json<Value>> {
+    if state.web_auth.is_some() {
+        return Err(ApiError::forbidden());
+    }
     if input.username.len() > 64 || input.password.len() > 128 {
         return Err(ApiError::bad("Thông tin đăng nhập quá dài"));
     }
+    throttle(&state, peer)?;
+    let row: Option<(Uuid, String)> =
+        sqlx::query_as("SELECT id,password_hash FROM users WHERE username=$1 AND active")
+            .bind(input.username)
+            .fetch_optional(&state.pool)
+            .await?;
+    let id = check_password(&state, row, input.password).await?;
+    issue(&state, id, None).await
+}
+
+pub(crate) fn throttle(state: &AppState, peer: SocketAddr) -> Result<()> {
     {
         let mut map = state
             .login_attempts
@@ -127,36 +188,64 @@ pub async fn login(
             ));
         }
     }
-    let row: Option<(Uuid, String)> =
-        sqlx::query_as("SELECT id,password_hash FROM users WHERE username=$1 AND active")
-            .bind(input.username)
-            .fetch_optional(&state.pool)
-            .await?;
+    Ok(())
+}
+pub(crate) async fn check_password(
+    state: &AppState,
+    row: Option<(Uuid, String)>,
+    password: String,
+) -> Result<Uuid> {
     let dummy = state.dummy_password.clone();
     let hash = row.as_ref().map(|r| r.1.clone()).unwrap_or(dummy);
     let valid = tokio::task::spawn_blocking(move || {
         PasswordHash::new(&hash)
             .map(|h| {
                 Argon2::default()
-                    .verify_password(input.password.as_bytes(), &h)
+                    .verify_password(password.as_bytes(), &h)
                     .is_ok()
             })
             .unwrap_or(false)
     })
     .await
     .unwrap_or(false);
-    let id = row
-        .filter(|_| valid)
+    row.filter(|_| valid)
         .map(|r| r.0)
-        .ok_or_else(ApiError::unauthorized)?;
+        .ok_or_else(ApiError::unauthorized)
+}
+pub(crate) async fn issue(
+    state: &AppState,
+    id: Uuid,
+    version: Option<chrono::DateTime<Utc>>,
+) -> Result<Json<Value>> {
     let token = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
     let expires = Utc::now() + chrono::Duration::hours(8);
-    sqlx::query("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)")
-        .bind(hash_token(&token))
+    let hash = session_hash(state, &token);
+    let granted = if let Some(version) = version {
+        sqlx::query(
+            "INSERT INTO sessions(token_hash,user_id,expires_at)
+            SELECT $1,u.id,$3 FROM users u JOIN web_identities w ON w.user_id=u.id
+            WHERE u.id=$2 AND u.active AND w.password_changed_at=$4 FOR SHARE",
+        )
+        .bind(hash)
+        .bind(id)
+        .bind(expires)
+        .bind(version)
+        .execute(&state.pool)
+        .await?
+    } else {
+        sqlx::query(
+            "INSERT INTO sessions(token_hash,user_id,expires_at)
+            SELECT $1,id,$3 FROM users WHERE id=$2 AND active FOR SHARE",
+        )
+        .bind(hash)
         .bind(id)
         .bind(expires)
         .execute(&state.pool)
-        .await?;
+        .await?
+    };
+    if granted.rows_affected() != 1 {
+        return Err(ApiError::unauthorized());
+    }
     Ok(Json(json!({"token":token,"expires_at":expires})))
 }
 pub async fn me(State(state): State<AppState>, actor: Actor) -> Result<Json<Value>> {
@@ -168,4 +257,25 @@ pub async fn logout(State(state): State<AppState>, actor: Actor) -> Result<Json<
         .execute(&state.pool)
         .await?;
     Ok(Json(json!({"ok":true})))
+}
+
+#[cfg(test)]
+mod web_duty_tests {
+    use super::WebDuty::*;
+
+    #[test]
+    fn web_roles_do_not_inherit_one_anothers_writes() {
+        for (role, expected) in [
+            ("STAFF", [true, false, false, true, false]),
+            ("MANAGER", [false, true, true, true, false]),
+            ("ADMIN", [false, false, true, false, true]),
+            ("", [false; 5]),
+            ("UNKNOWN", [false; 5]),
+        ] {
+            assert_eq!(
+                [Prepare, Review, ReviewStock, Operations, Administration].map(|d| d.permits(role)),
+                expected
+            );
+        }
+    }
 }

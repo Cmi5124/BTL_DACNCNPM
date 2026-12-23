@@ -62,5 +62,5 @@ if ($PrepareOnly) {
 & "$PSScriptRoot/model.ps1"
 if ($LASTEXITCODE -ne 0) { throw 'Model preparation failed.' }
 Invoke-ConsumerDocker @pg up -d --no-recreate --wait postgres
-Invoke-ConsumerDocker @ai up -d --no-recreate --wait ai
+Invoke-ConsumerDocker @ai up -d --no-deps --wait ai
 Write-Output 'Ready. Run python infrastructure/scripts/consumer-web.py --build'

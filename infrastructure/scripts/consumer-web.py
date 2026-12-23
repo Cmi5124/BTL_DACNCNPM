@@ -78,11 +78,13 @@ def main():
         docker(*run, "seed", "consumer", env=env, data=secret)
     if sql(DB, "SELECT count(*) FROM seed_history WHERE name='consumer-47-v1'") != "1":
         raise SystemExit("Demo initialization did not complete")
+    sql(DB, (ROOT / "infrastructure/scripts/consumer-identities.sql").read_text(encoding="utf-8"))
     if options.db_only:
         return
     if docker("network", "inspect", "ai-ims-history_private", "--format", "{{.Internal}}", silent=True) != "true":
         raise SystemExit("Expected an internal AI network")
     service("ai-ims-history-ai-1", "ai-ims-history")
+    (ROOT / ".secrets/consumer-auth").mkdir(parents=True, exist_ok=True)
     docker(*COMPOSE, "up", "-d", "--no-deps", "--no-build", "backend", env=env)
     for _ in range(40):
         try:

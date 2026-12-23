@@ -1,15 +1,18 @@
-import type { Floor, Point, Rack } from './warehouseRoute';
-import type { Slot } from './scenarios';
+import type { Floor, MapBin, Occupancy, Point, Rack } from './warehouseRoute';
 
 export type Camera={yaw:number; pitch:number; zoom:number; offsetX:number; offsetY:number};
-export type Hit={rack:Rack; slot?:Slot; path:Path2D};
+export type Hit={rack:Rack<MapBin>; slot?:MapBin; path:Path2D};
 type XYZ = [number,number,number];
 export const defaultCamera:Camera={yaw:-.48,pitch:.64,zoom:1,offsetX:0,offsetY:0};
-export const stateColor=(slot:Slot,threshold:number)=>{
-  if (!slot.active || !slot.capacity) return '#a7b0b5';
-  if (slot.used===0) return '#e1eae9';
-  if (slot.used===slot.capacity) return '#cb5c48';
-  return slot.used*100>=threshold*slot.capacity?'#e5a044':'#429c83';
+export const binColors:Record<Occupancy,string>={
+  EMPTY:'#e1eae9', PARTIAL:'#429c83', NEAR_FULL:'#e5a044', FULL:'#cb5c48', INACTIVE:'#a7b0b5'
+};
+export const stateColor=(slot:MapBin,threshold:number|undefined)=>{
+  if (slot.occupancy) return binColors[slot.occupancy];
+  if (!slot.active || !slot.capacity) return binColors.INACTIVE;
+  if (slot.used===0) return binColors.EMPTY;
+  if (slot.used===slot.capacity) return binColors.FULL;
+  return threshold!==undefined && slot.used*100>=threshold*slot.capacity?binColors.NEAR_FULL:binColors.PARTIAL;
 };
 
 function shade(color:string,multiplier:number) {
@@ -18,8 +21,8 @@ function shade(color:string,multiplier:number) {
 
 // Orthographic camera. Each solid has real world coordinates, three visible faces
 // and its own screen-space hit polygons. This also works without GPU acceleration.
-export function drawWarehouse(ctx:CanvasRenderingContext2D, width:number, height:number, floor:Floor, flat:boolean,
-  camera:Camera, selected:string, active:string[], routes:Point[][], stops:Rack[], threshold:number, focus:string) {
+export function drawWarehouse(ctx:CanvasRenderingContext2D, width:number, height:number, floor:Floor<MapBin>, flat:boolean,
+  camera:Camera, selected:string, active:string[], routes:Point[][], stops:Rack[], threshold:number|undefined, focus:string) {
   const hits:Hit[]=[];
   const yaw=flat?0:camera.yaw, pitch=flat?Math.PI/2:camera.pitch;
   const c=Math.cos(yaw),s=Math.sin(yaw),up=Math.sin(pitch),tilt=Math.cos(pitch);
@@ -52,7 +55,7 @@ export function drawWarehouse(ctx:CanvasRenderingContext2D, width:number, height
     ctx.beginPath();ctx.roundRect(u-half,v-10,half*2,20,5);ctx.fillStyle=bg;ctx.fill();
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=fg;ctx.fillText(txt,u,v+.5);
   }
-  function solid(x:number,y:number,z:number,a:number,b:number,d:number,color:string,info?:{rack:Rack;slot?:Slot}) {
+  function solid(x:number,y:number,z:number,a:number,b:number,d:number,color:string,info?:Omit<Hit,'path'>) {
     const front=c>=0?z+d:z,side=s>=0?x+a:x;
     const surfaces=[
       path([[x,y,front],[x+a,y,front],[x+a,y+b,front],[x,y+b,front]],shade(color,c>=0 ? .92 : .78)),

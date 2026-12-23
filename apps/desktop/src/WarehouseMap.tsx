@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Minus, Plus, Scan, RotateCw } from 'lucide-react';
 import { defaultCamera, drawWarehouse, type Camera, type Hit } from './lib/drawWarehouse';
-import { rackId, segment, stop, type Floor, type tour } from './lib/warehouseRoute';
+import { rackId, segment, stop, type Floor, type MapBin, type Point, type tour } from './lib/warehouseRoute';
 import type { Day, Slot, Snapshot } from './lib/scenarios';
 
 type Props = {
@@ -12,16 +12,22 @@ const zoomBy = (camera:Camera, factor:number) => ({
   ...camera, zoom: Math.min(4,Math.max(.6,camera.zoom*factor))
 });
 
-export default function WarehouseMap({data,slots,floor,day,route,focus,choose,highlighted}:Props) {
+type StageProps = {
+  floor:Floor<MapBin>; flat:boolean; focus?:MapBin; choose:Props['choose'];
+  highlighted:string[]; route?:Props['route']; movement?:Point[][]; threshold?:number;
+};
+export function WarehouseStage({floor,flat,focus,choose,highlighted,route,movement,threshold}:StageProps) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const hits=useRef<Hit[]>([]);
   const drag=useRef<{x:number;y:number;start:Camera;moved:boolean}|null>(null);
-  const [flat,setFlat]=useState(false);
   const [view,setView]=useState(defaultCamera);
   const [size,setSize]=useState({w:0,h:0});
   const [hover,setHover]=useState('');
-  const selected=rackId(focus);
-  const rack=floor.racks.find(r=>r.id===selected)!;
+  const selected=focus?rackId(focus):'';
+  useLayoutEffect(()=>{
+    setHover('');
+    setView(old=>({...old,offsetX:0,offsetY:0}));
+  },[flat]);
 
   useEffect(()=>{
     const el=canvas.current!;
@@ -47,13 +53,9 @@ export default function WarehouseMap({data,slots,floor,day,route,focus,choose,hi
     const pixels=Math.round(size.w*dpr), rows=Math.round(size.h*dpr);
     if(el.width!==pixels || el.height!==rows){el.width=pixels;el.height=rows;}
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const movement=day?.changes.map(({index,delta})=>{
-      const r=floor.racks.find(item=>item.id===rackId(slots[index]))!;
-      return delta>0?segment(floor.inbound,stop(r),floor):segment(stop(r),floor.gate,floor);
-    }) ?? [];
     hits.current=drawWarehouse(ctx,size.w,size.h,floor,flat,view,selected,highlighted,
-      route ? [route.route] : movement,route?.order ?? [],data.threshold,focus.code);
-  },[floor,flat,view,size,day,route,selected,highlighted,slots,data.threshold,focus.code]);
+      route ? [route.route] : movement ?? [],route?.order ?? [],threshold,focus?.code ?? '');
+  },[floor,flat,view,size,movement,route,selected,highlighted,threshold,focus]);
 
   function pick(e:React.PointerEvent<HTMLCanvasElement>) {
     const el=e.currentTarget, rect=el.getBoundingClientRect(), ctx=el.getContext('2d');
@@ -64,20 +66,7 @@ export default function WarehouseMap({data,slots,floor,day,route,focus,choose,hi
       if(ctx.isPointInPath(hit.path,x,y)) return hit.slot ?? hit.rack.slots[0];
     }
   }
-  function switchMode(next:boolean) {
-    setFlat(next);setHover('');
-    setView(old=>({...old,offsetX:0,offsetY:0}));
-  }
-  const contents=[...(focus.quantity?[{sku:data.sku,name:data.name,quantity:focus.quantity}]:[]),...focus.others];
-  return <>
-    <div className="sim-bar">
-      <h2>Sơ đồ kho <small>{floor.racks.length} kệ · {slots.length} ô</small></h2>
-      <div className="sim-switch">
-        <button aria-pressed={flat} onClick={()=>switchMode(true)}>2D</button>
-        <button aria-pressed={!flat} onClick={()=>switchMode(false)}>3D</button>
-      </div>
-    </div>
-    <div className="sim-stage">
+  return <div className="sim-stage">
       <canvas ref={canvas} aria-label={flat?'Sơ đồ kho 2D':'Sơ đồ kho 3D'}
         onPointerDown={e=>{
           if(e.button!==0)return;
@@ -107,7 +96,28 @@ export default function WarehouseMap({data,slots,floor,day,route,focus,choose,hi
         <button aria-label="Đặt lại góc nhìn" onClick={()=>setView(defaultCamera)}><Scan size={16}/></button>
       </div>
       <span className="sim-hint">{hover || (flat?'Kéo để di chuyển':'Kéo để xoay · Shift + kéo để di chuyển')} · {Math.round(view.zoom*100)}%</span>
+    </div>;
+}
+
+export default function WarehouseMap({data,slots,floor,day,route,focus,choose,highlighted}:Props) {
+  const [flat,setFlat]=useState(false);
+  const selected=rackId(focus);
+  const rack=floor.racks.find(r=>r.id===selected)!;
+  const movement=day?.changes.map(({index,delta})=>{
+    const r=floor.racks.find(item=>item.id===rackId(slots[index]))!;
+    return delta>0?segment(floor.inbound,stop(r),floor):segment(stop(r),floor.gate,floor);
+  });
+  const contents=[...(focus.quantity?[{sku:data.sku,name:data.name,quantity:focus.quantity}]:[]),...focus.others];
+  return <>
+    <div className="sim-bar">
+      <h2>Sơ đồ kho <small>{floor.racks.length} kệ · {slots.length} ô</small></h2>
+      <div className="sim-switch">
+        <button aria-pressed={flat} onClick={()=>setFlat(true)}>2D</button>
+        <button aria-pressed={!flat} onClick={()=>setFlat(false)}>3D</button>
+      </div>
     </div>
+    <WarehouseStage floor={floor} flat={flat} focus={focus} choose={choose} highlighted={highlighted}
+      route={route} movement={movement} threshold={data.threshold}/>
     <div className="sim-key">{[['#6393e6',data.sku],['#429c83','Có hàng'],['#e5a044','Từ '+data.threshold+'%'],['#cb5c48','Đầy'],['#e1eae9','Trống'],['#a7b0b5','Ngừng']].map(([color,label])=>
       <span key={label}><i style={{background:color}}/>{label}</span>)}</div>
     <div className="sim-bin">

@@ -212,6 +212,7 @@ pub async fn update(
     Path(id): Path<Uuid>,
     Json(input): Json<CapacityInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Administration)?;
     actor.manager()?;
     let warehouse: Uuid =
         sqlx::query_scalar("SELECT warehouse_id FROM warehouse_locations WHERE id=$1")
@@ -403,6 +404,7 @@ pub async fn recommendations(
     actor: Actor,
     Query(input): Query<RecommendationInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     Ok(Json(recommend(&state, &actor, &input).await?))
 }
 
@@ -449,6 +451,7 @@ pub async fn optimization(
     actor: Actor,
     Query(q): Query<Filter>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     if q.search.is_some()
         || q.state.is_some()
         || q.zone_id.is_some()

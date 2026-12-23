@@ -88,6 +88,7 @@ async fn infer(
     query: &str,
     context: &Value,
     budget: usize,
+    grammar: Option<&str>,
 ) -> Result<Output, &'static str> {
     let began = Instant::now();
     let props = response(
@@ -118,7 +119,11 @@ async fn infer(
     if prompt_tokens + budget + SAFETY_TOKENS > CONTEXT_LIMIT {
         return Err("INSUFFICIENT_CONTEXT");
     }
-    let generated=post(state,"/completion",&json!({"prompt":prompt,"n_predict":budget,"temperature":0,"seed":20261205,"stream":false,"cache_prompt":true,"stop":["<|im_end|>"]})).await?;
+    let mut payload=json!({"prompt":prompt,"n_predict":budget,"temperature":0,"seed":20261205,"stream":false,"cache_prompt":true,"stop":["<|im_end|>"]});
+    if let Some(grammar) = grammar {
+        payload["grammar"] = json!(grammar);
+    }
+    let generated=post(state,"/completion",&payload).await?;
     if generated["truncated"].as_bool() == Some(true) {
         return Err("MODEL_CONTEXT_TRUNCATED");
     }
@@ -150,6 +155,17 @@ pub async fn complete(
     context: &Value,
     budget: usize,
 ) -> Result<Output, &'static str> {
+    complete_constrained(state, system, query, context, budget, None).await
+}
+
+pub(crate) async fn complete_constrained(
+    state: &AppState,
+    system: &str,
+    query: &str,
+    context: &Value,
+    budget: usize,
+    grammar: Option<&str>,
+) -> Result<Output, &'static str> {
     if !local_endpoint(&state.ai_url) { return Err("MODEL_ENDPOINT_NOT_LOCAL"); }
     if query.trim().is_empty()
         || query.chars().count() > 1000
@@ -162,7 +178,7 @@ pub async fn complete(
     let _permit = state.ai_slots.try_acquire().map_err(|_| "AI_BUSY")?;
     tokio::time::timeout(
         Duration::from_secs(20),
-        infer(state, system, query, context, budget),
+        infer(state, system, query, context, budget, grammar),
     )
     .await
     .map_err(|_| "MODEL_TIMEOUT")?

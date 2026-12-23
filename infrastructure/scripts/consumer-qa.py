@@ -95,7 +95,7 @@ def sql(name, statement):
 def dump(name):
     require(sql(name, 'SELECT current_database()') == DB, 'Unexpected DB')
     data = docker('exec', name, 'pg_dump', '-Fc', '-U', MIG, '-d', DB,
-                  '--exclude-table-data=public.sessions', '--exclude-table-data=public.ai_messages',
+                  '--exclude-table-data=public.web_identities', '--exclude-table-data=public.sessions', '--exclude-table-data=public.ai_messages',
                   '--exclude-table-data=public.ai_conversations', binary=True)
     require(data.startswith(b'PGDMP'), 'Invalid logical backup')
     return data
@@ -120,13 +120,28 @@ def db_clone(suffix, archive):
     return name
 
 
-def api_for(pg):
+def api_for(pg, *, dialogue=None):
     owned(pg)
+    require(dialogue in (None, 'local', 'offline'), 'Unexpected dialogue mode')
+    agent = []
+    if dialogue:
+        endpoint = 'http://ai:8081' if dialogue == 'local' else 'http://127.0.0.1:8081'
+        agent = ['-e', 'AGENT_LLM_ENABLED=true', '-e', 'AI_URL='+endpoint]
+    # Only the disposable clone gets synthetic identities. No Google traffic.
+    sql(pg, (ROOT/'infrastructure/scripts/consumer-identities.sql').read_text(encoding='utf8'))
+    require(sql(pg, "SELECT count(*) FROM web_identities") == '0', 'Unexpected web identities on clone')
+    users = sql(pg, "INSERT INTO web_identities(user_id,gmail,google_sub,password_hash,password_changed_at) "
+                    "SELECT id,'qa'||username||'@gmail.com','fixture-'||username,password_hash,now() FROM users "
+                    "WHERE username IN ('admin','manager','manager2','staff') RETURNING user_id,gmail")
+    settings = OUT / (pg+'-qa.json')
+    settings.write_text(json.dumps(dict(google=dict(client_id="fixture.apps.googleusercontent.com",client_secret="not-a-client"),
+        accounts=[dict(user_id=u,gmail=m) for u,m in (line.split('|') for line in users.splitlines())])),encoding='utf8')
     name = pg+'-api'
     url = 'postgres://ai_ims_runtime:'+KEY+'@'+pg+':5432/'+DB
     start(name, ['-e', 'APP_ENV=test', '-e', 'DATABASE_URL', '-e', 'BIND_ADDRESS=0.0.0.0:8080',
                  '--read-only', '--cap-drop', 'ALL', '--memory', '1536m', '--cpus', '2',
-                 '-p', '127.0.0.1::8080', API_IMAGE], {'DATABASE_URL': url})
+                 '-v', str(settings)+':/run/qa.json:ro','-e','TECHSUPPLY_WEB_AUTH_FILE=/run/qa.json',
+                 '-p', '127.0.0.1::8080', *agent, API_IMAGE], {'DATABASE_URL': url})
     address = docker('port', name, '8080/tcp')
     require(address.startswith('127.0.0.1:'), 'Expected loopback')
     SERVER[name] = 'http://' + address
@@ -153,7 +168,8 @@ def api(name, route, data=None, token=None, method=None):
 
 def login(name, user):
     password = (ROOT / '.secrets/historical/demo_login_password').read_text().strip()
-    return api(name, 'auth/login', {'username': user, 'password': password})['token']
+    owned(name)
+    return api(name, 'auth/gmail', {'gmail': 'qa'+user+'@gmail.com', 'password': password})['token']
 
 
 def plans(name, token):
@@ -261,9 +277,9 @@ class SimulationClient:
 
 def transport(pg, name):
     """Compare new and persistent sockets without retrying a failed request."""
-    token = login(name, 'admin')
-    cases = plans(name, token)
-    reference = [simulate(name, token, plan) for plan in cases]
+    cases = plans(name, login(name, 'admin'))
+    tokens = [login(name, 'staff'), login(name, 'manager2')]
+    reference = [simulate(name, token, plan) for token, plan in zip(tokens, cases, strict=True)]
     original = balances(pg)
     port = int(SERVER[name].rsplit(':', 1)[1])
     clients = [SimulationClient(port, lane >= 2) for lane in range(4)]
@@ -271,7 +287,7 @@ def transport(pg, name):
 
     def probe(lane):
         i = lane % 2
-        return clients[lane].measure(token, cases[i], reference[i])
+        return clients[lane].measure(tokens[i], cases[i], reference[i])
 
     log('transport start', seconds=1800, interval=2, concurrent=4, days=[14, 90])
     try:
@@ -301,9 +317,9 @@ def transport(pg, name):
 
 
 def soak(pg, name, connection='keep'):
-    token=login(name,'admin')
-    cases=plans(name,token)
-    reference=[simulate(name,token,plan) for plan in cases]
+    cases = plans(name, login(name, 'admin'))
+    tokens = [login(name, 'staff'), login(name, 'manager2')]
+    reference = [simulate(name, token, plan) for token, plan in zip(tokens, cases, strict=True)]
     original=balances(pg)
     port = int(SERVER[name].rsplit(':', 1)[1])
     clients = [SimulationClient(port, connection == 'keep') for _ in range(4)]
@@ -316,7 +332,7 @@ def soak(pg, name, connection='keep'):
     def run(index):
         lane = index % len(clients)
         i = lane % len(cases)
-        return dict(index=index, lane=lane, **clients[lane].measure(token, cases[i], reference[i]))
+        return dict(index=index, lane=lane, **clients[lane].measure(tokens[i], cases[i], reference[i]))
 
     reused = 0
     try:
@@ -372,8 +388,8 @@ def approval(pg, name):
     owned(name)
     creator = login(name, 'staff')
     reviewer = login(name, 'manager')
-    viewer = login(name, 'admin')
-    plan = plans(name, viewer)[0]
+    viewer = creator
+    plan = plans(name, login(name, 'admin'))[0]
     before = simulate(name, viewer, plan)
     wh, sku = UUID(plan['warehouse_id']), UUID(plan['product_id'])
     location, code = sql(pg,
@@ -472,7 +488,7 @@ def recovery(pg, name):
     current=balances(fresh)
     (OUT/'checks.json').write_text(json.dumps(dict(before=original,restored=current),indent=1),encoding='utf8')
     require(current==original,'Changed rows after restore')
-    token=login(new_api,'admin')
+    token=login(new_api,'manager')
     require(api(new_api,path,token=token)['status']=='POSTED','Lost approval')
     require(simulate(new_api,token,plan)==expected,'Snapshot not restored')
     log('PF15 passed',tables=len(current),ready_sec=round(ready,3),verified_sec=round(time.monotonic()-t,3),

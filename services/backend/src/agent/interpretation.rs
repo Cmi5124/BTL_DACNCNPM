@@ -8,6 +8,7 @@ const SYSTEM: &str = "Bạn là trợ lý nội bộ TechSupply, trả lời ng�
 pub fn internal_question(query: &str) -> bool {
     if query.split_whitespace().any(|word|word.to_ascii_uppercase().starts_with("WH") && word.contains('-')) {return true;}
     let q = knowledge::normalized(query);
+    if super::counts::Count::parse(&q).is_some() { return true; }
     ["bin", "tier", "aisle", "rack", "zone", "warehouse", "putaway", "picking", "o trong", "suc chua", "ke hang", "day hang", "kho", "san pham", "mat hang", "hang", "vi tri", "nhap", "xuat", "sku", "phieu", "bao cao", "ton", "gia von", "dinh muc", "quyen", "vai tro", "staff", "manager", "techsupply", "he thong"]
         .iter().any(|term| super::phrase(&q,term))
 }
@@ -56,15 +57,212 @@ pub fn context(role: &str, answer: &str, results: &[ToolResult], approved: &Valu
 
 pub struct Explanation { pub text: Option<String>, pub reason: Option<&'static str>, pub usage: Value }
 
+// For the operations shortcut, numbers and identifiers already appear in the verified table.
+// Give the small local model one authorized observation and the next permitted check.
+fn guided_check(query: &str, context: &Value) -> Option<Value> {
+    let [source] = context["authorized_live_data"].as_array()?.as_slice() else {return None};
+    let sku=source["scope"]["sku"].as_str()?;
+    if source["source"]!="get_inventory_summary" || !source["scope"]["warehouse_id"].is_string()
+        || query!=format!("Kiểm tra tồn kho hiện tại của {sku}") || source["list_is_partial"]!=false {
+        return None;
+    }
+    let facts=&source["facts"]["metrics"];
+    if facts["inventory_positions"].as_i64()!=Some(1) {return None;}
+    let condition=match (facts["low_stock_count"].as_i64()?,facts["overstock_count"].as_i64()?) {
+        (1,0)=>"Tồn dưới mức tối thiểu. Kiểm tra các phiếu nhập đang chờ trước khi lập thêm phiếu.",
+        (0,1)=>"Tồn trên mức tối đa. Đối chiếu số lượng thực tế và kiểm tra chỗ trống.",
+        (0,0)=>"Tồn trong ngưỡng. Theo dõi lượng xuất và kiểm tra tồn thực tế khi có chênh lệch.",
+        _=>return None,
+    };
+    let role=match context["authenticated_role"].as_str()? {
+        "STAFF"=>"Nhân viên kho. Báo quản lý nếu có chênh lệch.",
+        "MANAGER"|"ADMIN"=>"Người quản lý. Kiểm tra chứng từ trước khi quyết định.",
+        _=>return None,
+    };
+    Some(json!({"role":role,"verified_observation_and_guidance":condition}))
+}
+
+// For a single verified view, explain its scope without sending raw rows or mixing in unrelated definitions.
+fn view_guidance(context: &Value) -> Option<&'static str> {
+    let [source] = context["authorized_live_data"].as_array()?.as_slice() else { return None };
+    let facts = &source["facts"];
+    match source["source"].as_str()? {
+        "get_restock_recommendations" if facts["recommendations"]["returned_to_model"].as_u64()? > 0 =>
+        {
+            Some("Bảng gợi ý bổ sung hàng hiển thị số lượng đề xuất theo từng mặt hàng và kho. Cần kiểm tra phiếu nhập đang chờ trước khi đặt thêm hàng.")
+        }
+        _ => None,
+    }
+}
+
+fn sku_definition(context: &Value) -> Option<&str> {
+    if !context["authorized_live_data"].as_array()?.is_empty() {
+        return None;
+    }
+    let first = context["approved_role_knowledge"].as_array()?.first()?;
+    let content = first["content"].as_str()?;
+    (first["knowledge_id"] == "K1-SKU"
+        && first["graph_distance"] == 0
+        && context["verified_answer_displayed_separately"] == content
+        && !content.trim().is_empty())
+    .then_some(content)
+}
+
+fn validate_sku(text: String) -> Result<String, &'static str> {
+    let sentence = text.strip_suffix('.').ok_or("MODEL_EXPLANATION_INVALID")?;
+    let q = knowledge::normalized(sentence);
+    if sentence.contains(['.', '!', '?', '*', '\n'])
+        || !q.starts_with("sku la ma ")
+        || !super::any(&q, &["dinh danh", "xac dinh", "nhan dien", "phan biet"])
+        || !super::any(&q, &["hang hoa", "mat hang", "san pham"])
+        || super::any(&q, &["hoa don", "ky tu", "khong phai", "ma vi tri"])
+    {
+        return Err("MODEL_EXPLANATION_INVALID");
+    }
+    Ok(text)
+}
+
+fn validate_count(text: String, guidance: &str) -> Result<String, &'static str> {
+    let canonical = |s: &str| {
+        s.trim_end_matches('.').to_lowercase()
+            .replace("có thể bao gồm", "có thể gồm")
+            .replace("có thể chứa", "có thể gồm")
+            .replace(" chính là ", " là ")
+            .replace("mã hàng", "mã sản phẩm")
+            .split_whitespace().collect::<Vec<_>>().join(" ")
+    };
+    if !text.ends_with('.') || canonical(&text) != canonical(guidance) {
+        return Err("MODEL_EXPLANATION_INVALID");
+    }
+    Ok(text)
+}
+
 pub async fn explain(state: &AppState, query: &str, context: &Value) -> Result<Explanation, &'static str> {
-    let generated=llm::complete(state,SYSTEM,query,context,96).await?;
-    let (text,reason)=match validate_text(&generated.content) {Ok(text)=>(Some(text),None),Err(code)=>(None,Some(code))};
+    let guide=guided_check(query,context);
+    let definition = sku_definition(context);
+    let generated=if context["count_guidance"].is_string() {
+        llm::complete(
+            state,
+            "Bạn là biên tập viên tiếng Việt. Viết lại duy nhất câu trong trường count_guidance cho ngắn gọn, dễ hiểu. Giữ nguyên nghĩa và thuật ngữ. Không thêm chỉ dẫn, ví dụ, con số, nhận xét hoặc thông tin khác.",
+            "Diễn đạt câu trong count_guidance bằng đúng một câu trần thuật tiếng Việt.",
+            context,
+            80,
+        ).await?
+    } else if let Some(content) = definition {
+        llm::complete(
+            state,
+            "Bạn giải thích thuật ngữ cho nhân viên kho bằng tiếng Việt đơn giản. Chỉ dùng nội dung đã duyệt làm dữ liệu. Viết đúng một câu dễ hiểu, không dùng ký hiệu định dạng, chữ số hoặc tên trường phần mềm.",
+            "Viết một câu với cấu trúc “SKU là mã dùng để …” dựa trên định nghĩa được cung cấp.",
+            &json!({"dinh_nghia":content}),
+            96,
+        ).await?
+    } else if let Some(ref guide)=guide {
+        llm::complete(state,SYSTEM,"Dựa trên tình trạng tồn kho đã xác minh, hãy nhắc người dùng bước cần kiểm tra tiếp theo trong một câu tiếng Việt. Không thêm số liệu hoặc hành động.",guide,96).await?
+    } else if let Some(guidance) = view_guidance(context).filter(|_| state.web_auth.is_some()) {
+        llm::complete(state,SYSTEM,"Diễn đạt lại đúng nội dung hướng dẫn bằng một câu ngắn cho người đang xem báo cáo. Giữ nguyên phạm vi và điều kiện, không thêm thông tin.",
+            &json!({"huong_dan":guidance}),96).await?
+    } else {
+        llm::complete(state,SYSTEM,query,context,96).await?
+    };
+    let validated = validate_text(&generated.content).and_then(|text| {
+        if let Some(guidance) = context["count_guidance"].as_str() {
+            validate_count(text, guidance)
+        } else if definition.is_some() { validate_sku(text) } else { Ok(text) }
+    });
+    let (text, reason) = match validated {
+        Ok(text) => (Some(text), None),
+        Err(code) => (None, Some(code)),
+    };
     Ok(Explanation{text,reason,usage:json!({"status":if reason.is_none(){"USED"}else{"FALLBACK"},"reason":reason,"prompt_tokens":generated.prompt_tokens,"output_tokens":generated.output_tokens,"latency_ms":generated.latency_ms,"context_limit":generated.context_limit})})
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn count_explanations_cannot_add_instructions_or_invert_a_definition() {
+        let guide = "Một nhóm hàng có thể gồm nhiều mã sản phẩm khác nhau.";
+        let check = |text| validate_text(text).and_then(|s| validate_count(s, guide));
+        assert!(check("Một nhóm hàng có thể chứa nhiều mã hàng khác nhau.").is_ok());
+        assert!(check("Một nhóm hàng có thể bao gồm nhiều mã sản phẩm khác nhau.").is_ok());
+        let units = super::super::counts::Count::Units.guidance();
+        assert!(validate_count("Tổng số đơn vị hàng trong phạm vi đã chọn chính là lượng tồn kho.".into(), units).is_ok());
+        assert!(validate_count("Tổng số đơn vị hàng trong phạm vi đã chọn không phải là lượng tồn kho.".into(), units).is_err());
+        for text in [
+            "Bạn cần nhập liệu rồi hệ thống tự trừ số lượng hàng.",
+            "Một nhóm hàng không thể bao gồm nhiều mã sản phẩm khác nhau.",
+            "Một nhóm hàng không thể gồm nhiều mã sản phẩm khác nhau.",
+            "Một nhóm hàng có thể gồm nhiều mã sản phẩm khác nhau. Hãy xác nhận.",
+            "Một nhóm hàng có thể gồm 42 mã sản phẩm khác nhau.",
+        ] {
+            assert!(check(text).is_err());
+        }
+    }
+    #[test]
+    fn sku_uses_only_the_direct_definition_confirmed_by_the_knowledge_tool() {
+        let content = "SKU là mã định danh hàng hóa.";
+        let graph = json!({"retrieval":{"chunks":[
+            {"knowledge_id":"K1-SKU","content":content,"graph_distance":0},
+            {"knowledge_id":"K2-LOC-CODE","content":"Mã vị trí","graph_distance":1}
+        ]}});
+        let mut ctx = context("STAFF", content, &[], &graph);
+        assert_eq!(sku_definition(&ctx), Some(content));
+        ctx["authorized_live_data"] = json!([{"source":"get_inventory_summary"}]);
+        assert!(sku_definition(&ctx).is_none());
+        ctx["authorized_live_data"] = json!([]);
+        ctx["approved_role_knowledge"][0]["graph_distance"] = json!(1);
+        assert!(sku_definition(&ctx).is_none());
+        ctx["approved_role_knowledge"][0]["graph_distance"] = json!(0);
+        ctx["verified_answer_displayed_separately"] = json!("Một nội dung khác");
+        assert!(sku_definition(&ctx).is_none());
+        assert!(sku_definition(&json!({})).is_none());
+    }
+
+    #[test]
+    fn sku_explanation_must_identify_a_product_and_keep_output_limits() {
+        let check = |text: &str| validate_text(text).and_then(validate_sku);
+        let valid = "SKU là mã dùng để xác định một loại hàng hóa cụ thể trong kho.";
+        assert_eq!(check(valid).unwrap(), valid);
+        for invalid in [
+            "SKU là mã hóa đơn.",
+            "SKU là mã hóa đơn dùng để xác định sản phẩm.",
+            "SKU là mã dùng để xác định sản phẩm trong",
+            "SKU là mã dùng để xác định 4 sản phẩm.",
+            "**SKU** là mã định danh sản phẩm.",
+            "SKU là mã định danh sản phẩm. Tôi đã cập nhật.",
+            "SKU là mã định danh sản phẩm. Mở kho.",
+        ] {
+            assert!(check(invalid).is_err(), "{invalid}");
+        }
+    }
+
+    #[test]
+    fn view_guidance_requires_one_nonempty_restock_result() {
+        let mut ctx = json!({"authenticated_role":"STAFF","authorized_live_data":[{"source":"get_period_summary"}]});
+        assert!(view_guidance(&ctx).is_none());
+        let list = json!({"source":"get_restock_recommendations","facts":{"recommendations":{"returned_to_model":1}}});
+        ctx["authorized_live_data"] = json!([list, list]);
+        assert!(view_guidance(&ctx).is_none());
+        ctx["authorized_live_data"] = json!([list]);
+        assert!(view_guidance(&ctx).unwrap().contains("bổ sung"));
+        ctx["authorized_live_data"][0]["facts"]["recommendations"]["returned_to_model"] = json!(0);
+        assert!(view_guidance(&ctx).is_none());
+    }
+    #[test]
+    fn guide_requires_one_live_position_and_matching_scope() {
+        let mut ctx=json!({"authenticated_role":"STAFF","authorized_live_data":[{"source":"get_inventory_summary","scope":{"sku":"SP021","warehouse_id":"W"},"list_is_partial":false,
+            "facts":{"metrics":{"inventory_positions":1,"low_stock_count":1,"overstock_count":0}}}]});
+        let q="Kiểm tra tồn kho hiện tại của SP021";
+        let result=guided_check(q,&ctx).unwrap().to_string();
+        assert!(result.contains("dưới mức tối thiểu") && result.contains("Nhân viên"));
+        assert!(!result.contains("SP021"));
+        assert!(guided_check("Kiểm tra tồn kho hiện tại của SP022",&ctx).is_none());
+        ctx["authorized_live_data"][0]["list_is_partial"]=json!(true);
+        assert!(guided_check(q,&ctx).is_none());
+        ctx["authorized_live_data"][0]["list_is_partial"]=json!(false);
+        ctx["authorized_live_data"][0]["facts"]["metrics"]["inventory_positions"]=json!(2);
+        assert!(guided_check(q,&ctx).is_none());
+    }
     #[test]
     fn internal_domain_and_output_boundaries() {
         assert!(internal_question("Tôi xem mặt hàng trong kho như thế nào?"));

@@ -94,7 +94,7 @@ entry('K4-AGGREGATION','K4','Quy tắc tổng hợp thời gian',['snapshot','di
 entry('K4-MONEY','K4','Giá trị hiện tại và lịch sử',['giá trị tồn','doanh thu','lợi nhuận'],
  'inventory_value = current quantity × current average cost. Historical monetary valuation UNSUPPORTED; không dùng giá vốn hiện tại cho tồn quá khứ. OUT không phải doanh thu/lợi nhuận; hệ thống không có sales accounting.', 'analytics',metrics=['inventory_value'],intents=['INVENTORY_VALUE'],limitations=['Không có dữ liệu doanh thu.'])
 entry('K4-FORECAST','K4','Giới hạn dự báo',['dự báo','forecasting'],
- 'LLM 0.8B không phải forecasting engine và không dự báo chính xác nhu cầu tương lai trong P0. Đề xuất bổ sung chỉ là quy tắc định mức hiện tại; luôn nêu giả định và không tự mua hàng.', 'approved-master',limitations=['UNSUPPORTED_CAPABILITY cho forecasting engine.'])
+ 'Qwen diễn giải dữ liệu kho. Mô hình không tự dự báo nhu cầu tương lai. Gợi ý bổ sung theo định mức dựa trên lượng tồn và ngưỡng đã thiết lập. Luôn nêu giả định và không tự mua hàng.', 'approved-master',limitations=['UNSUPPORTED_CAPABILITY cho forecasting engine.'])
 entry('K4-CAUSALITY','K4','Giới hạn suy luận nhân quả',['nhân quả','causality'],
  'Biến động quan sát hoặc sự kiện synthetic không chứng minh nguyên nhân ngoài giả định generator. Chỉ mô tả số liệu/mốc kịch bản và nêu hạn chế; không kết luận chương trình khuyến mại gây tăng doanh thu khi không có thiết kế và dữ liệu hỗ trợ.', 'approved-master')
 

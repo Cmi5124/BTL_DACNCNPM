@@ -1,41 +1,33 @@
 import { expect,test,type Page } from '@playwright/test';
-import { mkdirSync,readFileSync,writeFileSync } from 'node:fs';
+import { mkdirSync,writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import type { Snapshot } from '../src/lib/scenarios';
 
-const pass=readFileSync('../../.secrets/historical/demo_login_password','utf8').trim();
+import {credentials} from './credentials';
 const path='/api/v1/storage/simulate';
-const output='../../artifacts/consumer-47-qa/';
+const output='../../artifacts/consumer-47-qa/operations/';
 mkdirSync(output,{recursive:true});
-async function login(page:Page,user='admin') {
+async function login(page:Page,user='staff') {
+  const {gmail,password}=credentials(user);
   await page.goto('/');
-  await page.fill('[name=username]',user);
-  await page.fill('[name=password]',pass);
+  await page.fill('[name=gmail]',gmail);
+  await page.fill('[name=password]',password);
   const result=page.waitForResponse(res=>res.url().endsWith(path) && res.status()===200);
   await page.getByRole('button',{name:'Đăng nhập'}).click();
   await expect(page.locator('.sim-map')).toBeVisible();
   return await (await result).json() as Snapshot;
 }
-test('WEB01 opening, daily totals, 3D camera and 2D replay',async({page})=>{
+test('WEB01 current inventory, camera, 2D and consistent advice',async({page})=>{
   const issues:string[]=[];
   page.on('pageerror',e=>issues.push(e.message));
-  page.on('request',r=>{if(r.method()!=='GET' && ![path,'/api/v1/auth/login'].includes(new URL(r.url()).pathname))issues.push('Unexpected write');});
   const data=await login(page);
-  writeFileSync(output+'daily.json',JSON.stringify(data.scenario.timeline.map(({changes,...totals})=>totals),null,2));
   expect(data.bins).toHaveLength(144);
-  expect(data.sku).toBe('SP001');
   expect(data.bins.reduce((n,b)=>n+b.quantity,0)).toBe(data.opening);
-  const quantities=data.bins.map(b=>b.quantity);
-  for(const d of data.scenario.timeline) {
-    expect(d.demand).toBe(15);
-    expect(d.closing).toBe(d.opening+d.inbound-d.outbound);
-    expect(d.shortage).toBe(d.demand-d.outbound);
-    for(const c of d.changes) quantities[c.index]+=c.delta;
-    expect(Math.min(...quantities)).toBeGreaterThanOrEqual(0);
-    expect(quantities.reduce((x,y)=>x+y,0)).toBe(d.closing);
-  }
-  console.log('WEB01',JSON.stringify({opening:data.opening,inbound:data.scenario.inbound,outbound:data.scenario.outbound,shortage:data.scenario.shortage,first:data.scenario.first_shortage,closing:data.scenario.closing}));
-  await page.getByRole('button',{name:'Chạy mô phỏng'}).click();
+  await expect(page.locator('.ops-stats b')).toHaveText([String(data.opening),String(data.minimum),
+    String(data.out_28),data.out_28?String(Math.max(0,data.opening-Math.round(data.out_28/2))):'—']);
+  const stats=await page.locator('.ops-stats b').allTextContents();
+  await expect(page.getByText('Chạy mô phỏng')).toHaveCount(0);
+  await expect(page.locator('.sim input')).toHaveCount(0);
   const canvas=page.getByLabel('Sơ đồ kho 3D');
   await expect(canvas).toBeVisible();
   await page.screenshot({path:output+'3d.png'});
@@ -50,63 +42,50 @@ test('WEB01 opening, daily totals, 3D camera and 2D replay',async({page})=>{
   await page.mouse.up();
   await expect.poll(async()=>await canvas.evaluate((c:HTMLCanvasElement)=>c.toDataURL())!==before).toBe(true);
   await page.getByLabel('Đặt lại góc nhìn').click();
-  await page.getByRole('button',{name:'Phát',exact:true}).click();
-  await expect(page.getByLabel('Ngày mô phỏng')).toHaveValue('1');
-  await page.getByRole('button',{name:'Dừng',exact:true}).click();
-  await page.getByLabel('Ngày mô phỏng').fill('7');
-  const stats=await page.locator('.sim-stats b').allTextContents();
-  expect(stats.map(Number)).toEqual([data.scenario.timeline[6].opening,data.scenario.timeline[6].inbound,15,data.scenario.timeline[6].closing,0]);
   await page.getByRole('button',{name:'2D'}).click();
   await expect(page.getByLabel('Sơ đồ kho 2D')).toBeVisible();
-  await expect(page.getByLabel('Ngày mô phỏng')).toHaveValue('7');
-  expect(await page.locator('.sim-stats b').allTextContents()).toEqual(stats);
+  expect(await page.locator('.ops-stats b').allTextContents()).toEqual(stats);
   expect(issues).toEqual([]);
 });
-test('WEB02 all ten studies, selection, routing and supply pause',async({page})=>{
+test('WEB02 priority list and prefilled receipt without writes',async({page})=>{
   const data=await login(page);
-  const studies=page.getByRole('combobox',{name:'Bài toán',exact:true});
-  const panel=page.locator('.sim-study');
-  await expect(studies.locator('option')).toHaveCount(10);
-  for(const id of [1,2,3,4,5,6,7,9,10,8]){
-    await studies.selectOption(String(id));
-    await expect(panel.locator('h2')).toHaveText((await studies.locator('option:checked').innerText()).split(' · ').slice(1).join(' · '));
-    if(id===1) {
-      await page.getByLabel('Dài kiện (cm)').fill('1000');
-      await expect(panel.locator('.sim-pair').last()).toContainText('60');
-    }
-    if(id===2){
-      await page.getByRole('button',{name:'2D'}).click();
-      await page.evaluate(()=>scrollTo(0,0));
-      await page.screenshot({path:output+'2d.png'});
-      await panel.getByText('Xóa tuyến').click();
-      const c=page.getByLabel('Sơ đồ kho 2D');
-      const box=(await c.boundingBox())!;
-      const scale=Math.min((box.width-42)/19.5,(box.height-36)/22.2);
-      await c.click({position:{x:box.width/2+(16.3-9.75)*scale,y:box.height/2+(15.4-11.1)*scale}});
-      await expect(page.getByLabel('Kệ đang xem')).toHaveValue('D-2-2');
-      await panel.getByRole('button',{name:'Thêm kệ D-2-2',exact:true}).click();
-      await expect(panel.getByText('1 / 8')).toBeVisible();
-    }
-    if(id===3 && data.scenario.first_shortage) await panel.getByText('Xem ngày thiếu đầu tiên',{exact:false}).click();
-    if(id===4)await expect(panel.locator('tbody tr')).toHaveCount(2);
-    if(id===5)await expect(panel.locator('tbody tr').first()).toBeVisible();
-    if(id===6)await expect(panel.locator('tbody tr')).toHaveCount(5);
-    if(id===7)await expect(panel.locator('tbody tr')).toHaveCount(8);
-    if(id===9)await expect(panel).toContainText(data.donor!.name);
-    if(id===10)await expect(panel.locator('tbody tr')).toHaveCount(2);
-    if(id===8){
-      await panel.getByText('Dừng giao trong kỳ').click();
-      await expect(panel).toContainText('Ngoài kỳ');
-      await expect(page.locator('.sim-chart tbody tr').last().locator('td').last()).toHaveText('60');
-    }
-    console.log('WEB02',id,(await panel.locator('.sim-result,.sim-pair,tbody tr').allInnerTexts()).join(' / ').replaceAll('\n',' ').slice(0,250));
-  }
+  const writes:string[]=[];
+  page.on('request',r=>{if(r.method()!=='GET'&&r.url().includes('/transactions'))writes.push(r.url());});
+  const alerts=page.locator('.ops-list button');
+  await expect(alerts.first()).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.ops-advice')).toContainText(data.sku);
+  const need=(await page.locator('.ops-next strong').innerText()).match(/(\d+)/)![1];
+  await page.getByRole('button',{name:'Chuẩn bị phiếu nhập'}).click();
+  await expect(page.locator('[role=dialog] select[name=warehouse_id]')).toHaveValue(data.warehouse_id);
+  await expect(page.getByLabel('Số lượng dòng 1')).toHaveValue(need);
+  await expect(page.locator('[role=dialog]')).toContainText('Lập phiếu nhập kho');
+  await page.locator('[role=dialog] [aria-label^=Đóng]').first().click();
+  await alerts.nth(1).click();
+  await expect(page.locator('.ops-advice')).not.toContainText(data.sku);
+  await expect(page.locator('.sim-map')).toBeVisible();
+  const fullProduct=data.sku;
+  await page.route('**'+path,async route=>{
+    const response=await route.fetch();
+    const snapshot=await response.json() as Snapshot;
+    const json=snapshot.sku===fullProduct
+      ? {...snapshot,bins:snapshot.bins.map(b=>({...b,compatible:false}))}
+      : {...snapshot,opening:snapshot.opening+1};
+    await route.fulfill({response,json}).catch(()=>{ /* Strict Mode can abort the first request */ });
+  });
+  await alerts.first().click();
+  await expect(page.locator('.ops-next')).toContainText('Chưa có chỗ phù hợp');
+  await expect(page.getByRole('button',{name:'Chuẩn bị phiếu nhập'})).toHaveCount(0);
+  await alerts.nth(1).click();
+  await expect(page.getByRole('alert')).toContainText('Số liệu giữa hai lần đọc đã thay đổi');
+  await expect(page.locator('.ops-advice')).toHaveCount(0);
+  expect(writes).toEqual([]);
+  console.log('WEB02',data.sku,data.opening,data.minimum,data.out_28,need,await alerts.count());
 });
 test('WEB03 narrow viewport, new SKU, another warehouse, offline recovery',async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  const data=await login(page);
+  const data=await login(page,'staffMulti');
   await page.getByRole('combobox',{name:'Mặt hàng',exact:true}).selectOption({index:47});
-  await expect(page.locator('.sim-chart h2')).toContainText('SP048');
+  await expect(page.locator('.ops-advice h2')).toContainText('SP048');
   const pending=page.waitForResponse(r=>r.url().endsWith(path) && r.status()===200 && r.request().postDataJSON().warehouse_id===data.donor!.id);
   await page.getByRole('combobox',{name:'Kho đang xem',exact:true}).selectOption({index:1});
   expect((await (await pending).json()).warehouse_id).toBe(data.donor!.id);
@@ -114,23 +93,22 @@ test('WEB03 narrow viewport, new SKU, another warehouse, offline recovery',async
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.screenshot({path:output+'mobile.png'});
   await page.route('**'+path,r=>r.abort());
-  await page.getByRole('button',{name:'Chạy mô phỏng'}).click();
+  await page.getByRole('button',{name:'Làm mới'}).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.locator('.sim-map')).toHaveCount(0);
   await page.unroute('**'+path);
-  await page.getByRole('button',{name:'Chạy mô phỏng'}).click();
+  await page.getByRole('button',{name:'Làm mới'}).click();
   await expect(page.locator('.sim-map')).toBeVisible();
 });
 test('WEB04 staff cannot view another warehouse or request a donor',async({page})=>{
   const data=await login(page,'staff');
   expect(data.donor).toBeNull();
   await expect(page.getByRole('combobox',{name:'Kho đang xem',exact:true}).locator('option')).toHaveCount(1);
-  await page.getByRole('combobox',{name:'Bài toán',exact:true}).selectOption('9');
-  await expect(page.locator('.sim-study')).toContainText('Cần quyền xem hai kho');
-});
+  await expect(page.locator('.ops-advice')).not.toContainText('Có thể hỏi');
+  });
 test('API01 anonymous, warehouse boundaries, invalid plans and maximum horizon',async({request})=>{
   async function auth(username:string) {
-    const res=await request.post('/api/v1/auth/login',{data:{username,password:pass}});
+    const res=await request.post('/api/v1/auth/gmail',{data:credentials(username)});
     expect(res.status()).toBe(200);
     return {Authorization:'Bearer '+(await res.json()).token};
   }
@@ -152,20 +130,21 @@ test('API01 anonymous, warehouse boundaries, invalid plans and maximum horizon',
   await check('own warehouse',staff,{},200);
   await check('manager2 own warehouse',manager,{warehouse_id:second},200);
   await check('manager2 outside scope',manager,{},403);
-  const repeated=await Promise.all(Array.from({length:12},()=>request.post(path,{headers:admin,data:plan})));
+  await check('admin has no operator view',admin,{},403);
+  const repeated=await Promise.all(Array.from({length:12},()=>request.post(path,{headers:staff,data:plan})));
   expect(repeated.map(r=>r.status())).toEqual(Array(12).fill(200));
   console.log('API01 repeated',repeated.length,'OK');
   for(const invalid of [{days:0},{receipt_day:2},{daily_out:0},{demand_pct:501},{donor_id:first},{delay:-1}]) {
-    await check(Object.keys(invalid)[0],admin,invalid,400);
+    await check(Object.keys(invalid)[0],staff,invalid,400);
   }
-  await check('unexpected field',admin,{write:true},422);
-  const max=await check('maximum',admin,{days:90,receipt_day:90,receipt:1000000,daily_out:1000000,demand_pct:500,delay:90},200);
+  await check('unexpected field',staff,{write:true},422);
+  const max=await check('maximum',staff,{days:90,receipt_day:90,receipt:1000000,daily_out:1000000,demand_pct:500,delay:90},200);
   const {scenario}=await max.json();
   expect(scenario.timeline.length).toBe(90);
   expect(scenario.pending).toBe(1000000);
   expect(scenario.shortage+scenario.outbound).toBe(450000000);
-  await check('body >64KiB',admin,{payload:'x'.repeat(66000)},413);
-  const excess=await check('over capacity',admin,{daily_out:0,receipt:1000000},200);
+  await check('body >64KiB',staff,{payload:'x'.repeat(66000)},413);
+  const excess=await check('over capacity',staff,{daily_out:0,receipt:1000000},200);
   const {scenario:large}=await excess.json();
   expect(large.rejected).toBeGreaterThan(0);
   expect(large.rejected+large.inbound).toBe(1000000);
@@ -175,11 +154,12 @@ test('API01 anonymous, warehouse boundaries, invalid plans and maximum horizon',
 });
 
 test('NF01 local latency, concurrent isolation, reproducible responses',async({request})=>{
-  const res=await request.post('/api/v1/auth/login',{data:{username:'admin',password:pass}});
+  const res=await request.post('/api/v1/auth/gmail',{data:credentials('staffMulti')});
   expect(res.status()).toBe(200);
   const headers={Authorization:'Bearer '+(await res.json()).token};
   const warehouses=(await (await request.get('/api/v1/warehouses',{headers})).json()).items;
   const products=(await (await request.get('/api/v1/products',{headers})).json()).items;
+  expect(warehouses).toHaveLength(2);
   const plans=warehouses.map((w:{id:string},i:number)=>({
     warehouse_id:w.id,product_id:products[0].id,days:i===0?14:90,daily_out:10,receipt:60,receipt_day:4,delay:3,demand_pct:150
   }));
@@ -216,7 +196,7 @@ test('NF01 local latency, concurrent isolation, reproducible responses',async({r
   }
 });
 
-test('NF02 stale response, keyboard, invalid input, large screen and session exit',async({page})=>{
+test('NF02 stale response, keyboard, large screen and session exit',async({page})=>{
   await page.setViewportSize({width:1920,height:1080});
   const initial=await login(page);
   await page.route('**'+path,async route=>{
@@ -229,23 +209,15 @@ test('NF02 stale response, keyboard, invalid input, large screen and session exi
   await selector.selectOption({index:1});
   await delayed;
   await selector.selectOption({index:2});
-  await expect(page.locator('.sim-chart h2')).toContainText('SP003');
+  await expect(page.locator('.ops-advice h2')).toContainText('SP003');
   await page.waitForTimeout(750);
-  await expect(page.locator('.sim-chart h2')).toContainText('SP003');
+  await expect(page.locator('.ops-advice h2')).toContainText('SP003');
   await expect(page.locator('.sim-map')).not.toContainText(initial.name);
-  const slider=page.getByLabel('Ngày mô phỏng');
-  await slider.focus();
-  await slider.press('ArrowRight');
-  await expect(slider).toHaveValue('1');
-  let requests=0;
-  page.on('request',r=>{if(r.url().endsWith(path))requests++;});
-  const days=page.getByLabel('Số ngày',{exact:true});
-  await days.fill('91');
-  await page.getByRole('button',{name:'Chạy mô phỏng'}).click();
-  expect(await days.evaluate((e:HTMLInputElement)=>e.validity.rangeOverflow)).toBe(true);
-  expect(requests).toBe(0);
+  await selector.focus();
+  await selector.press('ArrowDown');
+  await expect(page.locator('.ops-advice h2')).toContainText('SP004');
   await page.getByLabel('Đăng xuất').click();
-  await expect(page.locator('[name=username]')).toBeVisible();
+  await expect(page.locator('[name=gmail]')).toBeVisible();
   await expect(page.locator('.sim')).toHaveCount(0);
 });
 
@@ -259,12 +231,16 @@ test('NF03 simulated request timeout and recovery without stale results',async({
     await route.abort().catch(()=>{ /* the client timed out */ });
   },{times:1});
   const sent=page.waitForRequest(r=>r.url().endsWith(path));
-  await page.getByRole('button',{name:'Chạy mô phỏng'}).click();
+  const lists=['products','suppliers','warehouses','categories'].map(resource=>
+    page.waitForResponse(r=>r.url().includes('/api/v1/'+resource+'?') && r.status()===200));
+  await page.getByRole('button',{name:'Làm mới'}).click();
   await sent;
+  // Let the independent product/supplier refresh finish before advancing the simulation timer.
+  await Promise.all(lists);
   await page.clock.fastForward(41000);
   release();
-  await expect(page.getByRole('alert')).toContainText('quá thời gian chờ');
+  await expect(page.locator('.sim').getByRole('alert')).toContainText('quá thời gian chờ');
   await expect(page.locator('.sim-map')).toHaveCount(0);
-  await page.getByRole('button',{name:'Chạy mô phỏng'}).click();
+  await page.getByRole('button',{name:'Làm mới'}).click();
   await expect(page.locator('.sim-map')).toBeVisible();
 });

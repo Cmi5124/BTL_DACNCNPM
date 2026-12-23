@@ -14,6 +14,7 @@ pub mod seed;
 pub mod simulation;
 pub mod transactions;
 pub mod users;
+pub mod web_auth;
 
 use axum::{
     Json, Router,
@@ -38,17 +39,20 @@ use uuid::Uuid;
 
 #[derive(Clone)]
 pub struct AppState {
+    pub web_auth: Option<Arc<web_auth::WebAuth>>,
     pub pool: PgPool,
     pub ai_client: reqwest::Client,
     pub ai_url: String,
     pub ai_slots: Arc<tokio::sync::Semaphore>,
     pub agent_llm_enabled: bool,
+    pub(crate) conversations: Arc<agent::conversation::Memory>,
     pub login_attempts: Arc<Mutex<HashMap<IpAddr, (Instant, u32)>>>,
     pub dummy_password: String,
 }
 impl AppState {
     pub fn new(pool: PgPool) -> Self {
         Self {
+            web_auth: web_auth::WebAuth::load(&pool).map(Arc::new),
             pool,
             ai_client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(25))
@@ -58,6 +62,7 @@ impl AppState {
             ai_url: std::env::var("AI_URL").unwrap_or_else(|_| "http://ai:8081".into()),
             ai_slots: Arc::new(tokio::sync::Semaphore::new(1)),
             agent_llm_enabled: std::env::var("AGENT_LLM_ENABLED").is_ok_and(|value| value == "true"),
+            conversations: Arc::default(),
             login_attempts: Arc::new(Mutex::new(HashMap::new())),
             dummy_password: auth::hash_password(&Uuid::new_v4().to_string())
                 .expect("Argon2 configuration"),
@@ -86,19 +91,26 @@ pub async fn pool(url: &str) -> std::result::Result<PgPool, sqlx::Error> {
         .await
 }
 pub fn router(state: AppState) -> Router {
-    let origins = [
+    let origins = if state.web_auth.is_some() {
+        vec!["http://127.0.0.1:5174"]
+    } else { vec![
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://tauri.localhost",
         "https://tauri.localhost",
         "tauri://localhost",
-    ]
+    ] }
     .into_iter()
     .map(|s| s.parse::<HeaderValue>().expect("constant origin"))
     .collect::<Vec<_>>();
     let api = Router::new()
         .route("/auth/login", post(auth::login))
-        .route("/auth/me", get(auth::me))
+        .route("/auth/options", get(web_auth::options))
+        .route("/auth/gmail", post(web_auth::gmail_login))
+        .route("/auth/password", post(web_auth::set_password))
+        .route("/auth/google/start", post(web_auth::google_start))
+        .route("/auth/google/finish", post(web_auth::google_finish))
+        .route("/auth/me", get(auth::me).put(users::update_me))
         .route("/auth/logout", post(auth::logout))
         .route("/users", get(users::list).post(users::create))
         .route("/users/{id}", put(users::update))
@@ -121,7 +133,7 @@ pub fn router(state: AppState) -> Router {
             post(transactions::transition),
         )
         .route("/analytics", get(analytics::dashboard))
-        .route("/reports", get(analytics::dashboard))
+        .route("/reports", get(analytics::reports))
         .route("/audit", get(analytics::audit))
         .route("/ai/query", post(ai::query))
         .route("/agent/query", post(agent::query))
@@ -135,6 +147,7 @@ pub fn router(state: AppState) -> Router {
         .route("/storage/utilization", get(locations::utilization))
         .route("/storage/warehouse-utilization", get(locations::warehouse_utilization))
         .route("/storage/optimization", get(locations::optimization))
+        .route("/storage/priorities", get(simulation::priorities))
         .route("/storage/simulate", post(simulation::run))
         .route("/storage/movements", get(locations::movements))
         .route("/transactions/{id}/allocations", get(location_ops::allocations).put(location_ops::save_allocations))

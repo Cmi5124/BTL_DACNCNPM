@@ -4,7 +4,10 @@ use crate::{
     auth::Actor,
     error::{ApiError, Result},
 };
-use axum::{Json, extract::State};
+use axum::{
+    Json,
+    extract::{Query, State},
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
@@ -177,11 +180,75 @@ fn simulate(plan: &Plan, bins: &[Bin], unit: i64, preferred: &str, variant: bool
     result
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WarehouseQuery {
+    warehouse_id: Uuid,
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+struct Outbound {
+    warehouse_id: Uuid,
+    product_id: Uuid,
+    outbound: i64,
+}
+
+// Operations use all posted movements in one authorized warehouse, independent of the author.
+// Keep the same 28 complete Vietnam business days for the queue and the selected SKU.
+async fn outbound_28(
+    db: &mut sqlx::PgConnection,
+    warehouse: Uuid,
+    product: Option<Uuid>,
+) -> Result<Vec<Outbound>> {
+    Ok(sqlx::query_as(
+        "SELECT m.warehouse_id, m.product_id, (-sum(m.quantity_delta))::bigint AS outbound
+         FROM stock_movements m JOIN products p ON p.id=m.product_id AND p.active
+         JOIN warehouses w ON w.id=m.warehouse_id AND w.active
+         WHERE m.warehouse_id=$1 AND ($2::uuid IS NULL OR m.product_id=$2) AND m.quantity_delta<0
+           AND m.occurred_at>=((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-28)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'
+           AND m.occurred_at<((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'
+         GROUP BY m.warehouse_id, m.product_id ORDER BY m.product_id",
+    )
+    .bind(warehouse)
+    .bind(product)
+    .fetch_all(db)
+    .await?)
+}
+
+pub async fn priorities(
+    State(state): State<AppState>,
+    actor: Actor,
+    Query(query): Query<WarehouseQuery>,
+) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Operations)?;
+    let mut tx = state
+        .pool
+        .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        .await?;
+    actor.scope(&mut *tx, query.warehouse_id).await?;
+    let inventory: Vec<Value> = sqlx::query_scalar(
+        "SELECT jsonb_build_object('warehouse_id',i.warehouse_id,'product_id',i.product_id,
+            'sku',p.sku,'name',p.name,'active',p.active,'purchase_price',p.purchase_price::text,
+            'quantity',i.quantity,'minimum_stock',i.minimum_stock,'target_stock',i.target_stock,
+            'maximum_stock',i.maximum_stock)
+         FROM inventory i JOIN products p ON p.id=i.product_id AND p.active
+         JOIN warehouses w ON w.id=i.warehouse_id AND w.active
+         WHERE i.warehouse_id=$1 ORDER BY p.sku",
+    )
+    .bind(query.warehouse_id)
+    .fetch_all(&mut *tx)
+    .await?;
+    let totals = outbound_28(&mut tx, query.warehouse_id, None).await?;
+    tx.commit().await?;
+    Ok(Json(json!({"inventory":inventory,"product_report":totals})))
+}
+
 pub async fn run(
     State(state): State<AppState>,
     actor: Actor,
     Json(plan): Json<Plan>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Operations)?;
     plan.validate()?;
     // Establish the snapshot before any statement preparation on a pooled connection.
     let mut tx = state
@@ -208,11 +275,10 @@ pub async fn run(
     } else {
         None
     };
-    let history: i64 = sqlx::query_scalar(
-        "SELECT coalesce(-sum(quantity_delta),0)::bigint FROM stock_movements WHERE warehouse_id=$1 AND product_id=$2
-         AND quantity_delta<0 AND occurred_at>=((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-28)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'
-         AND occurred_at<((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'")
-        .bind(plan.warehouse_id).bind(plan.product_id).fetch_one(&mut *tx).await?;
+    let history = outbound_28(&mut tx, plan.warehouse_id, Some(plan.product_id))
+        .await?
+        .first()
+        .map_or(0, |row| row.outbound);
     let (sku,name,unit,preferred,quantity,minimum,threshold,as_of):(String,String,i64,String,i64,i64,i32,chrono::DateTime<chrono::Utc>)=
         sqlx::query_as("SELECT p.sku,p.name,s.capacity_units_per_item,s.preferred_zone,coalesce(i.quantity,0),coalesce(i.minimum_stock,0),ls.near_full_percent,now()
           FROM products p JOIN product_storage_profiles s ON s.product_id=p.id
@@ -234,6 +300,16 @@ pub async fn run(
          LEFT JOIN inventory_locations i ON i.location_id=l.id AND i.product_id=$2
          WHERE l.warehouse_id=$1 ORDER BY l.code LIMIT 4097")
          .bind(plan.warehouse_id).bind(plan.product_id).fetch_all(&mut *tx).await?;
+    let pending_inbound: Value = sqlx::query_scalar(
+        "SELECT jsonb_build_object('documents', count(DISTINCT t.id), 'quantity', coalesce(sum(i.quantity),0),
+            'first_code', (array_agg(t.code ORDER BY t.occurred_at,t.id))[1])
+         FROM stock_transactions t JOIN stock_transaction_items i ON i.transaction_id=t.id
+         WHERE t.warehouse_id=$1 AND i.product_id=$2 AND t.kind='IN' AND t.status='PENDING'",
+    )
+    .bind(plan.warehouse_id)
+    .bind(plan.product_id)
+    .fetch_one(&mut *tx)
+    .await?;
     tx.commit().await?;
     if bins.is_empty() || bins.len() > 4096 {
         return Err(ApiError::bad("Mô phỏng hỗ trợ kho có từ 1 đến 4.096 ô."));
@@ -251,7 +327,7 @@ pub async fn run(
     let scenario = simulate(&plan, &bins, unit, &preferred, true);
     Ok(Json(
         json!({"warehouse_id":plan.warehouse_id,"as_of":as_of,"sku":sku,"name":name,"unit":unit,"opening":quantity,
-        "minimum":minimum,"threshold":threshold,"bins":bins,"baseline":baseline,"scenario":scenario,"donor":donor,"out_28":history}),
+        "minimum":minimum,"threshold":threshold,"bins":bins,"baseline":baseline,"scenario":scenario,"donor":donor,"out_28":history,"pending_inbound":pending_inbound}),
     ))
 }
 

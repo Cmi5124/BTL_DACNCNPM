@@ -419,6 +419,112 @@
             }
           }
         }
+      },
+      "put": {
+        "operationId": "put__api_v1_auth_me",
+        "summary": "Cập nhật tên hiển thị của chính tài khoản web",
+        "responses": {
+          "200": {
+            "description": "Tên đã lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body exceeds 64 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid JSON DTO",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or AI concurrency limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyProfile"
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/auth/logout": {
@@ -2380,7 +2486,8 @@
               "default": "day"
             }
           }
-        ]
+        ],
+        "description": "Trên web, nhân viên chỉ xem phiếu do mình lập tại kho được cấp. Báo cáo cá nhân không có số dư đầu kỳ hoặc cuối kỳ. Quản lý xem tổng kho phụ trách. Quản trị viên có thể chọn từng kho hoặc toàn hệ thống."
       }
     },
     "/api/v1/audit": {
@@ -7830,6 +7937,211 @@
         }
       }
     },
+    "/api/v1/storage/priorities": {
+      "get": {
+        "summary": "Current active inventory and outbound totals for the last 28 complete Vietnam business days in one authorized warehouse. No document or staff details.",
+        "security": [
+          {
+            "bearerSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Validated result from current authorized warehouse scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "inventory": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "warehouse_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "product_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "sku": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "purchase_price": {
+                            "type": "string",
+                            "pattern": "^\\d+(\\.\\d{1,6})?$",
+                            "description": "Exact nonnegative decimal string; VND with at most six fractional digits."
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "format": "int64"
+                          },
+                          "minimum_stock": {
+                            "type": "integer",
+                            "format": "int64"
+                          },
+                          "target_stock": {
+                            "type": "integer",
+                            "format": "int64"
+                          },
+                          "maximum_stock": {
+                            "type": "integer",
+                            "format": "int64"
+                          }
+                        },
+                        "required": [
+                          "warehouse_id",
+                          "product_id",
+                          "sku",
+                          "name",
+                          "active",
+                          "purchase_price",
+                          "quantity",
+                          "minimum_stock",
+                          "target_stock",
+                          "maximum_stock"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "product_report": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "warehouse_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "product_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "outbound": {
+                            "type": "integer",
+                            "format": "int64"
+                          }
+                        },
+                        "required": [
+                          "warehouse_id",
+                          "product_id",
+                          "outbound"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "inventory",
+                    "product_report"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rejected input, scope, state, integrity or dependency; no partial business mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/storage/simulate": {
       "post": {
         "summary": "Read-only SKU snapshot and daily baseline/scenario with per-bin changes. Both warehouses require current access. At least one flow must be positive.",
@@ -8962,6 +9274,11 @@
             "minLength": 1,
             "maxLength": 1000
           },
+          "previous_request_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional trace.request_id of a previous read with trace.context_available. Bound to the same session, permissions and selected filters for up to 15 minutes. Only validated scope and references are retained. All data is queried again."
+          },
           "draft_context": {
             "anyOf": [
               {
@@ -9932,6 +10249,20 @@
           "receipt_day",
           "delay",
           "demand_pct"
+        ],
+        "additionalProperties": false
+      },
+      "MyProfile": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "display_name"
         ],
         "additionalProperties": false
       }

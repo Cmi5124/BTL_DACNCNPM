@@ -1,4 +1,13 @@
 @import "tailwindcss";
+.consumer-shell aside>nav{
+  scrollbar-width:thin;
+  scrollbar-color:transparent transparent;
+  overscroll-behavior:contain;
+  overflow-x:hidden;
+}
+.consumer-shell aside>nav:is(:hover,:focus-within){scrollbar-color:#638578 transparent}
+@media(max-width:1000px){.consumer-shell aside>nav{overflow-x:auto;overflow-y:hidden}}
+@media(forced-colors:active){.consumer-shell aside>nav{scrollbar-color:auto}}
 /* Modal wheel input must not scroll the page behind the dialog. */
 html{scrollbar-gutter:stable}
 html:has([role="dialog"][aria-modal="true"]),body:has([role="dialog"][aria-modal="true"]){overflow:hidden}

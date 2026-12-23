@@ -22,6 +22,43 @@ pub struct Input {
     warehouse_ids: Vec<Uuid>,
     active: bool,
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MyProfile {
+    display_name: String,
+}
+
+pub async fn update_me(
+    State(state): State<AppState>,
+    actor: Actor,
+    Json(input): Json<MyProfile>,
+) -> Result<Json<Value>> {
+    if state.web_auth.is_none() {
+        return Err(ApiError::forbidden());
+    }
+    let name = input.display_name.trim();
+    text(name, 160)?;
+    if name.chars().any(char::is_control) {
+        return Err(ApiError::bad("Tên hiển thị chứa ký tự không hợp lệ"));
+    }
+    let mut tx = state.pool.begin().await?;
+    let changed = sqlx::query(
+        "UPDATE users SET display_name=$1,updated_at=now() WHERE id=$2 AND active
+         AND EXISTS(SELECT 1 FROM sessions WHERE user_id=$2 AND token_hash=$3 AND expires_at>now())",
+    )
+    .bind(name)
+    .bind(actor.id)
+    .bind(&actor.token_hash)
+    .execute(&mut *tx)
+    .await?;
+    if changed.rows_affected() != 1 {
+        return Err(ApiError::unauthorized());
+    }
+    log(&mut tx, actor.id, None, "UPDATE_PROFILE", "users", actor.id).await?;
+    tx.commit().await?;
+    Ok(Json(json!({"display_name":name})))
+}
+
 pub async fn roles(State(state): State<AppState>, actor: Actor) -> Result<Json<Value>> {
     actor.admin()?;
     Ok(Json(

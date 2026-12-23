@@ -1,16 +1,16 @@
 # TechSupply - Hướng dẫn sử dụng và phát triển
 
-Bản thử nghiệm 0.3.0 | Cập nhật 18/12/2026 | Đề tài 47
+Bản thử nghiệm 0.3.0 | Cập nhật 20/12/2026 | Đề tài 47
 
-**Website quản lý kho hàng đồ tiêu dùng và hỗ trợ vận hành thông qua mô phỏng.** Bạn có thể thử một kịch bản thiếu hàng ở mục 3, xem cách khởi động ở mục 10 và kiểm tra số liệu ở mục 12. Tài liệu cũng giữ các bước dành riêng cho ứng dụng desktop và bộ dữ liệu lịch sử.
+**Website quản lý kho hàng đồ tiêu dùng và hỗ trợ vận hành thông qua mô phỏng.** Bạn có thể xem gợi ý nhập hàng ở mục 3, xem cách khởi động ở mục 10 và kiểm tra số liệu ở mục 12. Tài liệu cũng giữ các bước dành riêng cho ứng dụng desktop và bộ dữ liệu lịch sử.
 
 ## 1. App giải quyết việc gì?
 
 TechSupply quản lý hàng hóa trong kho: có những mặt hàng nào, đang nằm ở kho nào, còn bao nhiêu, nhập/xuất khi nào và ai phê duyệt. Khi một phiếu được ghi sổ, app cập nhật tồn kho, giá vốn và lịch sử cùng trong một giao dịch database.
 
-Bạn dùng **Tổng quan** để nắm tình hình hiện tại, **Báo cáo nhập - xuất** để đối soát một khoảng thời gian và **Trợ lý dữ liệu** để hỏi về những kho được cấp quyền. **Mô phỏng vận hành** cho phép thử một phương án trước khi lập phiếu. Thay đổi ngày nhập trong mô phỏng không làm thay đổi sổ kho.
+Bạn dùng **Tổng quan** để nắm tình hình hiện tại, **Báo cáo nhập - xuất** để đối soát một khoảng thời gian và **Trợ lý dữ liệu** để hỏi về những kho được cấp quyền. **Điều hành kho** ưu tiên mã đang thiếu và sắp thiếu, hiển thị vị trí lấy hàng và mở phiếu nhập để kiểm tra.
 
-Website demo dùng dữ liệu riêng gồm 48 mã hàng tiêu dùng, hai kho và 288 ô. Máy chủ đọc tồn từ PostgreSQL và tính diễn biến từng ngày. Trình duyệt phát lại trên sơ đồ 2D và 3D, đồng thời tính các phương án so sánh như đường lấy hàng, chi phí và hạn dùng.
+Website demo dùng dữ liệu riêng gồm 48 mã hàng tiêu dùng, hai kho và 288 ô. Máy chủ đọc tồn và lượng xuất từ PostgreSQL. Trình duyệt tính mức tồn dự kiến, giới hạn lượng gợi ý theo chỗ trống và vẽ tuyến qua các kệ có hàng.
 
 Bộ lịch sử của ứng dụng desktop dùng cho bài tập khác, gồm 500 mã sản phẩm, 8 nhóm, 2 kho và 36 tháng từ 12/2023 đến 11/2026. Cả hai bộ đều là dữ liệu giả định. Sau khi duyệt thêm phiếu, mức tồn có thể khác ví dụ trong hướng dẫn.
 
@@ -28,14 +28,13 @@ Trong candidate 0.3, một kho còn có khu, dãy, kệ, tầng và ô. Ví dụ
 
 ## 3. Thử app trong vài phút
 
-**Trên web, thử xem điều gì xảy ra khi nhà cung cấp giao muộn.**
+**Trên web, xác định mặt hàng cần nhập trong kho Hà Nội.**
 
-1. Mở [TechSupply trên máy này](http://127.0.0.1:5174/), đăng nhập và chọn **Mô phỏng vận hành**. Chọn WH001, SP001 (nước khoáng 500 ml) và **Dự báo thiếu hàng**.
-2. Đặt 14 ngày, nhu cầu 10 mỗi ngày, lượng nhập 60, ngày nhập 4, giao trễ 3 ngày và nhu cầu thử 150%. Bấm **Chạy mô phỏng**.
-3. Nếu tồn ban đầu là 91, ngày 7 bắt đầu với 1 chai. Nhận 60 rồi xuất 15, cuối ngày còn 46. Chuyển giữa 2D và 3D để kiểm tra cùng ngày và kệ.
-4. Tới ngày 11, lần đầu kho không đáp ứng đủ nhu cầu. Cả kỳ cần 210 chai nhưng chỉ có 151, nên thiếu 59. Đặt giao trễ về 0 và nhu cầu thử về 100%, chạy lại để thấy cuối kỳ còn 11 chai.
-
-Xem [10 bài toán và giả định](docs/dev/CONSUMER_WEB.md) để thử xếp hàng, chọn đường đi, so hạn dùng, điều phối ca làm và công suất kho. Một phương án điều chuyển trong mô phỏng chỉ là đề xuất.
+1. Mở [TechSupply trên máy này](http://127.0.0.1:5174/) và chọn **Điều hành kho**. Chọn WH001 rồi bấm một mã trong **Cần theo dõi**.
+2. Đối chiếu tồn, ngưỡng và lượng xuất. Ngày 19/12/2026, SP021 còn 55 gói, dưới mức tối thiểu 58. Trong 28 ngày đã xuất 86 gói. Nếu tốc độ này giữ nguyên và chưa nhập thêm, 14 ngày tới cần 43 gói và sẽ còn 12.
+3. **Chuẩn bị phiếu nhập** điền trước 50 gói để đạt mức đích 105. Kiểm tra đơn giá, nhà cung cấp và phiếu đang chờ để tránh đặt trùng. Đóng hộp thoại khi chỉ muốn xem. Tồn thay đổi khi phiếu được duyệt.
+4. Chọn **Hỏi trợ lý** để chuyển cả kho và mã sang màn hình hỏi đáp. Nếu đang có phiếu nhập chờ duyệt, trang điều hành dành chỗ cho phần đang chờ. STAFF được hướng dẫn liên hệ quản lý. ADMIN hoặc MANAGER có thể xem trước phiếu đang chờ trong kho được giao. Bước kiểm tra, xác nhận và phân quyền duyệt vẫn bắt buộc.
+5. Chọn **Sơ đồ toàn kho** để xem cả các ô trống, bất kể mặt hàng. Chuyển **2D** và **3D**, chọn kệ trên tuyến hoặc bấm mã ô gợi ý để kiểm tra chỗ trống. Đọc [cách tính và giới hạn](docs/dev/CONSUMER_WEB.md). Kết quả thay đổi theo ngày và các giao dịch đã duyệt.
 
 **Trên desktop, thử bộ lịch sử 36 tháng.**
 
@@ -105,13 +104,13 @@ Backend chọn các nguồn dữ liệu qua công cụ chỉ đọc và kiểm q
 
 Các nhóm câu hỏi đang hỗ trợ: tồn/giá trị hiện tại; thiếu/dư/bổ sung; nhập-xuất-tồn và so sánh kỳ; so sánh kho/nhóm; top xuất; lịch sử mã sản phẩm/giá nhập; hàng chậm/không luân chuyển; khái niệm đã có trong bộ tri thức. Nêu rõ mã và kỳ khi cần, ví dụ “Giá nhập SP001 tháng 11/2026”.
 
-App dùng Qwen3.5-0.8B chạy local để diễn giải có ngữ cảnh. Model không có quyền thực thi công cụ. Ứng dụng có nhánh chuẩn bị phiếu có kiểu; người dùng xác nhận form thì API tạo/gửi phiếu với quyền hiện hành. Số liệu được hiển thị riêng từ backend; phần AI giải thích không được tự thêm con số, mã hoặc ngày. Nếu model lỗi, quá thời gian hoặc đầu ra không phù hợp, app ghi rõ fallback và vẫn giữ số liệu đã xác thực. Đây không phải một chatbot tự do trả lời mọi chủ đề. Công cụ chỉ đọc không sửa tồn hoặc chạy SQL tùy ý. Luồng xác nhận riêng cho phép người có quyền tạo/gửi và duyệt/từ chối phiếu nhập/xuất sau khi xem trước; STAFF không duyệt. Agent vị trí chỉ tra cứu/đề xuất, không tự thực hiện di chuyển.
+Ứng dụng dùng Qwen3.5-4B Q4_K_M chạy cục bộ qua llama.cpp để phân loại ý định và diễn giải kết quả theo ngữ cảnh. Model không có quyền thực thi công cụ. Ứng dụng có nhánh chuẩn bị phiếu có kiểu; người dùng xác nhận form thì API tạo/gửi phiếu với quyền hiện hành. Số liệu được hiển thị riêng từ backend; phần AI giải thích không được tự thêm con số, mã hoặc ngày. Nếu model lỗi, quá thời gian hoặc đầu ra không phù hợp, app ghi rõ fallback và vẫn giữ số liệu đã xác thực. Đây không phải một chatbot tự do trả lời mọi chủ đề. Công cụ chỉ đọc không sửa tồn hoặc chạy SQL tùy ý. Luồng xác nhận riêng cho phép người có quyền tạo/gửi và duyệt/từ chối phiếu nhập/xuất sau khi xem trước; STAFF không duyệt. Agent vị trí chỉ tra cứu/đề xuất, không tự thực hiện di chuyển.
 
-Knowledge pack 1.2.1 có 59 entry, trong đó 22 khái niệm vị trí mới. Graph RAG duyệt tham chiếu giữa các entry đã lọc quyền, chia Unicode 320 ký tự chồng 40, rồi BM25 xếp hạng lại để chọn đoạn có nguồn/version/hash. Đây là rerank xác định, chưa có learned reranker hoặc graph toàn bộ thực thể nghiệp vụ. [Mô tả và giới hạn](docs/dev/WAREHOUSE_LOCATIONS.md).
+Bộ tri thức 1.2.3 có 59 mục, trong đó 22 khái niệm vị trí mới. Graph RAG duyệt tham chiếu giữa các entry đã lọc quyền, chia Unicode 320 ký tự chồng 40, rồi BM25 xếp hạng lại để chọn đoạn có nguồn/version/hash. Đây là rerank xác định, chưa có learned reranker hoặc graph toàn bộ thực thể nghiệp vụ. [Mô tả và giới hạn](docs/dev/WAREHOUSE_LOCATIONS.md).
 
 Knowledge gồm định nghĩa/hướng dẫn đã duyệt theo vai trò và dữ liệu sống đọc từ database theo quyền kho. Kịch bản toàn hệ thống không được trả cho MANAGER/STAFF. Quyền và phạm vi được kiểm lại trước khi gửi ngữ cảnh và trước khi trả lời; AI không nhận mật khẩu, token hoặc dữ liệu kho ngoài phạm vi.
 
-Container AI không có đường Internet, không mở cổng host. Backend chỉ gọi inference local và không theo HTTP redirect. Trợ lý không có công cụ web, SQL tùy ý, file hoặc shell. Tắt dịch vụ model vẫn có số liệu hệ thống; lúc đó app báo chưa tạo được phần giải thích AI.
+Container AI không có đường Internet, không mở cổng host. Backend gọi Qwen nội bộ. Chỉ luồng đăng nhập Google của web cần kết nối với máy chủ xác thực Google. Dữ liệu kho và câu hỏi của người dùng không đi qua luồng này. Trợ lý không có công cụ web, SQL tùy ý, file hoặc shell. Tắt dịch vụ model vẫn có số liệu hệ thống; lúc đó app báo chưa tạo được phần giải thích AI.
 
 Đợt đánh giá model 0.2.0 giữ nguyên 133 kết quả thất bại. Khi một quy tắc xử lý đúng câu hỏi mà model đã hiểu sai, lỗi của model vẫn được tính. Xem báo cáo đánh giá nếu cần phân biệt chất lượng model với độ đúng của backend.
 
@@ -127,7 +126,7 @@ Luồng trợ lý: câu hỏi và bộ lọc được kiểm tra, các mã/kỳ 
 |---|---|
 | Điều hướng, form, bộ lọc | apps/desktop/src/App.tsx |
 | Tồn ban đầu và diễn biến theo ngày | services/backend/src/simulation.rs và POST /api/v1/storage/simulate |
-| Tham số và sơ đồ 2D, 3D | apps/desktop/src/SimulationView.tsx, WarehouseMap.tsx và lib/drawWarehouse.ts |
+| Gợi ý, sơ đồ 2D và 3D | apps/desktop/src/lib/operations.ts, SimulationView.tsx, WarehouseMap.tsx và lib/drawWarehouse.ts |
 | Phương án so sánh và tuyến lấy hàng | apps/desktop/src/StudyPanel.tsx, lib/scenarios.ts và lib/warehouseRoute.ts |
 | Cách vẽ biểu đồ, zoom | apps/desktop/src/AnalyticsViews.tsx và src/lib/analyticsCharts.ts |
 | Cách hiển thị câu trả lời | apps/desktop/src/AgentAnswer.tsx |
@@ -152,6 +151,8 @@ python infrastructure/scripts/consumer-web.py --build
 
 Khi đã có ảnh backend phù hợp, bỏ cờ --build. Trình duyệt vào cổng 5174. Vite chuyển các yêu cầu API đến cổng 18087. Dữ liệu nằm trong ai_ims_test_consumer_47. Nếu trang đang chạy, mở trang hiện có. Mục [Cách mở demo](docs/dev/CONSUMER_WEB.md) liệt kê điều kiện khởi động và cách dừng.
 
+**Xác thực trên web.** `WebLogin.tsx` gửi yêu cầu đến `web_auth.rs`. Backend chỉ cấp phiên sau khi Google xác minh Gmail hoặc email trường đã được gắn với một nhân sự còn hoạt động, hoặc sau khi kiểm tra mật khẩu web của hồ sơ đã liên kết. Bảng `web_identities` được cài riêng trong database của demo bằng `consumer-identities.sql`. Các trường duy nhất gồm mã nhân sự, email chuẩn hóa và mã định danh Google. Tài khoản và phân công kho vẫn do TechSupply quản lý. Xem [cách cấu hình và thu hồi](docs/dev/CONSUMER_WEB.md#đăng-nhập-web).
+
 **Ứng dụng desktop và bản thử vị trí kho.**
 
 Chạy các lệnh từ thư mục gốc dự án trong PowerShell 7. Môi trường gồm Docker Desktop Linux Engine, Node/npm, Rust MSVC/Build Tools và WebView2. Các phiên bản dependency đã khóa trong package-lock.json và Cargo.lock; không đổi stack khi chỉ sửa một lỗi UI.
@@ -173,7 +174,7 @@ npm run dev --prefix apps/desktop
 
 Vite phục vụ giao diện ở http://127.0.0.1:5173. API mặc định18082 thuộc app đang dùng0.2.5; source0.3 phải chọn candidate18086 như trên. Candidate dùng clone riêng, không tự migrate dữ liệu đang dùng. Helper cần clone/proof đã chuẩn bị trên máy bàn giao; không phải lệnh setup máy mới. App native và browser dùng cùng source React; bản đã cài cần build/cài lại để nhận code mới.
 
-Riêng bản desktop lịch sử cần chuẩn bị dữ liệu theo README. Bản web tự tạo dữ liệu mẫu lần đầu trong cơ sở dữ liệu thử riêng. Đăng nhập bằng admin và mật khẩu tại .secrets/historical/demo_login_password trên máy. Giữ kín tệp này. Không đặt lại dữ liệu khi đang thử nghiệm.
+Riêng bản desktop lịch sử cần chuẩn bị dữ liệu theo README. Bản web tự tạo dữ liệu mẫu lần đầu trong cơ sở dữ liệu thử riêng. Trên web, [cấu hình Google cho từng nhân sự](docs/dev/CONSUMER_WEB.md#đăng-nhập-web). Mật khẩu demo của bản desktop không đăng nhập được trên web. Không đặt lại dữ liệu khi đang thử nghiệm.
 
 Để build native, PATH phải có Cargo. Quy trình đã dùng trên máy này:
 
@@ -240,7 +241,7 @@ Bản desktop 0.3 có di chuyển trong cùng kho và kiểm kê ghi nhận chê
 
 Ngày 08/12/2026, tài khoản ADMIN đã thử đọc bản đồ, tìm mã, đổi kho, kiểm tra chỉ số và dùng trợ lý trên desktop. Số liệu khớp SQL và tồn giữ nguyên. Phần giải thích Qwen bị từ chối. Các thao tác ghi, vai trò khác và toàn bộ vòng đời bộ cài chưa được xác minh trong lượt đó. Bộ cài chưa ký số.
 
-Website đề tài 47 cho biết khi nào có thể thiếu hàng theo nhu cầu và lịch giao giả định. Kết quả phụ thuộc vào tham số nhập vào. Hệ thống chưa tính doanh thu, lợi nhuận hoặc định giá tiền tại thời điểm lịch sử tùy ý.
+Website đề tài 47 tự tính nguy cơ thiếu hàng trong 14 ngày từ lượng xuất của 28 ngày trọn vẹn. Khi điền phiếu, hệ thống còn xét lượng nhập đang chờ duyệt và sức chứa phù hợp. Phiếu chờ chưa làm tăng tồn. Người dùng xem gợi ý trực tiếp trên màn hình Điều hành kho. Hệ thống chưa tính doanh thu, lợi nhuận hoặc giá trị tồn tại thời điểm lịch sử tùy ý.
 
 Các báo cáo 0.1/0.2.0 là lịch sử với phạm vi kiểm tra riêng. Bản 0.2.2 bật AI local diễn giải từ dữ liệu nội bộ và cho STAFF dùng trợ lý trong quyền/kho đã cấp. Kết quả model cũ được giữ nguyên; bật tính năng không có nghĩa mọi câu trả lời model đều đúng.
 
@@ -249,6 +250,7 @@ Các báo cáo 0.1/0.2.0 là lịch sử với phạm vi kiểm tra riêng. Bả
 | Bạn cần | Tài liệu |
 |---|---|
 | Mô phỏng kho hàng tiêu dùng | [Hướng dẫn demo](docs/dev/CONSUMER_WEB.md) |
+| Đăng nhập, sơ đồ toàn kho và trợ lý vận hành | [Kiểm thử web ngày 20/12/2026](docs/testing/CONSUMER_47_WEB_2026-12-20.md) |
 | Kiểm thử tải API | [PF13](docs/testing/PF13.md) và [nhật ký Excel](outputs/techsupply-47-20261218-145656/TechSupply-47-Kiem-thu.xlsx) |
 | Cài đặt, cấu hình và rollback | [README](README.md) |
 | Schema, ERD, SQLTools và công thức | [README_DATABASE](README_DATABASE.md) |

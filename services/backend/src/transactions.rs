@@ -1,6 +1,6 @@
 use crate::{
     AppState,
-    auth::Actor,
+    auth::{Actor, WebDuty},
     error::{ApiError, Result},
     master::{ListQuery, log, price},
 };
@@ -86,6 +86,7 @@ pub async fn create(
     actor: Actor,
     Json(input): Json<Input>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     input.validate()?;
     actor.scope(&state.pool, input.warehouse_id).await?;
     let id = Uuid::new_v4();
@@ -118,6 +119,7 @@ pub async fn edit(
     Path(id): Path<Uuid>,
     Json(input): Json<Input>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     input.validate()?;
     let mut tx = state.pool.begin().await?;
     let (warehouse, creator, status): (Uuid, Uuid, String) = sqlx::query_as(
@@ -161,6 +163,11 @@ pub async fn transition(
 ) -> Result<Json<Value>> {
     if !["submit", "cancel", "post"].contains(&action.as_str()) {
         return Err(ApiError::missing());
+    }
+    if action == "submit" {
+        actor.web_duty(&state, WebDuty::Prepare)?;
+    } else {
+        actor.web_duty(&state, WebDuty::ReviewStock)?;
     }
     if action == "post" {
         actor.manager()?
@@ -218,7 +225,9 @@ async fn transition_once(
     }
     let next = match action {
         "submit" if status == "DRAFT" => "PENDING",
-        "cancel" if ["DRAFT", "PENDING"].contains(&status.as_str()) => "CANCELLED",
+        "cancel" if status == "PENDING" || (state.web_auth.is_none() && status == "DRAFT") => {
+            "CANCELLED"
+        }
         "post" if ["PENDING", "POSTED"].contains(&status.as_str()) => "POSTED",
         _ => return Err(ApiError::conflict("Chuyển trạng thái không hợp lệ").into()),
     };
@@ -252,6 +261,11 @@ pub async fn list(
     actor: Actor,
     Query(q): Query<ListQuery>,
 ) -> Result<Json<Value>> {
+    if actor.role == "ADMIN" && q.status.as_deref() == Some("PENDING") {
+        actor.web_duty(&state, WebDuty::ReviewStock)?;
+    } else {
+        actor.web_duty(&state, WebDuty::Operations)?;
+    }
     let (limit, offset) = q.pagination()?;
     if let Some(w) = q.warehouse_id {
         actor.scope(&state.pool, w).await?
@@ -259,24 +273,43 @@ pub async fn list(
     if q.start.zip(q.end).is_some_and(|(a, b)| a > b) {
         return Err(ApiError::bad("Ngày bắt đầu phải trước ngày kết thúc"));
     }
-    let mut result=sqlx::query_scalar::<_,Value>("WITH filtered AS (SELECT to_jsonb(t)||jsonb_build_object('warehouse_name',w.name) item,t.occurred_at,t.id FROM stock_transactions t JOIN warehouses w ON w.id=t.warehouse_id WHERE ($1 OR t.warehouse_id IN (SELECT warehouse_id FROM user_warehouses WHERE user_id=$2)) AND ($3::uuid IS NULL OR t.warehouse_id=$3) AND ($4::text IS NULL OR t.status=$4) AND ($5::text IS NULL OR t.kind=$5) AND ($6::date IS NULL OR t.occurred_at >= $6::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND ($7::date IS NULL OR t.occurred_at < ($7::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND ($10='' OR t.code ILIKE '%'||$10||'%' OR t.notes ILIKE '%'||$10||'%')) SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY occurred_at DESC,id) FROM (SELECT * FROM filtered ORDER BY occurred_at DESC,id LIMIT $8 OFFSET $9) p),'[]'),'total',(SELECT count(*) FROM filtered))")
-        .bind(actor.role=="ADMIN").bind(actor.id).bind(q.warehouse_id).bind(q.status).bind(q.kind).bind(q.start).bind(q.end).bind(limit).bind(offset).bind(q.search.unwrap_or_default()).fetch_one(&state.pool).await?;
+    let mut result=sqlx::query_scalar::<_,Value>("WITH filtered AS (SELECT to_jsonb(t)||jsonb_build_object('warehouse_name',w.name) item,t.occurred_at,t.id FROM stock_transactions t JOIN warehouses w ON w.id=t.warehouse_id WHERE (NOT $11::boolean OR t.created_by=$2) AND ($1 OR t.warehouse_id IN (SELECT warehouse_id FROM user_warehouses WHERE user_id=$2)) AND ($3::uuid IS NULL OR t.warehouse_id=$3) AND ($4::text IS NULL OR t.status=$4) AND ($5::text IS NULL OR t.kind=$5) AND ($6::date IS NULL OR t.occurred_at >= $6::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND ($7::date IS NULL OR t.occurred_at < ($7::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND ($10='' OR t.code ILIKE '%'||$10||'%' OR t.notes ILIKE '%'||$10||'%')) SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(item ORDER BY occurred_at DESC,id) FROM (SELECT * FROM filtered ORDER BY occurred_at DESC,id LIMIT $8 OFFSET $9) p),'[]'),'total',(SELECT count(*) FROM filtered))")
+        .bind(actor.role=="ADMIN").bind(actor.id).bind(q.warehouse_id).bind(q.status).bind(q.kind).bind(q.start).bind(q.end).bind(limit).bind(offset).bind(q.search.unwrap_or_default()).bind(crate::analytics::own_documents(&state, &actor)).fetch_one(&state.pool).await?;
     result["page"] = json!(q.page.unwrap_or(1));
     result["page_size"] = json!(limit);
     Ok(Json(result))
 }
+pub(crate) async fn check_stock_read(state: &AppState, actor: &Actor, id: Uuid) -> Result<()> {
+    let pending_only = state.web_auth.is_some() && actor.role == "ADMIN";
+    actor.web_duty(
+        state,
+        if pending_only {
+            WebDuty::ReviewStock
+        } else {
+            WebDuty::Operations
+        },
+    )?;
+    let warehouse: Uuid = sqlx::query_scalar(
+        "SELECT warehouse_id FROM stock_transactions WHERE id=$1
+                            AND (NOT $2::boolean OR created_by=$3)
+                            AND (NOT $4::boolean OR status='PENDING')",
+    )
+    .bind(id)
+    .bind(crate::analytics::own_documents(state, actor))
+    .bind(actor.id)
+    .bind(pending_only)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(ApiError::missing)?;
+    actor.scope(&state.pool, warehouse).await
+}
+
 pub async fn detail(
     State(state): State<AppState>,
     actor: Actor,
     Path(id): Path<Uuid>,
 ) -> Result<Json<Value>> {
-    let warehouse: Uuid =
-        sqlx::query_scalar("SELECT warehouse_id FROM stock_transactions WHERE id=$1")
-            .bind(id)
-            .fetch_optional(&state.pool)
-            .await?
-            .ok_or_else(ApiError::missing)?;
-    actor.scope(&state.pool, warehouse).await?;
+    check_stock_read(&state, &actor, id).await?;
     let data:Value=sqlx::query_scalar("SELECT to_jsonb(t)||jsonb_build_object('items',(SELECT jsonb_agg(to_jsonb(i)||jsonb_build_object('unit_cost',i.unit_cost::text,'posted_unit_cost',i.posted_unit_cost::text,'sku',p.sku,'name',p.name)) FROM stock_transaction_items i JOIN products p ON p.id=i.product_id WHERE i.transaction_id=t.id)) FROM stock_transactions t WHERE id=$1").bind(id).fetch_one(&state.pool).await?;
     Ok(Json(data))
 }

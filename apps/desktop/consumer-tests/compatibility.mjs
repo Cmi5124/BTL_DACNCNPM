@@ -6,7 +6,13 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const project=fileURLToPath(new URL('../../../',import.meta.url));
-const password=readFileSync(join(project,'.secrets/historical/demo_login_password'),'utf8').trim();
+const target=new URL(process.env.CONSUMER_QA_ORIGIN??'http://127.0.0.1:5174/');
+assert.ok(target.protocol==='http:' && target.hostname==='127.0.0.1' && target.port && target.href===target.origin+'/',
+  'PF14 requires a loopback HTTP origin with a port');
+const fixtures=process.env.CONSUMER_QA_USERS;
+assert.ok(target.port==='5174'||fixtures,'A separate QA origin requires its own test accounts');
+const {gmail,password}=JSON.parse(fixtures||readFileSync(join(project,'.secrets/consumer-auth/qa.json'),'utf8')).staff;
+assert.ok(gmail&&password);
 const output=join(project,'artifacts/consumer-47-qa','compat-'+new Date().toISOString().replace(/[-:.]/g,''));
 mkdirSync(output,{recursive:true});
 console.log(output);
@@ -36,12 +42,18 @@ for(const [label,engine,options,device] of tests) {
     const click=(locator,position)=>device.hasTouch?locator.tap({position}):locator.click({position});
     page.on('pageerror',e=>errors.push(e.name));
     step='login';
-    await page.goto('http://127.0.0.1:5174/');
-    await page.fill('[name=username]','admin');
+    await page.goto(target.href);
+    assert.equal(new URL(page.url()).origin,target.origin);
+    await expect(page.getByLabel('Gmail',{exact:true})).toHaveAttribute('placeholder','Your Gmail');
+    await expect(page.getByLabel('Password',{exact:true})).toHaveAttribute('placeholder','Your password');
+    await expect(page.getByRole('button',{name:'Tiếp tục với Google'})).toBeEnabled();
+    await page.fill('[name=gmail]',gmail);
     await page.fill('[name=password]',password);
-    const initial=page.waitForResponse(r=>r.url().endsWith('/storage/simulate') && r.status()===200);
-    await click(page.getByRole('button',{name:'Đăng nhập'}));
-    const data=await (await initial).json();
+    const [initial]=await Promise.all([
+      page.waitForResponse(r=>r.url().endsWith('/storage/simulate') && r.status()===200),
+      click(page.getByRole('button',{name:'Đăng nhập'})),
+    ]);
+    const data=await initial.json();
     step='3D';
     const canvas=page.getByLabel('Sơ đồ kho 3D');
     await expect(canvas).toBeVisible();
@@ -64,19 +76,16 @@ for(const [label,engine,options,device] of tests) {
     await expect(page.locator('.sim-hint')).toContainText('125%');
     await click(page.getByLabel('Xoay kho'));
     await click(page.getByLabel('Đặt lại góc nhìn'));
-    step='day';
-    const slider=page.getByLabel('Ngày mô phỏng');
-    await slider.fill('7');
-    const d=data.scenario.timeline[6];
-    const expected=[d.opening,d.inbound,d.outbound,d.closing,d.shortage].map(String);
-    await expect(page.locator('.sim-stats b')).toHaveText(expected);
-    info.day7=expected.join('/');
+    step='advice';
+    const expected=[String(data.opening),String(data.minimum),String(data.out_28),
+      data.out_28?String(Math.max(0,data.opening-Math.round(data.out_28/2))):'—'];
+    await expect(page.locator('.ops-stats b')).toHaveText(expected);
+    info.advice=expected.join('/');
     step='2D';
     await click(page.getByRole('button',{name:'2D',exact:true}));
     const flat=page.getByLabel('Sơ đồ kho 2D');
     await expect(flat).toBeVisible();
-    await expect(slider).toHaveValue('7');
-    await expect(page.locator('.sim-stats b')).toHaveText(expected);
+    await expect(page.locator('.ops-stats b')).toHaveText(expected);
     step='bin';
     await flat.scrollIntoViewIfNeeded();
     const box=await flat.boundingBox();
@@ -91,16 +100,26 @@ for(const [label,engine,options,device] of tests) {
     await click(page.getByRole('button',{name:'3D',exact:true}));
     await expect(canvas).toBeVisible();
     await expect(page.getByLabel('Kệ đang xem')).toHaveValue('D-2-2');
-    await expect(slider).toHaveValue('7');
+    step='whole floor';
+    await click(page.getByRole('button',{name:'Sơ đồ toàn kho'}));
+    const tiles=page.locator('.floor-rack button');
+    await expect(tiles).toHaveCount(data.bins.length);
+    info.bins=await tiles.count();
+    assert.ok(info.bins>0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await click(tiles.last());
+    await expect(page.locator('.floor-contents')).toBeInViewport();
+    if(label==='WebKit-landscape') await page.screenshot({path:join(output,label+'-detail.png')});
+    await click(page.getByLabel('Bỏ chọn ô'));
     step='logout';
     await click(page.getByLabel('Đăng xuất'));
-    await expect(page.locator('[name=username]')).toBeVisible();
+    await expect(page.locator('[name=gmail]')).toBeVisible();
     assert.deepEqual(errors,[]);
     info.passed=true;
   } catch(e) {
     process.exitCode=1;
     info.failure=step;
-    info.reason=e.message.replaceAll(password,'[redacted]').slice(0,300);
+    info.reason=e.message.replaceAll(password,'[redacted]').replaceAll(gmail,'[redacted]').slice(0,300);
   } finally {
     if(browser) await browser.close();
     info.finished=new Date().toISOString();

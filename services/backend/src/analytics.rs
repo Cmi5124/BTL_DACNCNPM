@@ -42,11 +42,16 @@ pub fn validate_query(q: &ListQuery) -> Result<(NaiveDate, NaiveDate)> {
     Ok((start,end))
 }
 
+pub(crate) fn own_documents(state: &AppState, actor: &Actor) -> bool {
+    state.web_auth.is_some() && actor.role == "STAFF"
+}
+
 pub async fn data(state: &AppState, actor: &Actor, q: &ListQuery) -> Result<Value> {
     if let Some(w) = q.warehouse_id { actor.scope(&state.pool,w).await?; }
     let (start,end)=validate_query(q)?;
     let granularity=q.granularity.as_deref().unwrap_or("day");
-    Ok(sqlx::query_scalar(include_str!("analytics.sql"))
+    let personal = own_documents(state, actor);
+    let mut result: Value = sqlx::query_scalar(include_str!("analytics.sql"))
         .bind(actor.role == "ADMIN")
         .bind(actor.id)
         .bind(q.warehouse_id)
@@ -57,14 +62,53 @@ pub async fn data(state: &AppState, actor: &Actor, q: &ListQuery) -> Result<Valu
         .bind(&q.status)
         .bind(granularity)
         .bind(&q.sku)
+        .bind(personal)
         .fetch_one(&state.pool)
-        .await?)
+        .await?;
+    if personal {
+        result["document_scope"] = json!("SELF");
+        // An employee's net flows are not a warehouse balance.
+        for key in ["opening_stock", "closing_stock"] {
+            if let Some(metrics) = result["metrics"].as_object_mut() {
+                metrics.remove(key);
+            }
+        }
+        for key in ["timeline", "product_report"] {
+            if let Some(rows) = result[key].as_array_mut() {
+                for row in rows.iter_mut().filter_map(Value::as_object_mut) {
+                    row.remove("opening_stock");
+                    row.remove("closing_stock");
+                }
+            }
+        }
+    }
+    Ok(result)
+}
+
+pub async fn reports(
+    State(state): State<AppState>,
+    actor: Actor,
+    Query(q): Query<ListQuery>,
+) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Operations)?;
+    let mut result = data(&state, &actor, &q).await?;
+    if own_documents(&state, &actor) {
+        // Operational stock is available separately. This view only reports personal work.
+        if let Some(metrics) = result["metrics"].as_object_mut() {
+            metrics.retain(|k, _| matches!(k.as_str(), "posted_count" | "inbound" | "outbound" | "pending_count"));
+        }
+        for key in ["inventory", "category_values", "warehouse_comparison"] {
+            result[key] = json!([]);
+        }
+    }
+    Ok(Json(result))
 }
 pub async fn dashboard(
     State(state): State<AppState>,
     actor: Actor,
     Query(q): Query<ListQuery>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Administration)?;
     Ok(Json(data(&state, &actor, &q).await?))
 }
 pub async fn inventory(
@@ -103,6 +147,7 @@ pub async fn audit(
     actor: Actor,
     Query(q): Query<ListQuery>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Administration)?;
     actor.manager()?;
     let (limit, offset) = q.pagination()?;
     if let Some(w) = q.warehouse_id {

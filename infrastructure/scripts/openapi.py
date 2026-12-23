@@ -71,6 +71,9 @@ schemas['AgentResult']={'type':'object','properties':{'status':{'type':'string',
 doc['paths']['/api/v1/agent/query']={'post':{'summary':'Internal assistant and transaction preparation; scoped ADMIN/MANAGER/STAFF','description':'Backend validates role/scope and executes approved read retrieval. Owner-enabled local RAG produces a separate explanation from scoped data/Knowledge; numeric facts remain authoritative backend output. No Internet or execution authority for the model. Model errors return explicit fallback. 15 tools, 4 attempts, one retry, 5s/tool, 30s overall. Stock commands can return a typed transaction_proposal and client-held draft_context for multi-turn missing-field questions and scoped suggestions without writing data. Unknown internal phrasing can use a strictly validated local intent classifier. Approval/rejection requests return a read-only transaction_action preview; only explicit human confirmation uses /agent/confirm. User explicitly confirms the existing transaction form; create/submit/approval keep existing API permissions. Legacy /ai/query keeps its previous role policy.','security':[{'bearerSession':[]}],'responses':{'200':{'description':'Classified answer and source-backed facts; unsupported/ambiguous requests can return 200 with no execution.'}}}}
 doc['paths']['/api/v1/agent/confirm']={'post':{'summary':'Explicit human confirmation for a pending transaction preview','description':'ADMIN/MANAGER only, fresh session/role/warehouse scope. Strict post/cancel action and expected code; stale/non-pending preview returns409. Delegates existing atomic transaction API. Not exposed as a model tool.','security':[{'bearerSession':[]}],'responses':{'200':{'description':'Confirmed transaction result'}}}}
 
+schemas['MyProfile']={'type': 'object', 'properties': {'display_name': {'type': 'string', 'minLength': 1, 'maxLength': 160}}, 'required': ['display_name'], 'additionalProperties': False}
+doc['paths']['/api/v1/auth/me']['put']={'operationId':'put__api_v1_auth_me','summary':'Cập nhật tên hiển thị của chính tài khoản web','responses':{'200':{'description':'Tên đã lưu'}}}
+doc['paths']['/api/v1/reports']['get']['description']='Trên web, nhân viên chỉ xem phiếu do mình lập tại kho được cấp. Báo cáo cá nhân không có số dư đầu kỳ hoặc cuối kỳ. Quản lý xem tổng kho phụ trách. Quản trị viên có thể chọn từng kho hoặc toàn hệ thống.'
 doc['components']['schemas']=schemas
 def body(operation,schema):operation['requestBody']={'required':True,'content':{'application/json':{'schema':schema}}}
 def success(operation,schema):operation['responses']['200']['content']={'application/json':{'schema':schema}}
@@ -100,7 +103,9 @@ for path,methods in doc['paths'].items():
    success(operation,{'type':'object','properties':{'id':uid,'status':status,'occurred_at':{'type':'string','format':'date-time'},'items':array({'type':'object'})},'required':['id','status','occurred_at','items']})
    operation['parameters']=[p for p in operation.get('parameters',[]) if p['in']=='path']
   if path.endswith('/auth/login'):body(operation,ref('Login'));success(operation,ref('Session'))
-  if path.endswith('/auth/me'):success(operation,ref('Actor'))
+  if path.endswith('/auth/me'):
+   if method=='put':body(operation,ref('MyProfile'));success(operation,ref('MyProfile'))
+   else:success(operation,ref('Actor'))
   if path.endswith('/auth/logout'):success(operation,ref('Ok'))
   if path.endswith('/ai/query'):body(operation,ref('AiInput'));success(operation,ref('AiResult'))
   if path.endswith('/agent/query'):body(operation,ref('AgentInput'));success(operation,ref('AgentResult'))
@@ -152,6 +157,13 @@ schemas['SimulationPlan']=obj({
  'delay':{'type':'integer','minimum':0,'maximum':90},
  'demand_pct':{'type':'integer','minimum':0,'maximum':500},
 },['warehouse_id','product_id','days','daily_out','receipt','receipt_day','delay','demand_pct'])
+storage_operation('/storage/priorities','get','Current active inventory and outbound totals for the last 28 complete Vietnam business days in one authorized warehouse. No document or staff details.',wh)
+priority_fields={'warehouse_id':uid,'product_id':uid,'sku':string,'name':string,'active':boolean,'purchase_price':money,
+                 'quantity':integer,'minimum_stock':integer,'target_stock':integer,'maximum_stock':integer}
+outbound_fields={'warehouse_id':uid,'product_id':uid,'outbound':integer}
+success(doc['paths']['/api/v1/storage/priorities']['get'],obj({
+ 'inventory':array(obj(priority_fields,priority_fields)),
+ 'product_report':array(obj(outbound_fields,outbound_fields))},['inventory','product_report']))
 storage_operation('/storage/simulate','post','Read-only SKU snapshot and daily baseline/scenario with per-bin changes. Both warehouses require current access. At least one flow must be positive.',input_schema='SimulationPlan')
 hierarchy=[(name,uid,False) for name in ['zone_id','aisle_id','rack_id']]
 location_filters=[('sku',{'type':'string','maxLength':64},False),('search',{'type':'string','maxLength':120},False),('state',{'type':'string','enum':['EMPTY','PARTIAL','NEAR_FULL','FULL','INACTIVE']},False),('page',{'type':'integer','minimum':1,'maximum':100000},False),('page_size',{'type':'integer','minimum':1,'maximum':100},False)]

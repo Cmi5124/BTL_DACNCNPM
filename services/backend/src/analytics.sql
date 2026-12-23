@@ -7,7 +7,7 @@ WITH allowed AS (
  FROM inventory i JOIN products p ON p.id=i.product_id JOIN categories c ON c.id=p.category_id JOIN allowed w ON w.id=i.warehouse_id
  WHERE ($4::uuid IS NULL OR p.category_id=$4) AND ($10::text IS NULL OR p.sku=$10)
 ), current_rows AS (SELECT * FROM positions WHERE ($8::text IS NULL OR stock_status=$8)), ledger AS (
- SELECT m.*,t.kind,p.sku,p.name,p.category_id FROM stock_movements m JOIN allowed w ON w.id=m.warehouse_id JOIN products p ON p.id=m.product_id JOIN stock_transactions t ON t.id=m.transaction_id WHERE ($4::uuid IS NULL OR p.category_id=$4) AND ($10::text IS NULL OR p.sku=$10)
+ SELECT m.*,t.kind,p.sku,p.name,p.category_id FROM stock_movements m JOIN allowed w ON w.id=m.warehouse_id JOIN products p ON p.id=m.product_id JOIN stock_transactions t ON t.id=m.transaction_id AND (NOT $11::boolean OR t.created_by=$2) WHERE ($4::uuid IS NULL OR p.category_id=$4) AND ($10::text IS NULL OR p.sku=$10)
 ), period AS (
  SELECT * FROM ledger WHERE occurred_at >= $5::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND occurred_at < ($6::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND ($7::text IS NULL OR kind=$7)
 ), daily AS (
@@ -42,9 +42,10 @@ WITH allowed AS (
 ), comparison AS (
  SELECT w.id,w.code,w.name,coalesce(sum(p.quantity),0) quantity,coalesce(sum(p.quantity*p.average_cost),0)::text value FROM allowed w LEFT JOIN positions p ON p.warehouse_id=w.id GROUP BY w.id,w.code,w.name ORDER BY w.code
 ), scoped_documents AS (
- SELECT t.* FROM stock_transactions t JOIN allowed w ON w.id=t.warehouse_id WHERE (($4::uuid IS NULL AND $10::text IS NULL) OR EXISTS(SELECT 1 FROM stock_transaction_items it JOIN products p ON p.id=it.product_id WHERE it.transaction_id=t.id AND ($4::uuid IS NULL OR p.category_id=$4) AND ($10::text IS NULL OR p.sku=$10))) AND ($7::text IS NULL OR t.kind=$7)
+ SELECT t.* FROM stock_transactions t JOIN allowed w ON w.id=t.warehouse_id WHERE (NOT $11::boolean OR t.created_by=$2) AND (($4::uuid IS NULL AND $10::text IS NULL) OR EXISTS(SELECT 1 FROM stock_transaction_items it JOIN products p ON p.id=it.product_id WHERE it.transaction_id=t.id AND ($4::uuid IS NULL OR p.category_id=$4) AND ($10::text IS NULL OR p.sku=$10))) AND ($7::text IS NULL OR t.kind=$7)
 ), history_bounds AS (
  SELECT min((m.occurred_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) first_date,max((m.occurred_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) last_date FROM stock_movements m JOIN allowed w ON w.id=m.warehouse_id
+ WHERE NOT $11::boolean OR EXISTS (SELECT 1 FROM stock_transactions t WHERE t.id=m.transaction_id AND t.created_by=$2)
 ), extended_calendar AS (
  SELECT generate_series($5::date-29,$6::date,interval '1 day')::date business_day
 ), extended_flow AS (
@@ -70,7 +71,7 @@ WITH allowed AS (
  SELECT p.*,w.code warehouse_code,(p.first_seen<=$6::date-90 AND $6::date<=h.last_date) observation_sufficient,
  (p.quantity>0 AND p.first_seen<=$6::date-90 AND (p.last_outbound IS NULL OR p.last_outbound<=$6::date-90) AND $6::date<=h.last_date) dead_stock,
  (p.quantity>0 AND p.first_seen<=$6::date-90 AND p.outbound_90d BETWEEN 1 AND 5 AND $6::date<=h.last_date) slow_moving
- FROM historical_positions p JOIN allowed w ON w.id=p.warehouse_id CROSS JOIN history_bounds h
+ FROM historical_positions p JOIN allowed w ON w.id=p.warehouse_id CROSS JOIN history_bounds h WHERE NOT $11::boolean
 ), category_flow AS (
  SELECT c.id,c.name,sum(greatest(p.quantity_delta,0)) inbound,sum(greatest(-p.quantity_delta,0)) outbound,count(DISTINCT p.transaction_id) document_count,count(DISTINCT p.product_id) active_skus FROM period p JOIN categories c ON c.id=p.category_id GROUP BY c.id,c.name ORDER BY c.name
 ), warehouse_flow AS (
@@ -119,7 +120,7 @@ SELECT jsonb_build_object(
  'recent_transactions',coalesce((SELECT jsonb_agg(to_jsonb(t)) FROM (SELECT id,code,warehouse_id,kind,status,occurred_at FROM scoped_documents WHERE occurred_at >= $5::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND occurred_at < ($6::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' ORDER BY occurred_at DESC,id LIMIT 10) t),'[]'),
  'historical',jsonb_build_object(
  'quantity_basis','POSTED_LEDGER_BY_BUSINESS_TIME','monetary_valuation','UNSUPPORTED','activity_basis','ALL_POSTED_TYPES','comparison_basis','CALENDAR_SHIFT_OF_SELECTED_RANGE','purchase_trend_basis','POSTED_RECEIPTS_INDEPENDENT_OF_KIND_FILTER',
- 'coverage',(SELECT jsonb_build_object('first_movement',first_date,'last_movement',last_date,'basis','AUTHORIZED_WAREHOUSE_MOVEMENTS_INDEPENDENT_OF_SKU_CATEGORY_FILTER') FROM history_bounds),
+ 'coverage',(SELECT jsonb_build_object('first_movement',first_date,'last_movement',last_date,'basis',CASE WHEN $11::boolean THEN 'OWN_DOCUMENTS' ELSE 'AUTHORIZED_WAREHOUSE_MOVEMENTS_INDEPENDENT_OF_SKU_CATEGORY_FILTER' END) FROM history_bounds),
  'metrics',jsonb_build_object('inbound_documents',(SELECT count(DISTINCT transaction_id) FROM period WHERE kind='IN'),'outbound_documents',(SELECT count(DISTINCT transaction_id) FROM period WHERE kind='OUT'),'active_skus',(SELECT count(DISTINCT product_id) FROM period),'net_movement',(SELECT coalesce(sum(quantity_delta),0) FROM period),'days_without_movement',(SELECT count(*) FROM rolling_display WHERE inbound=0 AND outbound=0),'dead_stock_count',(SELECT count(*) FROM activity WHERE dead_stock),'slow_moving_count',(SELECT count(*) FROM activity WHERE slow_moving)),
  'daily',coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY business_day) FROM rolling_display r),'[]'),
  'comparisons',coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY label) FROM period_comparisons c),'[]'),

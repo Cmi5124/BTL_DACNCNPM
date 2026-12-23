@@ -21,7 +21,10 @@ const definitions: Record<string, Definition[]> = {
     { key: 'fragmented', title: 'Mã hàng nằm ở nhiều ô', columns: [c('sku', 'Mã hàng'), c('name', 'Sản phẩm'), c('bins', 'Số ô', 'quantity')] },
     { key: 'movements', title: 'Biến động vật lý tại ô', columns: [c('occurred_at', 'Thời điểm', 'datetime'), c('sku', 'Mã hàng'), c('reason', 'Loại'), c('quantity_delta', 'Biến động', 'quantity'), c('balance_after', 'Tồn sau', 'quantity')] },
   ],
-  get_inventory_summary: [{ key: 'positions', title: 'Tồn kho theo sản phẩm', current: true, columns: [...product, c('quantity', 'Tồn hiện tại', 'quantity'), c('average_cost', 'Giá vốn', 'money'), c('inventory_value', 'Giá trị tồn', 'money')] }],
+  get_inventory_summary: [
+    { key: 'positions', title: 'Tồn kho theo sản phẩm', current: true, columns: [...product, c('quantity', 'Tồn hiện tại', 'quantity'), c('average_cost', 'Giá vốn', 'money'), c('inventory_value', 'Giá trị tồn', 'money')] },
+    { key: 'groups', title: 'Nhóm hàng', current: true, columns: [c('name', 'Tên nhóm'), c('skus', 'Số mã sản phẩm', 'quantity')] },
+  ],
   get_inventory_alerts: [{ key: 'positions', title: 'Cảnh báo tồn kho', current: true, columns: [...product, c('quantity', 'Tồn hiện tại', 'quantity'), c('minimum_stock', 'Tối thiểu', 'quantity'), c('maximum_stock', 'Tối đa', 'quantity'), c('recommended_quantity', 'Đề xuất bổ sung', 'quantity'), c('stock_status', 'Tình trạng', 'status')] }],
   get_restock_recommendations: [{ key: 'recommendations', title: 'Đề xuất bổ sung hàng', current: true, columns: [...product, c('quantity', 'Tồn hiện tại', 'quantity'), c('recommended_quantity', 'Cần bổ sung', 'quantity'), c('estimated_restock_cost', 'Chi phí ước tính', 'money')], note: 'Chi phí giả định theo giá vốn hiện tại; chưa tạo đơn mua.' }],
   get_top_outbound_products: [{ key: 'ranking', title: 'Sản phẩm xuất kho nhiều nhất', columns: [c('sku', 'Mã sản phẩm'), c('name', 'Sản phẩm'), c('quantity', 'Số lượng xuất', 'quantity')], note: 'Xếp hạng theo lượng xuất kho đã duyệt trong kỳ. Hệ thống chưa có dữ liệu bán hàng hoặc doanh thu.' }],

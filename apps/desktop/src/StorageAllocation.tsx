@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, type Actor, type PageResult } from './api';
+import { api, consumerWeb, type Actor, type PageResult } from './api';
 import { Button } from './components/ui/button';
 import { qty } from './lib/utils';
 
@@ -10,7 +10,7 @@ export default function StorageAllocation({ id, actor, close }: { id: string; ac
   const [doc, setDoc] = useState<Document | null>(null), [items, setItems] = useState<Item[]>([]), [error, setError] = useState(''), [busy, setBusy] = useState(false), [confirm, setConfirm] = useState(false);
   const active = useRef(true), inFlight = useRef(false);
   useEffect(() => { active.current = true; const cancellation = new AbortController(); api<Document>(`/transactions/${id}/allocations`, 'GET', undefined, cancellation.signal).then(d => { if (active.current) { setDoc(d); setItems(d.items); } }).catch(e => { if (active.current) setError(e.message); }); return () => { active.current = false; cancellation.abort(); }; }, [id, actor.id]);
-  const editable = doc?.ready && ['DRAFT', 'PENDING'].includes(doc.status) && (actor.role !== 'STAFF' || doc.created_by === actor.id);
+  const editable = (!consumerWeb || actor.role === 'STAFF') && doc?.ready && ['DRAFT', 'PENDING'].includes(doc.status) && (actor.role !== 'STAFF' || doc.created_by === actor.id);
   async function propose(item: Item) {
     if (!doc || inFlight.current) return; inFlight.current = true; setBusy(true); setError('');
     try {

@@ -1,7 +1,7 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.3",
   "source_hash_canonicalization": "UTF8_LF",
-  "reviewed_on": "2026-12-05",
+  "reviewed_on": "2026-12-23",
   "sources": [
     {
       "id": "owner-internal-ai",
@@ -24,13 +24,13 @@
     {
       "id": "authorization",
       "path": "services/backend/src/auth.rs",
-      "sha256": "715475b7a45d9654ce4de969e255524f351fd159f4507a1562909d1d64303c64",
+      "sha256": "b6f37104b0b78c812560e396d3d906e27a4f765b1b1306937e894f8f1e1a41eb",
       "authority": "SYSTEM"
     },
     {
       "id": "analytics",
       "path": "services/backend/src/analytics.sql",
-      "sha256": "b47c85cdbbbcf17978d85b5d3097e9cb8faadf8c8b2679e68dbcecd7b5a1c17f",
+      "sha256": "9f7df66a5cb656820cf6873e1d30916a4755468448b1989f881b27c50e000528",
       "authority": "ANALYTICAL"
     },
     {
@@ -325,10 +325,10 @@
     },
     {
       "knowledge_id": "K2-LIFECYCLE",
-      "version": "1.1.1",
+      "version": "1.2.2",
       "title": "Vòng đời phiếu",
       "category": "K2",
-      "content": "DRAFT → PENDING → POSTED; DRAFT hoặc PENDING có thể CANCELLED. POSTED/CANCELLED bất biến. Retry posting POSTED trả ID và không tạo biến động thứ hai. STAFF lập/gửi; ADMIN/MANAGER đúng kho ghi sổ.",
+      "content": "DRAFT → PENDING → POSTED. Trên web, STAFF lập và gửi phiếu nhập, xuất. MANAGER duyệt hoặc từ chối phiếu PENDING trong kho phụ trách. ADMIN xử lý phiếu nhập, xuất của mọi kho tại mục Chờ phê duyệt. POSTED và CANCELLED là trạng thái cuối. Duyệt lại phiếu POSTED không ghi thêm biến động.",
       "aliases": [
         "vòng đời phiếu",
         "trạng thái phiếu",
@@ -355,10 +355,10 @@
     },
     {
       "knowledge_id": "K2-ROLES",
-      "version": "1.1.1",
+      "version": "1.2.2",
       "title": "Vai trò ứng dụng",
       "category": "K2",
-      "content": "ADMIN có quyền quản trị ứng dụng. MANAGER đọc và ghi sổ trong kho được cấp. STAFF lập/gửi phiếu, đọc dữ liệu và tra cứu trợ lý trong kho được cấp; không ghi sổ, quản trị người dùng hoặc đọc audit. Role ứng dụng không cấp quyền SQL, shell hoặc hệ điều hành cho Agent.",
+      "content": "Trên web, STAFF lập và gửi phiếu, xem báo cáo cá nhân và tra cứu trợ lý trong kho được cấp. MANAGER xử lý phiếu và xem báo cáo khu vực. ADMIN quản trị tài khoản, danh mục, cấu hình kho, xem tổng quan và duyệt hoặc từ chối phiếu nhập, xuất tại mục Chờ phê duyệt. ADMIN không lập phiếu trên web. Vai trò ứng dụng không cấp quyền SQL, shell hay hệ điều hành cho Agent.",
       "aliases": [
         "quyền staff",
         "vai trò",
@@ -535,10 +535,10 @@
     },
     {
       "knowledge_id": "K2-AI",
-      "version": "1.1.1",
+      "version": "1.2.2",
       "title": "Phạm vi trợ lý local",
       "category": "K2",
-      "content": "Agent chỉ đọc qua tool allowlist, lấy quyền từ authenticated backend. Không thực hiện SQL/shell/filesystem/network tùy ý, sửa tồn/role/phiếu, xem credential, học từ chat hoặc tự cập nhật knowledge. Owner cho phép model local diễn giải từ Knowledge/dữ liệu đã lọc role và kho; số liệu được backend hiển thị riêng. Agent hỗ trợ chuẩn bị phiếu nhập/xuất; người dùng kiểm tra và xác nhận trên form trước khi API tạo/gửi phiếu. Model không tự tạo/duyệt phiếu và không có quyền thực thi công cụ.",
+      "content": "Trợ lý tra cứu dữ liệu theo quyền do máy chủ xác định. Trên web, STAFF được chuẩn bị phiếu nhập, xuất. MANAGER có thể xem trước và xác nhận duyệt hoặc từ chối phiếu chờ trong khu vực. ADMIN dùng tổng quan, không xử lý phiếu qua trợ lý. Mô hình chỉ phân loại yêu cầu và diễn giải dữ liệu đã lọc. Mô hình không tự ghi dữ liệu, thực thi SQL, truy cập mạng, xem thông tin đăng nhập hay thay đổi quyền.",
       "aliases": [
         "phạm vi agent",
         "trợ lý local"
@@ -1066,10 +1066,10 @@
     },
     {
       "knowledge_id": "K4-FORECAST",
-      "version": "1.1.1",
+      "version": "1.2.3",
       "title": "Giới hạn dự báo",
       "category": "K4",
-      "content": "LLM 0.8B không phải forecasting engine và không dự báo chính xác nhu cầu tương lai trong P0. Đề xuất bổ sung chỉ là quy tắc định mức hiện tại; luôn nêu giả định và không tự mua hàng.",
+      "content": "Qwen diễn giải dữ liệu kho. Mô hình không tự dự báo nhu cầu tương lai. Gợi ý bổ sung theo định mức dựa trên lượng tồn và ngưỡng đã thiết lập. Luôn nêu giả định và không tự mua hàng.",
       "aliases": [
         "dự báo",
         "forecasting"
@@ -1806,10 +1806,10 @@
     },
     {
       "knowledge_id": "K2-LOC-AUTHORIZATION",
-      "version": "1.2.0",
+      "version": "1.2.2",
       "title": "Quyền quản lý vị trí",
       "category": "K2",
-      "content": "Mọi role chỉ xem và chuẩn bị trong kho được cấp. STAFF lập/gửi phiếu của mình, không duyệt. MANAGER duyệt đúng kho và sửa sức chứa; ADMIN thêm/sửa layout. Lịch sử đã duyệt không được sửa. Model không tự duyệt di chuyển.",
+      "content": "Trên web, STAFF lập phiếu di chuyển và kiểm kê trong kho được giao. MANAGER duyệt di chuyển hoặc xem xét biên bản kiểm kê tại kho phụ trách. ADMIN cấu hình vị trí và sức chứa. Trên desktop, MANAGER cũng có thể sửa sức chứa. Lịch sử đã duyệt không được sửa. Mô hình không tự duyệt di chuyển.",
       "aliases": [
         "location authorization quyền vị trí",
         "Quyền quản lý vị trí",

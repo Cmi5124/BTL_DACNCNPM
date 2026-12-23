@@ -4,6 +4,8 @@ pub mod tools;
 pub mod interpretation;
 pub mod storage;
 mod intent;
+pub(crate) mod conversation;
+mod counts;
 mod workflow;
 pub use workflow::confirm as confirm_action;
 mod drafts;
@@ -36,6 +38,7 @@ pub struct Input {
     pub limit: Option<u32>,
     pub page: Option<u32>,
     pub draft_context: Option<workflow::DraftContext>,
+    pub previous_request_id: Option<Uuid>,
 }
 impl Input {
     fn args(&self) -> ReadArgs {
@@ -56,6 +59,10 @@ impl Input {
 
 #[derive(Debug, Default, Serialize)]
 pub struct Trace {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inventory_count: Option<&'static str>,
+    pub context_available: bool,
+    pub context_used: bool,
     pub request_id: Uuid,
     pub actor_reference: Uuid,
     pub planner: &'static str,
@@ -472,7 +479,8 @@ pub fn plan(
     if any(&q, &["nhieu nhat", "top ", "xuat cao"]) {
         calls.push(ToolCall::GetTopOutboundProducts(args.clone()));
     }
-    if any(&q, &["danh muc"]) && !any(&q, &["thieu", "du thua", "gia nhap", "so sanh"]) {
+    let count = counts::Count::parse(&q).filter(|_| periods.is_empty());
+    if count.is_none() && any(&q, &["danh muc"]) && !any(&q, &["thieu", "du thua", "gia nhap", "so sanh"]) {
         calls.push(ToolCall::GetCategorySummary(args.clone()));
     }
     if any(&q, &["lich su bien dong", "stock movements"]) {
@@ -506,16 +514,13 @@ pub fn plan(
             "dashboard",
             "tinh hinh kho",
         ],
-    ) && !any(&q, &["so sanh", "luan chuyen cham", "dead stock"])
+    ) && count != Some(counts::Count::Alerts) && !any(&q, &["so sanh", "luan chuyen cham", "dead stock"])
     {
         calls.push(ToolCall::GetInventorySummary(args.clone()));
     }
     // Counting product codes is a current-inventory question too. Do not use a
     // bare "bao nhieu" match: quantities in unrelated questions are not stock.
-    if calls.is_empty()
-        && any(&q, &["san pham", "mat hang", "sku", "ma hang", "don vi hang"])
-        && any(&q, &["bao nhieu", "so luong", "tong so", "dem so", "may loai"])
-    {
+    if calls.is_empty() && count.is_some() {
         calls.push(ToolCall::GetInventorySummary(args.clone()));
     }
     if calls.is_empty() {
@@ -545,6 +550,17 @@ pub async fn execute_plan(
     trace: &mut Trace,
     results: &mut Vec<ToolResult>,
 ) -> Result<()> {
+    execute_view(state,actor,plan,trace,results,conversation::View::Standard).await
+}
+
+async fn execute_view(
+    state: &AppState,
+    actor: &Actor,
+    plan: &[ToolCall],
+    trace: &mut Trace,
+    results: &mut Vec<ToolResult>,
+    view: conversation::View,
+) -> Result<()> {
     let mut seen = HashSet::new();
     for call in plan {
         let key =
@@ -566,7 +582,7 @@ pub async fn execute_plan(
             let timer = Instant::now();
             let outcome = tokio::time::timeout(
                 std::time::Duration::from_secs(5),
-                tools::execute(state, actor, call),
+                tools::execute_view(state, actor, call, view),
             )
             .await
             .unwrap_or_else(|_| {
@@ -622,6 +638,15 @@ pub fn grounded_answer(results: &[ToolResult]) -> String {
         if result.authority == "LIVE_DATABASE" {
             let metrics = &result.data["metrics"];
             let mut values = Vec::new();
+            if result.tool == "get_period_summary" {
+                match result.data["document_scope"].as_str() {
+                    Some("SELF") => values.push("Phiếu do bạn lập đã được duyệt tại kho được giao".to_owned()),
+                    Some("REGION") => values.push("Phiếu đã duyệt trong khu vực phụ trách".to_owned()),
+                    Some("WAREHOUSE") => values.push("Phiếu đã duyệt tại kho đang chọn".to_owned()),
+                    Some("ALL") => values.push("Phiếu đã duyệt trên toàn hệ thống".to_owned()),
+                    _ => {}
+                }
+            }
             for (key, label) in [
                 ("total_skus", "Số mã sản phẩm (SKU) có vị trí tồn kho trong phạm vi được chọn"),
                 ("current_quantity", "Tồn hiện tại"),
@@ -776,7 +801,9 @@ async fn resolve(
     let mut matched = Vec::new();
     for (id, code, name) in &warehouses {
         let short = name.strip_prefix("Kho ").unwrap_or(name);
-        if phrase(&normalized, code) || phrase(&normalized, short) || normalized.split_whitespace().any(|word|word.starts_with(&format!("{}-",knowledge::normalized(code)))) {
+        let alias = (phrase(&knowledge::normalized(short), "ha noi") && phrase(&normalized,"hn"))
+            || (phrase(&knowledge::normalized(short), "ho chi minh") && (phrase(&normalized,"hcm") || phrase(&normalized,"tphcm")));
+        if alias || phrase(&normalized, code) || phrase(&normalized, short) || normalized.split_whitespace().any(|word|word.starts_with(&format!("{}-",knowledge::normalized(code)))) {
             actor.scope(&state.pool, *id).await?;
             matched.push(*id);
         }
@@ -883,9 +910,19 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
         for key in ["answer","transaction_action","suggestions"] {if let Some(value)=prepared.get(key) {response[key]=value.clone();}}
         return Ok(Json(response));
     }
-    let continuing=input.draft_context.as_ref().map(|c|if c.kind=="IN"{"Nhập kho"}else{"Xuất kho"});
+    let previous=state.conversations.lookup(&input,&actor,&permissions);
+    if input.previous_request_id.is_some() && previous.is_none() {
+        return Ok(Json(conversation::clarify(trace,"Ngữ cảnh đã hết hạn hoặc phạm vi tra cứu đã thay đổi. Bạn hãy hỏi lại với kho hoặc mã hàng cần xem.")));
+    }
+    let draft_read=input.draft_context.is_some() && conversation::draft_question(&normalized);
+    let continuing=input.draft_context.as_ref().filter(|_|!draft_read).map(|c|if c.kind=="IN"{"Nhập kho"}else{"Xuất kho"});
     if let Some(target)=stock_write_target(&input.query).or(continuing) {
-        let prepared=if input.draft_context.is_some() || ["nhap hang","xuat hang","nhap kho","xuat kho"].iter().any(|t|knowledge::normalized(&input.query)==*t) {workflow::prepare(&state,&actor,&input,target).await?}else{drafts::prepare(&state,&actor,&input,target).await?};
+        let bound=match conversation::draft_input(&input,previous.as_ref(),&normalized) {
+            Ok(value)=>value,
+            Err(message)=>return Ok(Json(conversation::clarify(trace,message))),
+        };
+        trace.context_used=bound.sku!=input.sku || bound.query!=input.query;
+        let prepared=if trace.context_used || input.draft_context.is_some() || ["nhap hang","xuat hang","nhap kho","xuat kho"].contains(&normalized.as_str()) {workflow::prepare(&state,&actor,&bound,target).await?}else{drafts::prepare(&state,&actor,&bound,target).await?};
         tools::ensure_permissions(&state,&actor,&permissions).await?;
         let status=prepared["status"].as_str().unwrap_or("NEEDS_CLARIFICATION");
         trace.outcome=status.into();
@@ -896,11 +933,71 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
         response["source"]=json!("Authorized live catalog; proposal only, no transaction created");
         return Ok(Json(response));
     }
+    let mut input=input;
+    if periods(&input.query)==Err("AMBIGUOUS_TIME") && let Some(previous)=previous.as_ref()
+        && let Some(dated)=conversation::complete_period(&input.query,previous) {
+        input.query=dated;
+        trace.context_used=true;
+    }
     if periods(&input.query) == Err("AMBIGUOUS_TIME") {
         trace.outcome = "NEEDS_CLARIFICATION".into();
         return Ok(Json(classification("NEEDS_CLARIFICATION", trace)));
     }
-    let (args, ranges) = resolve(&state, &actor, &input).await?;
+    let (mut args, ranges) = resolve(&state, &actor, &input).await?;
+    let mut requested_count=counts::Count::parse(&normalized);
+    let mut in_stock=["con hang","ton duong","con bao nhieu","con may"].iter().any(|s|phrase(&normalized,s));
+    let mut followup=None;
+    let mut intent_failure=None;
+    let mut view=conversation::View::Standard;
+    let ordinal=conversation::ordinal(&normalized);
+    let other=["kho kia","kho khac","kho con lai"].iter().any(|s|phrase(&normalized,s));
+    let explicit_scope=args.warehouse_id!=input.warehouse_id || args.category_id!=input.category_id || !ranges.is_empty();
+    let mut row_ref=false;
+    if let Some(prev)=&previous {
+        let prior=prev.args();
+        if other {
+            match conversation::other_warehouse(prev,&permissions.1) {
+                Ok(id)=>args.warehouse_id=Some(id),
+                Err(message)=>return Ok(Json(conversation::clarify(trace,message))),
+            }
+        }
+        if args.warehouse_id.is_none() {args.warehouse_id=prior.warehouse_id;}
+        if args.category_id.is_none() {args.category_id=prior.category_id;}
+        if ranges.is_empty() && prior.start.is_some() && prior.end.is_some() {
+            args.start=prior.start;
+            args.end=prior.end;
+        }
+        if ordinal.is_some() || (conversation::referenced(&normalized) && !conversation::listing(&normalized)) {
+            let sku=match ordinal {Some(n)=>prev.row(n),None=>prev.single_sku()};
+            if sku.is_none() || (args.sku.is_some() && sku!=args.sku) {
+                return Ok(Json(conversation::clarify(trace,conversation::NO_ROW)));
+            }
+            args.sku=sku;
+            row_ref=true;
+        }
+        trace.context_used|=row_ref || other || args.warehouse_id!=input.warehouse_id
+            || args.category_id!=input.category_id || args.start!=input.start || args.end!=input.end;
+    } else if other || ordinal.is_some() {
+        return Ok(Json(conversation::clarify(trace,conversation::NO_CONTEXT)));
+    }
+    if draft_read && let Some(draft)=&input.draft_context {
+        actor.web_duty(&state,crate::auth::WebDuty::Prepare)?;
+        if let Some(code)=&draft.warehouse {
+            let id:Uuid=sqlx::query_scalar("SELECT id FROM warehouses WHERE active AND code=$1")
+                .bind(code).fetch_optional(&state.pool).await?.ok_or_else(||ApiError::bad("Kho của phiếu không hợp lệ"))?;
+            actor.scope(&state.pool,id).await?;
+            if args.warehouse_id.is_some_and(|chosen|chosen!=id){return Err(ApiError::bad("Kho khác với phiếu đang lập"));}
+            args.warehouse_id=Some(id);
+        }
+        if args.sku.is_none() && let [line]=draft.items.as_slice() && drafts::code_token(&line.sku.to_lowercase(),"sp") {
+            args.sku=Some(line.sku.clone());
+            row_ref=true;
+        }
+    }
+    if args.sku.is_some() && args.warehouse_id.is_none() && let [id]=permissions.1.as_slice(){
+        args.warehouse_id=Some(*id);
+    }
+    args.query()?;
     trace.scope = json!(args);
     if let Some(sku) = &args.sku {
         let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM products WHERE sku=$1)")
@@ -936,27 +1033,68 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
     if let Some(chunks)=approved["retrieval"]["chunks"].as_array() {
         for chunk in chunks {if let Some(id)=chunk["knowledge_id"].as_str() && !trace.knowledge_ids.iter().any(|known|known==id) {trace.knowledge_ids.push(id.into());}}
     }
-    if state.agent_llm_enabled && !interpretation::internal_question(&input.query)
-        && args.sku.is_none() && trace.knowledge_ids.is_empty()
-    {
+    let internal=interpretation::internal_question(&input.query) || args.sku.is_some() || !trace.knowledge_ids.is_empty();
+    let mut planned=plan(&input.query,&args,&ranges);
+    let unresolved=matches!(planned,Err("OUT_OF_DOMAIN"));
+    if state.agent_llm_enabled && !internal && !unresolved && !explicit_scope {
         trace.outcome="OUT_OF_DOMAIN".into();
         return Ok(Json(classification("OUT_OF_DOMAIN",trace)));
     }
-    let calls = match plan(&input.query, &args, &ranges) {
+    if unresolved {
+        if (row_ref && !phrase(&normalized,"nhap") && !phrase(&normalized,"xuat")) || (args.sku.is_some() && (conversation::draft_question(&normalized) || normalized.eq_ignore_ascii_case(args.sku.as_deref().unwrap_or_default()))) {
+            followup=Some(conversation::Action::Detail);
+        } else if previous.is_some() && !row_ref && (other || explicit_scope || args.sku!=input.sku) {
+            followup=Some(conversation::Action::Repeat);
+        } else if previous.is_some() && conversation::count_reference(&normalized) {
+            followup=Some(conversation::Action::Count);
+        } else if !state.agent_llm_enabled && (previous.is_some() || internal) {
+            followup=conversation::fallback(&normalized);
+        }
+    } else if matches!(planned.as_deref(),Ok([ToolCall::GetInventorySummary(_)]))
+        && conversation::listing(&normalized) && requested_count.is_none() && args.sku.is_none() {
+        view=conversation::View::Products;
+        args.limit=Some(args.limit.unwrap_or(20));
+        planned=Ok(vec![ToolCall::GetInventorySummary(args.clone())]);
+    }
+    let calls = if followup.is_some() {vec![]} else {match planned {
         Ok(calls) => calls,
-        Err("OUT_OF_DOMAIN") if state.agent_llm_enabled && interpretation::internal_question(&input.query) => {
+        Err("OUT_OF_DOMAIN") if state.agent_llm_enabled => {
             tools::ensure_permissions(&state,&actor,&permissions).await?;
             trace.llm_attempts+=1;
-            let selected=tokio::time::timeout(std::time::Duration::from_secs(8),intent::suggest(&state,&input.query,&args)).await.unwrap_or(Err("MODEL_INTENT_TIMEOUT"));
+            let selected=tokio::time::timeout(std::time::Duration::from_secs(8),intent::suggest(&state,&input.query,&args,previous.as_ref())).await.unwrap_or(Err("MODEL_INTENT_TIMEOUT"));
             tools::ensure_permissions(&state,&actor,&permissions).await?;
             let (call,workflow,reason)=match selected {
-                Ok(selection)=>{trace.llm_calls+=1;trace.model_steps.push(selection.usage);(selection.call,selection.workflow,selection.reason)},
+                Ok(selection)=>{trace.llm_calls+=1;trace.model_steps.push(selection.usage);followup=selection.followup;(selection.call,selection.workflow,selection.reason)},
                 Err(reason)=>{trace.model_steps.push(json!({"stage":"INTENT_CLASSIFICATION","status":"FALLBACK","reason":reason}));(None,None,Some(reason))},
             };
-            if let Some(action)=workflow {
+            intent_failure=reason;
+            if reason.is_some_and(|r| matches!(r,"MODEL_UNAVAILABLE"|"MODEL_INTENT_TIMEOUT"|"AI_BUSY"|"MODEL_TIMEOUT")) && previous.is_some(){
+                followup=conversation::fallback(&normalized);
+            }
+            if !internal && ((previous.is_none() && followup.is_some()) || (followup.is_none() && (call.is_none() || matches!(call,Some(ToolCall::GetKnowledge(_)))))) {
+                trace.outcome="OUT_OF_DOMAIN".into();
+                let mut response=classification("OUT_OF_DOMAIN",trace);
+                response["model_status"]=json!(if reason.is_some(){"degraded"}else{"used"});
+                response["model_interpretation"]=json!("LOCAL_INTENT_CLASSIFICATION");
+                response["fallback_reason"]=json!(reason);
+                return Ok(Json(response));
+            }
+            if followup.is_some() {
+                if reason.is_none(){trace.planner="MODEL_INTENT_BACKEND_VALIDATED";}
+                vec![]
+            } else if let Some(action)=workflow {
                 trace.planner="MODEL_INTENT_BACKEND_VALIDATED";
                 trace.model_proposed_tools.push(action.into());
-                let prepared=match action {"prepare_in"=>workflow::prepare(&state,&actor,&input,"Nhập kho").await?,"prepare_out"=>workflow::prepare(&state,&actor,&input,"Xuất kho").await?,_=>workflow::review(&state,&actor,&input,action).await?};
+                let prepared=match action {
+                    "prepare_in"|"prepare_out"=>{
+                        let bound=match conversation::draft_input(&input,previous.as_ref(),&normalized){
+                            Ok(value)=>value,
+                            Err(message)=>return Ok(Json(conversation::clarify(trace,message))),
+                        };
+                        workflow::prepare(&state,&actor,&bound,if action=="prepare_in"{"Nhập kho"}else{"Xuất kho"}).await?
+                    },
+                    _=>workflow::review(&state,&actor,&input,action).await?
+                };
                 tools::ensure_permissions(&state,&actor,&permissions).await?;
                 trace.outcome=prepared["status"].as_str().unwrap_or("NEEDS_CLARIFICATION").into();
                 let mut response=classification(&trace.outcome.clone(),trace);
@@ -981,10 +1119,32 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
             trace.outcome = status.into();
             return Ok(Json(classification(status, trace)));
         }
-    };
+    }};
+    let calls=if let Some(mut action)=followup {
+        if !ranges.is_empty() && previous.as_ref().is_some_and(|p| !p.supports_period()) {
+            return Ok(Json(conversation::clarify(trace,"Tồn kho là số liệu hiện tại. Bạn muốn xem báo cáo nhập xuất hay lịch sử giao dịch trong kỳ này?")));
+        }
+        if matches!(action,conversation::Action::List|conversation::Action::Next) {
+            if let Some(n)=conversation::page_size(&input.query)? {
+                if input.limit.is_some_and(|chosen|chosen!=n) {return Err(ApiError::bad("Giới hạn trong câu hỏi khác giới hạn đang chọn"));}
+                args.limit=Some(n);
+            }
+            if phrase(&normalized,"dau"){action=conversation::Action::List;}
+        }
+        let resolved=match conversation::follow(action,previous.as_ref(),&args,&permissions.1) {
+            Ok(value)=>value,
+            Err(message)=>return Ok(Json(conversation::clarify(trace,message))),
+        };
+        view=resolved.view;
+        requested_count=resolved.count;
+        in_stock=resolved.in_stock;
+        trace.context_used=previous.is_some() || draft_read;
+        if trace.planner=="MODEL_INTENT_BACKEND_VALIDATED" {trace.model_proposed_tools.push(resolved.call.name().into());}
+        vec![resolved.call]
+    } else {calls};
     if trace.model_proposed_tools.is_empty() { trace.rule_selected_tools = calls.iter().map(|call| call.name().into()).collect(); }
     let mut results = Vec::new();
-    execute_plan(&state, &actor, &calls, &mut trace, &mut results).await?;
+    execute_view(&state, &actor, &calls, &mut trace, &mut results,view).await?;
     tools::authorized_actor(&state, &actor).await?;
     let partial = trace.termination.is_some() || results.iter().any(|r| r.partial);
     let missing_knowledge = results.iter().any(|r| {
@@ -999,13 +1159,38 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
         "SUPPORTED"
     }
     .into();
-    let answer = grounded_answer(&results);
+    if let [result]=results.as_slice() && result.authority=="LIVE_DATABASE" {trace.scope=result.scope.clone();}
+    let count = requested_count
+        .filter(|_| trace.termination.is_none() && ranges.is_empty())
+        .and_then(|kind| {
+            kind.answer(&results, in_stock).map(|answer| (kind, answer))
+        });
+    let count_kind=count.as_ref().map(|(kind,_)|*kind);
+    let (answer, guidance) = match count {
+        Some((kind, answer)) => {
+            trace.inventory_count = Some(kind.basis());
+            (answer, Some(kind.guidance()))
+        }
+        None => match counts::alert_list(&results).filter(|_| trace.termination.is_none()) {
+            Some(list) => (list, Some(counts::Count::Alerts.guidance())),
+            None => (conversation::positions(&results).filter(|_|trace.termination.is_none()).unwrap_or_else(||grounded_answer(&results)), None),
+        },
+    };
     let mut model_answer=None;
-    let mut model_status="not_called";
-    let mut reason=None;
-    if state.agent_llm_enabled && trace.outcome!="INSUFFICIENT_DATA" {
+    let mut reason=intent_failure;
+    let mut model_status=if reason.is_some() {"degraded"} else if trace.llm_calls>0 {"used"} else {"not_called"};
+    // The verified report already states its scope and totals. A second free-form
+    // interpretation could change the definition of the figures or the author.
+    let scoped_period = results.iter().any(|r| r.tool == "get_period_summary"
+        && r.authority == "LIVE_DATABASE" && r.data["document_scope"].is_string());
+    let facts_only=view!=conversation::View::Standard || row_ref || followup==Some(conversation::Action::Detail)
+        || (state.web_auth.is_some() && matches!(calls.as_slice(),[ToolCall::GetTopOutboundProducts(_)]));
+    if state.agent_llm_enabled && !scoped_period && !facts_only && trace.outcome!="INSUFFICIENT_DATA" {
         tools::ensure_permissions(&state,&actor,&permissions).await?;
-        let context=interpretation::context(&actor.role,&answer,&results,&approved);
+        let context = match guidance {
+            Some(text) => json!({"authenticated_role":actor.role, "count_guidance":text}),
+            None => interpretation::context(&actor.role,&answer,&results,&approved),
+        };
         let remaining=std::time::Duration::from_secs(28).saturating_sub(started.elapsed());
         if remaining>=std::time::Duration::from_secs(1) {
             trace.llm_attempts+=1;
@@ -1017,9 +1202,15 @@ async fn process_query(state: AppState, actor: Actor, input: Input) -> Result<Js
         } else {model_status="degraded";reason=Some("MODEL_DEADLINE_BUDGET");}
     }
     tools::ensure_permissions(&state,&actor,&permissions).await?;
-    Ok(Json(
-        json!({"status":trace.outcome,"answer":answer,"model_answer":model_answer,"data":results,"source":"Authorized backend read services","planner":if trace.model_proposed_tools.is_empty(){"deterministic"}else{"model_intent_backend_validated"},"model_status":model_status,"model_assisted_planning":"DISABLED_EXECUTION_AUTHORITY","model_interpretation":if state.agent_llm_enabled {"LOCAL_ROLE_SCOPED_RAG"} else {"DISABLED_BY_CONFIGURATION"},"fallback_reason":reason,"authority_policy":"LIVE_DATABASE_FACTS_BEFORE_STATIC_KNOWLEDGE; policy/identity never comes from content","trace":trace}),
-    ))
+    if let Some(turn)=conversation::Turn::from_read(&calls,&results,&trace,count_kind,in_stock,view,previous.as_ref().filter(|_|row_ref)){
+        trace.context_available=state.conversations.remember(trace.request_id,&input,&actor,&permissions,turn);
+    }
+    let interpretation=if !state.agent_llm_enabled {"DISABLED_BY_CONFIGURATION"}
+        else if facts_only || scoped_period {if trace.llm_attempts==0 {"VERIFIED_DATA_ONLY"}else{"LOCAL_INTENT_CLASSIFICATION"}}
+        else {"LOCAL_ROLE_SCOPED_RAG"};
+    let mut response=json!({"status":trace.outcome,"answer":answer,"model_answer":model_answer,"data":results,"source":"Authorized backend read services","planner":if trace.model_proposed_tools.is_empty(){"deterministic"}else{"model_intent_backend_validated"},"model_status":model_status,"model_assisted_planning":"DISABLED_EXECUTION_AUTHORITY","model_interpretation":interpretation,"fallback_reason":reason,"authority_policy":"LIVE_DATABASE_FACTS_BEFORE_STATIC_KNOWLEDGE; policy/identity never comes from content","trace":trace});
+    if draft_read {response["draft_context"]=json!(input.draft_context);}
+    Ok(Json(response))
 }
 
 pub async fn query(
@@ -1027,6 +1218,7 @@ pub async fn query(
     actor: Actor,
     Json(input): Json<Input>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Operations)?;
     tokio::time::timeout(
         std::time::Duration::from_secs(30),
         process_query(state, actor, input),

@@ -285,6 +285,11 @@ pub fn capabilities() -> Value {
 }
 
 pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Result<ToolResult> {
+    execute_view(state,original,call,super::conversation::View::Standard).await
+}
+
+pub(super) async fn execute_view(state: &AppState, original: &Actor, call: &ToolCall, view:super::conversation::View) -> Result<ToolResult> {
+    use super::conversation::View;
     let actor = authorized_actor(state, original).await?;
     if let ToolCall::GetStorage(args)=call {
         let data=super::storage::execute(state,&actor,args).await?;
@@ -401,8 +406,8 @@ pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Res
     if let ToolCall::GetStockMovements(_) = call {
         let (start, end) = analytics::validate_query(&query)?;
         let limit = args.limit.unwrap_or(20) as i64;
-        let mut data:Value=sqlx::query_scalar("SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY occurred_at DESC,code,id),'[]') FROM (SELECT m.id,m.occurred_at,m.quantity_delta,m.unit_cost::text,m.balance_after,p.sku,p.name,w.code warehouse_code,t.code,t.kind FROM stock_movements m JOIN stock_transactions t ON t.id=m.transaction_id JOIN products p ON p.id=m.product_id JOIN warehouses w ON w.id=m.warehouse_id WHERE ($1 OR EXISTS(SELECT 1 FROM user_warehouses uw WHERE uw.user_id=$2 AND uw.warehouse_id=m.warehouse_id)) AND ($3::uuid IS NULL OR m.warehouse_id=$3) AND ($4::uuid IS NULL OR p.category_id=$4) AND ($5::text IS NULL OR p.sku=$5) AND m.occurred_at>=$6::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND m.occurred_at<($7::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND ($8::text IS NULL OR t.kind=$8) ORDER BY m.occurred_at DESC,t.code,m.id LIMIT $9 OFFSET $10) r")
-            .bind(actor.role=="ADMIN").bind(actor.id).bind(args.warehouse_id).bind(args.category_id).bind(&args.sku).bind(start).bind(end).bind(&args.kind).bind(limit+1).bind((args.page.unwrap_or(1) as i64-1)*limit).fetch_one(&state.pool).await?;
+        let mut data:Value=sqlx::query_scalar("SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY occurred_at DESC,code,id),'[]') FROM (SELECT m.id,m.occurred_at,m.quantity_delta,m.unit_cost::text,CASE WHEN NOT $11::boolean THEN m.balance_after END balance_after,p.sku,p.name,w.code warehouse_code,t.code,t.kind FROM stock_movements m JOIN stock_transactions t ON t.id=m.transaction_id JOIN products p ON p.id=m.product_id JOIN warehouses w ON w.id=m.warehouse_id WHERE (NOT $11::boolean OR t.created_by=$2) AND ($1 OR EXISTS(SELECT 1 FROM user_warehouses uw WHERE uw.user_id=$2 AND uw.warehouse_id=m.warehouse_id)) AND ($3::uuid IS NULL OR m.warehouse_id=$3) AND ($4::uuid IS NULL OR p.category_id=$4) AND ($5::text IS NULL OR p.sku=$5) AND m.occurred_at>=$6::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND m.occurred_at<($7::date+1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND ($8::text IS NULL OR t.kind=$8) ORDER BY m.occurred_at DESC,t.code,m.id LIMIT $9 OFFSET $10) r")
+            .bind(actor.role=="ADMIN").bind(actor.id).bind(args.warehouse_id).bind(args.category_id).bind(&args.sku).bind(start).bind(end).bind(&args.kind).bind(limit+1).bind((args.page.unwrap_or(1) as i64-1)*limit).bind(analytics::own_documents(state, &actor)).fetch_one(&state.pool).await?;
         let all = data
             .as_array_mut()
             .ok_or_else(|| ApiError::bad("Invalid ledger projection"))?;
@@ -423,9 +428,27 @@ pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Res
     let data = match call {
         ToolCall::GetInventorySummary(_) => {
             let mut summary = json!({"metrics":pick(&report["metrics"],&["current_quantity","inventory_value","total_skus","inventory_positions","low_stock_count","overstock_count"]),"valuation_basis":"CURRENT_INVENTORY"});
-            if args.sku.is_some() {
-                let positions = rows(&report["inventory"])
-                    .iter()
+            super::counts::add_breakdown(&mut summary["metrics"], rows(&report["inventory"]));
+            let inventory = rows(&report["inventory"]);
+            if matches!(view,View::Groups | View::AvailableGroups) {
+                let mut groups=std::collections::BTreeMap::new();
+                for row in inventory {
+                    if view==View::AvailableGroups && row["quantity"]==0 {continue}
+                    let name=row["category_name"].as_str().ok_or_else(||ApiError::bad("Thiếu tên nhóm hàng"))?;
+                    let id=row["category_id"].as_str().ok_or_else(||ApiError::bad("Thiếu mã nhóm hàng"))?;
+                    groups.entry((name,id)).or_insert_with(std::collections::HashSet::new).insert(&row["sku"]);
+                }
+                let rows=groups.into_iter().map(|((name,_),codes)|json!({"name":name,"skus":codes.len()})).collect::<Vec<_>>();
+                summary["groups"]=limited(&rows,args);
+            } else if args.sku.is_some() || view!=View::Standard {
+                let available=inventory.iter().filter(|r|r["quantity"].as_u64().unwrap_or_default()>0)
+                    .map(|r|&r["sku"]).collect::<std::collections::HashSet<_>>();
+                let positions = inventory.iter()
+                    .filter(|r|match view {
+                        View::Available=>r["quantity"].as_u64().unwrap_or_default()>0,
+                        View::Empty=>r["quantity"]==0 && !available.contains(&r["sku"]),
+                        _=>true
+                    })
                     .map(|r| {
                         pick(
                             r,
@@ -450,7 +473,12 @@ pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Res
                 .filter(|r| r["stock_status"] != "NORMAL")
                 .cloned()
                 .collect::<Vec<_>>();
-            json!({"positions":limited(&alerts,args),"metrics":pick(&report["metrics"],&["low_stock_count","overstock_count"]),"policy":"CURRENT_THRESHOLDS"})
+            let mut metrics = pick(&report["metrics"], &["low_stock_count", "overstock_count"]);
+            if let Some(products) = alerts.iter().map(|row| row["product_id"].as_str())
+                .collect::<Option<std::collections::HashSet<_>>>() {
+                metrics["alert_skus"] = json!(products.len());
+            }
+            json!({"positions":limited(&alerts,args),"metrics":metrics,"policy":"CURRENT_THRESHOLDS"})
         }
         ToolCall::GetRestockRecommendations(_) => {
             let needs = rows(&report["inventory"])
@@ -476,7 +504,20 @@ pub async fn execute(state: &AppState, original: &Actor, call: &ToolCall) -> Res
             json!({"recommendations":limited(&needs,args),"estimated_restock_cost":report["metrics"]["estimated_restock_cost"],"price_assumption":"CURRENT_AVERAGE_COST","automatic_purchase":false})
         }
         ToolCall::GetPeriodSummary(_) => {
-            json!({"period":report["period"],"metrics":pick(&report["metrics"],&["opening_stock","inbound","outbound","closing_stock","posted_count"]),"historical_metrics":history["metrics"],"monetary_valuation":"UNSUPPORTED","balance_basis":"ALL_POSTED_TYPES","flow_kind_filter":args.kind})
+            let mut summary = json!({"period":report["period"],"metrics":pick(&report["metrics"],&["opening_stock","inbound","outbound","closing_stock","posted_count"]),"historical_metrics":history["metrics"],"monetary_valuation":"UNSUPPORTED","balance_basis":"ALL_POSTED_TYPES","flow_kind_filter":args.kind});
+            if report["document_scope"] == "SELF" {
+                summary["document_scope"] = json!("SELF");
+                summary["balance_basis"] = json!("OWN_POSTED_DOCUMENTS");
+            } else if state.web_auth.is_some() {
+                summary["document_scope"] = json!(if args.warehouse_id.is_some() {
+                    "WAREHOUSE"
+                } else if actor.role == "ADMIN" {
+                    "ALL"
+                } else {
+                    "REGION"
+                });
+            }
+            summary
         }
         ToolCall::GetWarehouseComparison(_) => {
             let previews = limited_collections(

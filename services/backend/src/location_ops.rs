@@ -35,13 +35,7 @@ pub async fn allocations(
     actor: Actor,
     Path(id): Path<Uuid>,
 ) -> Result<Json<Value>> {
-    let warehouse: Uuid =
-        sqlx::query_scalar("SELECT warehouse_id FROM stock_transactions WHERE id=$1")
-            .bind(id)
-            .fetch_optional(&state.pool)
-            .await?
-            .ok_or_else(ApiError::missing)?;
-    actor.scope(&state.pool, warehouse).await?;
+    crate::transactions::check_stock_read(&state, &actor, id).await?;
     let value:Value=sqlx::query_scalar("SELECT jsonb_build_object('id',t.id,'warehouse_id',t.warehouse_id,'kind',t.kind,'status',t.status,'created_by',t.created_by,'ready',EXISTS(SELECT 1 FROM location_setup s WHERE s.warehouse_id=t.warehouse_id AND s.ready),'items',coalesce((SELECT jsonb_agg(jsonb_build_object('id',i.id,'product_id',i.product_id,'sku',p.sku,'name',p.name,'quantity',i.quantity,'allocations',coalesce((SELECT jsonb_agg(jsonb_build_object('location_id',a.location_id,'code',l.code,'quantity',a.quantity) ORDER BY l.code) FROM transaction_item_allocations a JOIN warehouse_locations l ON l.id=a.location_id WHERE a.item_id=i.id),'[]')) ORDER BY p.sku) FROM stock_transaction_items i JOIN products p ON p.id=i.product_id WHERE i.transaction_id=t.id),'[]')) FROM stock_transactions t WHERE id=$1").bind(id).fetch_one(&state.pool).await?;
     Ok(Json(value))
 }
@@ -51,6 +45,7 @@ pub async fn save_allocations(
     Path(id): Path<Uuid>,
     Json(input): Json<AllocationInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     if input.items.is_empty()
         || input.items.len() > 100
         || input
@@ -194,6 +189,7 @@ pub async fn create_transfer(
     actor: Actor,
     Json(input): Json<TransferInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     input.validate()?;
     actor.scope(&state.pool, input.warehouse_id).await?;
     let ready:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM location_setup s JOIN warehouses w ON w.id=s.warehouse_id WHERE s.warehouse_id=$1 AND s.ready AND w.active)").bind(input.warehouse_id).fetch_one(&state.pool).await?;
@@ -222,6 +218,7 @@ pub async fn edit_transfer(
     Path(id): Path<Uuid>,
     Json(input): Json<TransferInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     input.validate()?;
     let mut tx = state.pool.begin().await?;
     let (warehouse, creator, status): (Uuid, Uuid, String) = sqlx::query_as(
@@ -273,6 +270,7 @@ pub async fn transfers(
     actor: Actor,
     Query(q): Query<DocumentFilter>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Operations)?;
     actor.scope(&state.pool, q.warehouse_id).await?;
     let page = q.page.unwrap_or(1);
     if !(1..=100000).contains(&page)
@@ -282,7 +280,9 @@ pub async fn transfers(
     {
         return Err(ApiError::bad("Bộ lọc phiếu di chuyển không hợp lệ"));
     }
-    let value:Value=sqlx::query_scalar("WITH selected AS (SELECT t.* FROM location_transfers t WHERE warehouse_id=$1 AND ($2::text IS NULL OR status=$2)) SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY created_at DESC,id) FROM (SELECT t.*,coalesce((SELECT jsonb_agg(to_jsonb(i)||jsonb_build_object('sku',p.sku,'source_code',s.code,'destination_code',d.code) ORDER BY i.id) FROM location_transfer_items i JOIN products p ON p.id=i.product_id JOIN warehouse_locations s ON s.id=i.source_location_id JOIN warehouse_locations d ON d.id=i.destination_location_id WHERE i.transfer_id=t.id),'[]') items FROM selected t ORDER BY created_at DESC,id LIMIT 25 OFFSET $3) p),'[]'),'total',(SELECT count(*) FROM selected),'page',$4,'page_size',25)").bind(q.warehouse_id).bind(q.status).bind((page-1)*25).bind(page).fetch_one(&state.pool).await?;
+    let value:Value=sqlx::query_scalar("WITH selected AS (SELECT t.* FROM location_transfers t WHERE warehouse_id=$1 AND ($5::uuid IS NULL OR t.created_by=$5) AND ($2::text IS NULL OR status=$2)) SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY created_at DESC,id) FROM (SELECT t.*,coalesce((SELECT jsonb_agg(to_jsonb(i)||jsonb_build_object('sku',p.sku,'source_code',s.code,'destination_code',d.code) ORDER BY i.id) FROM location_transfer_items i JOIN products p ON p.id=i.product_id JOIN warehouse_locations s ON s.id=i.source_location_id JOIN warehouse_locations d ON d.id=i.destination_location_id WHERE i.transfer_id=t.id),'[]') items FROM selected t ORDER BY created_at DESC,id LIMIT 25 OFFSET $3) p),'[]'),'total',(SELECT count(*) FROM selected),'page',$4,'page_size',25)").bind(q.warehouse_id).bind(q.status).bind((page-1)*25).bind(page)
+        .bind(crate::analytics::own_documents(&state, &actor).then_some(actor.id))
+        .fetch_one(&state.pool).await?;
     Ok(Json(value))
 }
 pub async fn transition_transfer(
@@ -293,6 +293,7 @@ pub async fn transition_transfer(
     if !["submit", "cancel", "post"].contains(&action.as_str()) {
         return Err(ApiError::missing());
     }
+    actor.document_action(&state, &action)?;
     if action == "post" {
         actor.manager()?;
     }
@@ -310,7 +311,7 @@ pub async fn transition_transfer(
     }
     let next = match action.as_str() {
         "submit" if status == "DRAFT" => "PENDING",
-        "cancel" if ["DRAFT", "PENDING"].contains(&status.as_str()) => "CANCELLED",
+        "cancel" if status == "PENDING" || (state.web_auth.is_none() && status == "DRAFT") => "CANCELLED",
         "post" if ["PENDING", "POSTED"].contains(&status.as_str()) => "POSTED",
         _ => {
             return Err(ApiError::conflict(
@@ -368,6 +369,7 @@ pub async fn start_stocktake(
     actor: Actor,
     Json(input): Json<SnapshotInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     if input.notes.chars().count() > 2000 {
         return Err(ApiError::bad("Ghi chú quá dài"));
     }
@@ -413,6 +415,7 @@ pub async fn save_counts(
     Path(id): Path<Uuid>,
     Json(input): Json<CountsInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     let mut seen = std::collections::HashSet::new();
     if input.counts.is_empty()
         || input.counts.len() > 500
@@ -463,6 +466,7 @@ pub async fn create_stocktake(
     actor: Actor,
     Json(input): Json<StocktakeInput>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Prepare)?;
     let mut seen = std::collections::HashSet::new();
     if input.notes.chars().count() > 2000
         || input.counts.is_empty()
@@ -512,6 +516,7 @@ pub async fn stocktakes(
     actor: Actor,
     Query(q): Query<DocumentFilter>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Operations)?;
     actor.scope(&state.pool, q.warehouse_id).await?;
     let page = q.page.unwrap_or(1);
     if !(1..=100000).contains(&page)
@@ -521,7 +526,9 @@ pub async fn stocktakes(
     {
         return Err(ApiError::bad("Bộ lọc kiểm kê không hợp lệ"));
     }
-    let value:Value=sqlx::query_scalar("WITH selected AS (SELECT s.*,l.code location_code FROM location_stocktakes s JOIN warehouse_locations l ON l.id=s.location_id WHERE s.warehouse_id=$1 AND ($2::text IS NULL OR s.status=$2)) SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY created_at DESC,id) FROM (SELECT s.*,coalesce((SELECT jsonb_agg(to_jsonb(i)||jsonb_build_object('difference',i.difference::text,'sku',p.sku) ORDER BY p.sku) FROM location_stocktake_items i JOIN products p ON p.id=i.product_id WHERE i.stocktake_id=s.id),'[]') items FROM selected s ORDER BY created_at DESC,id LIMIT 25 OFFSET $3) p),'[]'),'total',(SELECT count(*) FROM selected),'page',$4,'page_size',25,'inventory_adjusted',false)").bind(q.warehouse_id).bind(q.status).bind((page-1)*25).bind(page).fetch_one(&state.pool).await?;
+    let value:Value=sqlx::query_scalar("WITH selected AS (SELECT s.*,l.code location_code FROM location_stocktakes s JOIN warehouse_locations l ON l.id=s.location_id WHERE s.warehouse_id=$1 AND ($5::uuid IS NULL OR s.created_by=$5) AND ($2::text IS NULL OR s.status=$2)) SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY created_at DESC,id) FROM (SELECT s.*,coalesce((SELECT jsonb_agg(to_jsonb(i)||jsonb_build_object('difference',i.difference::text,'sku',p.sku) ORDER BY p.sku) FROM location_stocktake_items i JOIN products p ON p.id=i.product_id WHERE i.stocktake_id=s.id),'[]') items FROM selected s ORDER BY created_at DESC,id LIMIT 25 OFFSET $3) p),'[]'),'total',(SELECT count(*) FROM selected),'page',$4,'page_size',25,'inventory_adjusted',false)").bind(q.warehouse_id).bind(q.status).bind((page-1)*25).bind(page)
+        .bind(crate::analytics::own_documents(&state, &actor).then_some(actor.id))
+        .fetch_one(&state.pool).await?;
     Ok(Json(value))
 }
 pub async fn transition_stocktake(
@@ -532,6 +539,7 @@ pub async fn transition_stocktake(
     if !["submit", "cancel", "review"].contains(&action.as_str()) {
         return Err(ApiError::missing());
     }
+    actor.document_action(&state, &action)?;
     if action == "review" {
         actor.manager()?;
     }
@@ -549,7 +557,7 @@ pub async fn transition_stocktake(
     }
     let next = match action.as_str() {
         "submit" if status == "DRAFT" => "PENDING",
-        "cancel" if ["DRAFT", "PENDING"].contains(&status.as_str()) => "CANCELLED",
+        "cancel" if status == "PENDING" || (state.web_auth.is_none() && status == "DRAFT") => "CANCELLED",
         "review" if ["PENDING", "REVIEWED"].contains(&status.as_str()) => "REVIEWED",
         _ => {
             return Err(ApiError::conflict(

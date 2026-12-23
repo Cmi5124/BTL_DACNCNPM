@@ -1,8 +1,8 @@
 # TechSupply 0.3.0 - demo quản lý kho hàng tiêu dùng
 
-**Đề tài 47** · [Website quản lý kho hàng tiêu dùng và mô phỏng vận hành](docs/dev/CONSUMER_WEB.md). Bản demo chạy tại [127.0.0.1:5174](http://127.0.0.1:5174/) với cơ sở dữ liệu thử riêng. Chọn **Mô phỏng vận hành** để xem kho 2D/3D và thử 10 bài toán.
+**Đề tài 47** · [Website quản lý kho hàng tiêu dùng và mô phỏng vận hành](docs/dev/CONSUMER_WEB.md). Bản demo chạy tại [127.0.0.1:5174](http://127.0.0.1:5174/) với cơ sở dữ liệu thử riêng. Mở **Điều hành kho** để xem cảnh báo tự động, vị trí hàng trên sơ đồ 2D/3D và lượng nhập gợi ý.
 
-Trên Windows, đọc [cách chuẩn bị máy mới](docs/dev/CONSUMER_WEB.md) rồi chạy các lệnh sau ở thư mục gốc. Nếu đã có môi trường demo thì chỉ cần lệnh cuối.
+Trên Windows, đọc [cách chuẩn bị máy mới](docs/dev/CONSUMER_WEB.md) rồi chạy các lệnh sau ở thư mục gốc. Nếu đã có môi trường demo dùng Qwen3.5-0.8B, chạy lại hai lệnh cuối để tải và chuyển sang Qwen3.5-4B Q4_K_M. Các lần mở tiếp theo chỉ cần lệnh cuối.
 
 ```powershell
 npm.cmd ci --prefix apps/desktop
@@ -10,8 +10,9 @@ pwsh -File infrastructure/scripts/setup-consumer.ps1
 python infrastructure/scripts/consumer-web.py --build
 ```
 
-Web dùng cổng 5174, API dùng cổng 18087. Đăng nhập bằng `admin` và mật khẩu riêng trên máy theo hướng dẫn cài đặt. Thay đổi tham số mô phỏng chỉ tạo kết quả xem thử. Duyệt phiếu ở màn hình nghiệp vụ sẽ thay đổi tồn kho demo.
+Web dùng cổng 5174, API dùng cổng 18087. Lần đầu, [xác minh Gmail hoặc email trường qua Google](docs/dev/CONSUMER_WEB.md#đăng-nhập-web). Sau đó có thể dùng mật khẩu riêng của TechSupply. Mở **Sơ đồ toàn kho** để xem mọi ô hoặc **Điều hành kho** để xem gợi ý và phiếu đang chờ theo mã hàng. Xem gợi ý và mở biểu mẫu chưa làm thay đổi tồn. Duyệt phiếu ở màn hình nghiệp vụ sẽ thay đổi tồn kho demo.
 
+- [Prompt bàn giao cho Qwen4-35B-A3B để kiểm tra toàn bộ bản web](docs/PROMPT_QWEN4_35B.md)
 - [Cách chạy và phân tích ca tải PF13](docs/testing/PF13.md)
 - [Sổ kiểm thử Excel với kịch bản và kết quả từng lượt](outputs/techsupply-47-20261218-145656/TechSupply-47-Kiem-thu.xlsx)
 

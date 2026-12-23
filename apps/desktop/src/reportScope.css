@@ -1,0 +1,13 @@
+.consumer-shell .personal-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.region-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.region-tabs button{display:inline-flex;align-items:center;gap:9px;cursor:pointer;background:white;border:1px solid var(--border);border-radius:8px;padding:11px 16px;color:#38544e;font:inherit;font-weight:600}
+.region-tabs button:hover{background:#e3f1ec}
+.region-tabs button[aria-pressed=true]{background:#17695b;border-color:#17695b;color:white}
+.profile-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start;line-height:1.6;overflow-wrap:anywhere}
+.profile-grid .panel{min-width:0;padding:clamp(18px,3vw,32px)}
+.profile-grid h2{display:flex;align-items:center;gap:10px;margin:0 0 20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.profile-grid h3{margin:22px 0 4px;font-size:15px}
+.profile-grid form{display:grid;gap:14px;justify-items:start;margin:20px 0 28px}
+.profile-grid label{width:100%}
+.profile-grid [role=status]{margin:0;color:#17695b}
+@media(max-width:800px){.profile-grid{grid-template-columns:1fr;gap:12px}.profile-grid .button{height:auto;white-space:normal}}

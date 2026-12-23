@@ -179,6 +179,7 @@ pub async fn create(
     Path(name): Path<String>,
     Json(input): Json<Input>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Administration)?;
     let kind = resource(&name)?;
     actor.manager()?;
     if kind == "warehouses" {
@@ -261,6 +262,7 @@ async fn change(
     input: Input,
 ) -> Result<Json<Value>> {
     let kind = resource(name)?;
+    actor.web_duty(state, crate::auth::WebDuty::Administration)?;
     actor.manager()?;
     if kind == "warehouses" {
         actor.scope(&state.pool, id).await?
@@ -323,6 +325,7 @@ pub async fn thresholds(
     Path((warehouse, product)): Path<(Uuid, Uuid)>,
     Json(input): Json<Thresholds>,
 ) -> Result<Json<Value>> {
+    actor.web_duty(&state, crate::auth::WebDuty::Administration)?;
     actor.manager()?;
     actor.scope(&state.pool, warehouse).await?;
     if input.minimum_stock < 0

@@ -19,6 +19,9 @@ pub(super) fn raw_after<'a>(query: &'a str, pattern: &[&str]) -> Option<&'a str>
 }
 
 pub async fn prepare(state: &AppState, actor: &Actor, input: &Input, target: &str) -> Result<Value> {
+    if actor.web_duty(state, crate::auth::WebDuty::Prepare).is_err() {
+        return Ok(json!({"status":"FORBIDDEN_ACTION","answer":"Chỉ nhân viên kho được lập phiếu nhập hoặc xuất.","suggestions":[]}));
+    }
     let q = knowledge::normalized(&input.query);
     let words = q.split_whitespace().collect::<Vec<_>>();
     let kind = match target { "Nhập kho" => "IN", "Xuất kho" => "OUT", _ => return Ok(clarification("Bạn muốn lập phiếu nhập hay phiếu xuất? Hãy chọn một loại cho mỗi phiếu.")) };

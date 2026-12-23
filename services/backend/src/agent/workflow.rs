@@ -41,6 +41,9 @@ pub async fn prepare(
     input: &Input,
     target: &str,
 ) -> Result<Value> {
+    if actor.web_duty(state, crate::auth::WebDuty::Prepare).is_err() {
+        return Ok(json!({"status":"FORBIDDEN_ACTION","answer":"Chỉ nhân viên kho được lập phiếu nhập hoặc xuất.","suggestions":[]}));
+    }
     let kind = match target {
         "Nhập kho" => "IN",
         "Xuất kho" => "OUT",
@@ -403,9 +406,10 @@ pub fn review_target(query: &str) -> Option<&'static str> {
     }
 }
 pub async fn review(state: &AppState, actor: &Actor, input: &Input, action: &str) -> Result<Value> {
-    if !["ADMIN", "MANAGER"].contains(&actor.role.as_str()) {
+    if actor.web_duty(state, crate::auth::WebDuty::Review).is_err()
+        || !["ADMIN", "MANAGER"].contains(&actor.role.as_str()) {
         return Ok(
-            json!({"status":"FORBIDDEN_ACTION","answer":"Role hiện tại không được duyệt hoặc từ chối phiếu qua trợ lý.","suggestions":[]}),
+            json!({"status":"FORBIDDEN_ACTION","answer":"Tài khoản này không được duyệt hoặc từ chối phiếu qua trợ lý.","suggestions":[]}),
         );
     }
     if let Some(w) = input.warehouse_id {
@@ -471,6 +475,7 @@ pub async fn confirm(
     Json(input): Json<Confirmation>,
 ) -> Result<Json<Value>> {
     let current = tools::authorized_actor(&state, &actor).await?;
+    current.web_duty(&state, crate::auth::WebDuty::Review)?;
     current.manager()?;
     if !["post", "cancel"].contains(&input.action.as_str())
         || input.expected_code.is_empty()

@@ -37,7 +37,8 @@ test('real Agent UI: SQL provenance, visible filters, inert malicious data and S
   expect(count.status).toBe('SUPPORTED'); expect(count.trace.executed_tools).toEqual(['get_inventory_summary']);
   const distinctSkus = Number(execFileSync('docker', ['exec', 'ai-ims-agent-test-postgres-1', 'psql', '-U', 'ai_ims_migrator', '-d', 'ai_ims_test', '-At', '-c', "SELECT count(DISTINCT i.product_id) FROM inventory i JOIN warehouses w ON w.id=i.warehouse_id WHERE w.code='WH001'"], { encoding: 'utf8' }).trim());
   expect(count.data[0].data.metrics.total_skus).toBe(distinctSkus);
-  await expect(page.locator('.message').last()).toContainText(`Số mã sản phẩm (SKU) có vị trí tồn kho trong phạm vi được chọn: ${distinctSkus}`);
+  await expect(page.locator('.message').last().locator('.agent-answer')).toHaveText(
+    `Hiện còn ${count.data[0].data.metrics.current_quantity.toLocaleString('vi-VN')} đơn vị hàng. Có ${distinctSkus.toLocaleString('vi-VN')} mã sản phẩm (SKU) được theo dõi.`);
   const result = await ask('Tồn kho hiện tại');
   const quantity = Number(execFileSync('docker', ['exec', 'ai-ims-agent-test-postgres-1', 'psql', '-U', 'ai_ims_migrator', '-d', 'ai_ims_test', '-At', '-c', "SELECT sum(i.quantity) FROM inventory i JOIN warehouses w ON w.id=i.warehouse_id WHERE w.code='WH001'"], { encoding: 'utf8' }).trim());
   expect(result.data[0].data.metrics.current_quantity).toBe(quantity);

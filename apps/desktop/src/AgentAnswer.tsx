@@ -24,13 +24,25 @@ const tools: Record<string, string> = {
 export default function AgentAnswer({ question, result, onPrepare, onReview, onSuggest, prepared }: { question: string; result: AgentResponse; onPrepare?: (proposal: TransactionProposal) => void; onReview?: (preview: TransactionAction) => void; onSuggest?: (query: string) => void; prepared?: boolean }) {
   const executed = Array.isArray(result.trace.executed_tools) ? result.trace.executed_tools.filter((name): name is string => typeof name === 'string') : [];
   const restock = result.data.length === 1 && result.data[0].authority === 'LIVE_DATABASE' && result.data[0].tool === 'get_restock_recommendations' ? result.data[0].data : null;
+  const source = result.data.length === 1 ? result.data[0] : null;
+  const directCount = typeof result.trace.inventory_count === 'string' && source?.authority === 'LIVE_DATABASE' &&
+    ((result.status === 'SUPPORTED' && source.tool === 'get_inventory_summary' && !source.partial) ||
+      (result.trace.inventory_count === 'ALERT_SKUS' && source.tool === 'get_inventory_alerts'));
+  const factsFirst = directCount || (source?.authority === 'LIVE_DATABASE' && !!(source.data.positions || source.data.groups) &&
+    (source.tool === 'get_inventory_summary' || source.tool === 'get_inventory_alerts') &&
+    (result.status === 'SUPPORTED' || result.status === 'PARTIALLY_SUPPORTED'));
+  const entries = source?.data.entries;
+  const explainedSku = result.model_status === 'used' && !!result.model_answer &&
+    source?.tool === 'get_knowledge' && source.authority === 'VERSIONED_KNOWLEDGE' &&
+    Array.isArray(entries) && entries.length === 1 && entries[0]?.entry?.knowledge_id === 'K1-SKU' &&
+    entries[0].entry.content === result.answer;
   const summary = restock ? 'Chi phí bổ sung ước tính cho phạm vi đang chọn: ' + vnd(restock.estimated_restock_cost) + '. Đơn giá giả định theo giá vốn hiện tại; chưa tạo đơn mua.' : result.answer;
   return <article className="message">
     <b>{question}</b>
-    {result.model_answer && <div className="agent-model"><p>{result.model_answer}</p></div>}
-    {result.model_status === 'degraded' && <p className="muted small">AI chưa tạo được phần giải thích cho lượt này. Số liệu đã xác thực vẫn hiển thị bên dưới.</p>}
-    <p className="agent-answer">{summary}</p>
-    <AgentTables tables={agentTables(result.data)}/>
+    {!factsFirst && result.model_answer && <div className="agent-model"><p>{result.model_answer}</p></div>}
+    {!factsFirst && result.model_status === 'degraded' && <p className="muted small">AI chưa tạo được phần giải thích cho lượt này. Số liệu đã xác thực vẫn hiển thị bên dưới.</p>}
+    {!explainedSku && <p className="agent-answer">{summary}</p>}
+    {!directCount && <AgentTables tables={agentTables(result.data)}/>}
     {result.transaction_proposal && <div className="agent-proposal">
       <p><b>{result.transaction_proposal.kind === 'IN' ? 'Phiếu nhập' : 'Phiếu xuất'}</b> · {result.transaction_proposal.warehouse_code} · {result.transaction_proposal.warehouse_name}</p>
       {result.transaction_proposal.supplier_name && <p>Nhà cung cấp: {result.transaction_proposal.supplier_name}</p>}
@@ -47,6 +59,9 @@ export default function AgentAnswer({ question, result, onPrepare, onReview, onS
     {Boolean(result.suggestions?.length) && <div className="agent-suggestions" aria-label="Gợi ý thông tin">{result.suggestions?.map((item, index) => <Button key={index} type="button" variant="outline" disabled={!onSuggest} onClick={() => onSuggest?.(item.query)}>{item.label}</Button>)}</div>}
     {result.data.map((source, index) => <details className="agent-source" key={`${source.tool}-${index}`}>
       <summary>{tools[source.tool] || source.tool} · {source.authority === 'LIVE_DATABASE' ? 'Dữ liệu từ PostgreSQL' : 'Nguồn đã duyệt'}{source.partial ? ' · Danh sách có giới hạn' : ''}</summary>
+      {explainedSku && <p className="agent-answer">{summary}</p>}
+      {factsFirst && result.model_status === 'used' && result.model_answer && <p className="agent-model">{result.model_answer}</p>}
+      {directCount && source.tool === 'get_inventory_alerts' && <AgentTables tables={agentTables(result.data)}/>}
       <p className="muted small">{source.source}{source.as_of ? ` · ${new Date(source.as_of).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}` : ''}</p>
       <div className="agent-source-data"><p>Phạm vi đã xác thực</p><pre>{JSON.stringify(source.scope, null, 2)}</pre><p>Kết quả nguồn</p><pre>{JSON.stringify(source.data, null, 2)}</pre></div>
     </details>)}

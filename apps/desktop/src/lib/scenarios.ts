@@ -17,6 +17,7 @@ export type Outcome = {
 export type Snapshot = {
   warehouse_id: string; as_of: string; sku: string; name: string; opening: number; unit: number;
   minimum: number; threshold: number; bins: Slot[]; baseline: Outcome; scenario: Outcome; out_28: number;
+  pending_inbound?: {documents:number;quantity:number;first_code:string|null};
   donor: { id: string; name: string; quantity: number; minimum: number } | null;
 };
 

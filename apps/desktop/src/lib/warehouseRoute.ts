@@ -1,12 +1,15 @@
 import type {Slot} from './scenarios';
 
 export type Point = {x:number; z:number};
-export type Rack = Point & {id:string; label:string; slots:Slot[]; row:number};
-export const rackId = (s:Slot) => s.zone+'-'+s.aisle+'-'+s.rack;
+export type Occupancy = 'EMPTY'|'PARTIAL'|'NEAR_FULL'|'FULL'|'INACTIVE';
+export type MapBin = Pick<Slot,'code'|'zone'|'aisle'|'rack'|'tier'|'bin'|'active'|'capacity'|'used'> &
+  ({quantity:number; occupancy?:never} | {quantity?:never; occupancy:Occupancy});
+export type Rack<T extends MapBin=Slot> = Point & {id:string; label:string; slots:T[]; row:number};
+export const rackId = (s:MapBin) => s.zone+'-'+s.aisle+'-'+s.rack;
 
 // One row per zone. Cross aisles at both edges and after each pair of racks.
-export function layout(slots:Slot[]) {
-  const groups = new Map<string,Rack>();
+export function layout<T extends MapBin>(slots:T[]) {
+  const groups = new Map<string,Rack<T>>();
   const zones = [...new Set(slots.map(b=>b.zone))].sort();
   const counts=zones.map(()=>0);
   for(const b of slots) {
@@ -24,7 +27,7 @@ export function layout(slots:Slot[]) {
   for(let i=2;i<columns;i+=2) cross.push(3.2+(i-.5)*3.7+Math.floor(i/2)*2-1);
   return {racks:[...groups.values()],width,depth,zones,cross,gate:{x:width-0.7,z:depth-1.4},inbound:{x:0.7,z:depth-1.4}};
 }
-export type Floor=ReturnType<typeof layout>;
+export type Floor<T extends MapBin=Slot>=ReturnType<typeof layout<T>>;
 export function segment(a:Point,b:Point,floor:Floor) {
   if (a.z===b.z) return [a,b];
   const extra=(x:number)=>Math.abs(a.x-x)+Math.abs(b.x-x);
